@@ -1,0 +1,21 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Patch backups (history now lives in git)
+_backup-*/
+*.bak
+
+# Personal data & credentials — these normally live in Documents\RUNOUT,
+# but never let a stray copy into the repo
+runout*.json
+settings.json
+.env
+.env.*
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.log
