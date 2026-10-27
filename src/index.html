@@ -691,10 +691,11 @@ tr.is-cancelled td.tt-actions, tr.is-cancelled .tt-flag { text-decoration:none; 
 .rel-options { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
 .rel-option { display:flex; align-items:center; gap:12px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:6px 8px; }
 .rel-foot { font-size:12px; margin:10px 0; } .rel-foot a { color:var(--text3); }
-.rel-watch { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.rel-watch-chip { display:inline-flex; align-items:center; gap:2px; padding:2px 2px 2px 10px; border:1px solid var(--border2); border-radius:var(--r); font-size:12px; }
-.rel-watch-chip .icon-btn { font-size:13px; padding:3px; }
-.rel-watch-add { display:inline-flex; gap:6px; } .rel-watch-add input { width:200px; }
+.rel-watch { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:6px; margin-top:10px; }
+.rel-watch-chip { display:flex; align-items:center; justify-content:space-between; gap:4px; min-width:0; height:30px; padding:0 2px 0 10px; border:1px solid var(--border2); border-radius:var(--r); font-size:12px; }
+.rel-watch-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rel-watch-chip .icon-btn { flex:none; font-size:13px; padding:3px; }
+.rel-watch-add { display:flex; gap:6px; } .rel-watch-add input { width:240px; }
 .rel-strip { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:-4px 0 16px; padding:8px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
 .rel-strip-label { font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--text3); margin-right:4px; }
 .rel-strip-chip { font-size:12px; padding:3px 9px; border:1px solid var(--border2); border-radius:var(--r); cursor:pointer; }

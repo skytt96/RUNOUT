@@ -636,9 +636,9 @@ function renderWatched() {
   const ws = [...(db.watchedArtists || [])].sort((a, b) => a.name.localeCompare(b.name));
   return `<div class="rel-sec"><div class="section-label">05 / Watching · ${ws.length}</div>
     <div class="rel-empty" style="margin-bottom:8px;">Watched artists' new Spotify releases show up under Ready to add, even ones you didn't type in. Checked at most every 6 hours, or with Check now. You can also watch from the Artists page.</div>
-    <div class="rel-watch">${ws.map(w => { const a = w.artistId ? getArtist(w.artistId) : null; return `<span class="rel-watch-chip">${a ? `<span class="rel-artist-link" onclick="goArtist('${a.id}')">${esc(w.name)}</span>` : esc(w.name)}<button class="icon-btn" title="Stop watching" onclick="unwatch('${w.id}')"><i class="ti ti-x"></i></button></span>`; }).join('')}
-      <span class="rel-watch-add"><input type="text" id="rw-q" placeholder="Watch an artist…" autocomplete="off" oninput="watchLibSuggest()" onkeydown="if(event.key==='Enter')watchEnter()"><button class="btn btn-sm" onclick="watchSearch()" title="Search Spotify"><i class="ti ti-brand-spotify"></i> Find</button></span></div>
-    <div id="rw-res"></div></div>`;
+    <div class="rel-watch-add"><input type="text" id="rw-q" placeholder="Watch an artist…" autocomplete="off" oninput="watchLibSuggest()" onkeydown="if(event.key==='Enter')watchEnter()"><button class="btn btn-sm" onclick="watchSearch()" title="Search Spotify"><i class="ti ti-brand-spotify"></i> Find</button></div>
+    <div id="rw-res"></div>
+    <div class="rel-watch">${ws.map(w => { const a = w.artistId ? getArtist(w.artistId) : null; return `<span class="rel-watch-chip" title="${esc(w.name)}">${a ? `<span class="rel-watch-name rel-artist-link" onclick="goArtist('${a.id}')">${esc(w.name)}</span>` : `<span class="rel-watch-name">${esc(w.name)}</span>`}<button class="icon-btn" title="Stop watching" onclick="unwatch('${w.id}')"><i class="ti ti-x"></i></button></span>`; }).join('')}</div></div>`;
 }
 function watchLibMatches(q) {
   const n = RC.normName(q); if (!n) return [];
