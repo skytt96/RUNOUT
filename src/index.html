@@ -316,16 +316,79 @@ input.stats-score-input:focus { border-color:var(--accent); outline:none; }
 .bias-photo { width:32px; height:32px; border-radius:50%; background:var(--bg4); flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:14px; }
 .bias-photo img { width:100%; height:100%; object-fit:cover; }
 
-.awards-stack { display:flex; flex-direction:column; gap:12px; }
-.award-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rl); padding:1.25rem; }
-.award-year-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
-.award-year-num { font-size:24px; font-weight:500; letter-spacing:-.02em; font-family:var(--display); color:var(--accent); }
-.award-row { display:flex; gap:14px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); }
-.award-row:last-child { border-bottom:none; padding-bottom:0; }
-.award-lbl { font-size:11px; font-family:var(--mono); color:var(--text3); width:80px; flex-shrink:0; padding-top:2px; text-transform:uppercase; letter-spacing:.05em; }
-.award-pick-title { font-size:14px; font-weight:500; }
-.award-pick-sub { font-size:12px; color:var(--text3); font-family:var(--mono); margin-top:2px; }
 .award-empty { font-size:13px; color:var(--text3); font-style:italic; }
+/* Year Recap */
+.rc-head { align-items:flex-end; }
+.rc-eyebrow { font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--text3); margin-bottom:4px; }
+.rc-yearbar { display:flex; align-items:center; gap:2px; }
+.rc-yearbar .icon-btn:disabled { opacity:.3; cursor:default; }
+.rc-year { appearance:none; background:transparent; border:none; color:var(--accent); font-family:var(--display); font-size:34px; line-height:40px; font-weight:500; letter-spacing:-.02em; cursor:pointer; padding:0 4px; border-radius:var(--r); font-variant-numeric:tabular-nums; }
+.rc-year:hover { background:var(--bg3); } .rc-year:focus-visible { outline:none; box-shadow:var(--focus-ring); }
+.rc-year option { font-size:14px; color:var(--text); background:var(--bg2); }
+.rc-status { display:inline-flex; align-items:center; gap:6px; margin-top:4px; font-family:var(--mono); font-size:11px; color:var(--text3); letter-spacing:.04em; }
+.rc-status.live i { width:7px; height:7px; border-radius:50%; background:var(--led); box-shadow:0 0 6px var(--led); }
+.rc-status.fin { color:var(--text2); }
+.rc-sec { margin-top:2.25rem; }
+.rc-awards { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:10px; }
+.rc-aw .meter { display:none; } .rc-aw .top-score { font-size:20px; } .rc-aw .top-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rc-aw { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rl); padding:12px 14px; display:flex; flex-direction:column; gap:10px; min-height:132px; }
+.rc-aw.empty { border-style:dashed; background:transparent; }
+.rc-aw.warn { border-color:color-mix(in srgb, var(--score-low) 60%, var(--border)); }
+.rc-aw-hd { display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--text3); }
+.rc-aw:not(.empty) .rc-aw-hd i { color:var(--accent); }
+.rc-aw-pick { display:flex; align-items:center; gap:12px; min-width:0; }
+.rc-aw-pick.sugg { opacity:.55; }
+.rc-aw-pick.gone { opacity:.6; }
+.rc-aw-title { font-size:15px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rc-sugg-lbl { font-family:var(--mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--text3); }
+.rc-aw-note { font-size:12px; color:var(--text2); font-style:italic; }
+.rc-aw-warn { font-size:11px; font-family:var(--mono); color:var(--score-low-t); display:flex; gap:6px; align-items:center; }
+.rc-aw-none { font-size:12px; color:var(--text3); flex:1; }
+.rc-aw-actions { display:flex; gap:6px; margin-top:auto; }
+.rc-cover { width:48px; height:48px; border-radius:var(--r); background:var(--bg4); flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:18px; }
+.rc-cover.round { border-radius:50%; }
+.rc-cover img { width:100%; height:100%; object-fit:cover; }
+.top-row .rc-cover, .rc-un-row .rc-cover, .rc-pk-row .rc-cover { width:34px; height:34px; font-size:14px; }
+.rc-sc { display:inline-flex; align-items:center; gap:8px; flex-shrink:0; }
+.rc-noscore { font-family:var(--mono); font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:.08em; }
+.rc-star { color:var(--accent); font-size:11px; }
+.rc-click { cursor:pointer; } .top-row.rc-click:hover, .rc-un-row:hover { border-color:var(--border2); }
+.rc-stats { margin-bottom:1rem; }
+.rc-of { font-size:16px; color:var(--text3); letter-spacing:0; }
+.rc-big { font-size:32px; font-family:var(--display); }
+.rc-spread { display:flex; height:12px; gap:2px; border-radius:2px; overflow:hidden; margin:10px 0 8px; }
+.rc-spread i, .rc-spread-lg i { display:block; }
+.sb-r { background:var(--score-bad); } .sb-o { background:var(--score-low); } .sb-y { background:var(--score-mid); } .sb-g { background:var(--score-top); }
+.rc-spread-lg { display:flex; flex-wrap:wrap; gap:4px 10px; font-family:var(--mono); font-size:10px; color:var(--text2); }
+.rc-spread-lg span { display:inline-flex; align-items:center; gap:4px; } .rc-spread-lg i { width:7px; height:7px; border-radius:1px; } .rc-spread-lg em { font-style:normal; color:var(--text3); } .rc-spread-lg b { font-weight:500; color:var(--text); }
+.rc-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .rc-cols.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.rc-sub { font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--text2); margin-bottom:8px; }
+.rc-dim { color:var(--text3); } .rc-empty { font-size:12px; padding:10px 2px; }
+.rc-unrated { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:4px 10px; }
+.rc-un-row { display:flex; align-items:center; gap:12px; padding:7px 10px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); }
+.rc-more { margin-top:8px; }
+.rc-note { margin-top:14px; font-size:12px; color:var(--text3); display:flex; align-items:center; gap:8px; }
+.rc-cols .top-title, .rc-cols .top-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rc-lf .meter { display:none; }
+.rc-plays { font-family:var(--mono); font-size:12px; color:var(--text2); flex-shrink:0; font-variant-numeric:tabular-nums; }
+.rc-yr { font-family:var(--mono); font-size:9px; padding:1px 4px; border-radius:2px; background:var(--accent-wash); color:var(--accent); vertical-align:middle; letter-spacing:.04em; }
+.rc-foot { margin-top:10px; font-family:var(--mono); font-size:10px; color:var(--text3); }
+.rc-cats { display:flex; flex-direction:column; gap:4px; }
+.rc-cat { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border:1px solid var(--border); border-radius:var(--r); cursor:pointer; }
+.rc-cat:hover { background:var(--bg3); } .rc-cat input { margin-top:3px; accent-color:var(--accent); }
+.rc-cat b { display:block; font-size:13px; font-weight:500; } .rc-cat em { display:block; font-style:normal; font-size:11px; color:var(--text3); }
+.rc-picker { display:flex; flex-direction:column; max-height:86vh; }
+.rc-pk-hd { display:flex; justify-content:space-between; align-items:flex-start; } .rc-pk-hd .modal-title { margin-bottom:4px; }
+.rc-pk-rule { font-size:12px; margin-bottom:12px; } .rc-warn-t { color:var(--score-low-t); }
+.rc-pk-q { width:100%; margin-bottom:8px; }
+.rc-pk-list { flex:1; min-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:3px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:6px 0; }
+.rc-pk-row { display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:var(--r); cursor:pointer; border:1px solid transparent; }
+.rc-pk-row:hover { background:var(--bg3); }
+.rc-pk-row.on { background:var(--accent-wash); border-color:var(--accent); }
+.rc-radio { width:14px; height:14px; border-radius:50%; border:1.5px solid var(--border2); flex-shrink:0; }
+.rc-pk-row.on .rc-radio { border-color:var(--accent); background:radial-gradient(var(--accent) 45%, transparent 50%); }
+.rc-pk-note { margin-top:12px; position:relative; } .rc-pk-note input { width:100%; } .rc-pk-n { position:absolute; right:0; top:0; font-size:10px; font-family:var(--mono); }
+@media (max-width:1100px){ .rc-cols, .rc-cols.three { grid-template-columns:1fr; } }
 
 .backlog-list { display:flex; flex-direction:column; gap:4px; }
 .backlog-row { display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); }
@@ -1037,7 +1100,7 @@ body.run-on.lyr-on .toast, body.run-on.lyr-on #action-toast { right:calc(var(--l
     <div class="nav-item" data-tab="releases" onclick="switchTab('releases')"><i class="ti ti-calendar-event"></i> Releases <span class="nav-badge" id="nav-rel-badge" style="display:none"></span></div>
     <div class="nav-item" data-tab="nowplaying" onclick="switchTab('nowplaying')"><i class="ti ti-headphones"></i> Now Playing</div>
     <div class="nav-item" data-tab="festivals" onclick="switchTab('festivals')"><i class="ti ti-tent"></i> Festivals</div>
-    <div class="nav-item" data-tab="awards" onclick="switchTab('awards')"><i class="ti ti-trophy"></i> Awards</div>
+    <div class="nav-item" data-tab="awards" onclick="switchTab('awards')"><i class="ti ti-trophy"></i> Recap</div>
     <div class="nav-item" data-tab="stats" onclick="switchTab('stats')"><i class="ti ti-chart-bar"></i> Stats</div>
     <div class="nav-item" data-tab="scrobbles" onclick="switchTab('scrobbles')"><i class="ti ti-brand-lastfm"></i> Scrobbles</div>
     <div class="nav-item nav-settings" data-tab="settings" onclick="switchTab('settings')"><i class="ti ti-settings"></i> Settings</div>
@@ -1072,6 +1135,8 @@ body.run-on.lyr-on .toast, body.run-on.lyr-on #action-toast { right:calc(var(--l
 <script src="lyrics.js"></script>
 <script src="session.js"></script>
 <script src="lastfm.js"></script>
+<script src="recap-core.js"></script>
+<script src="recap.js"></script>
 <script src="assist.js"></script>
 <script src="safety.js"></script>
 <script src="review-core.js"></script>
@@ -1082,7 +1147,7 @@ const ALBUM_TYPES = ['album','mini','ep','single','repackage','compilation','liv
 const ARTIST_KINDS = ['group','solo','band','duo','collective'];
 const COMMON_ROLES = ['leader','vocal','main vocal','rap','dance','visual','maknae','guitar','bass','drums','keys','production','songwriting'];
 
-let db = { schemaVersion:5, artists:[], albums:[], tracks:[], awards:[], artistNotes:{}, duelPools:[], festivals:[], festivalActs:[], festivalSlots:[], festivalBlocks:[], setReviews:[], trackedReleases:[], watchedArtists:[], spottedReleases:[] };
+let db = { schemaVersion:6, artists:[], albums:[], tracks:[], awards:[], artistNotes:{}, duelPools:[], festivals:[], festivalActs:[], festivalSlots:[], festivalBlocks:[], setReviews:[], trackedReleases:[], watchedArtists:[], spottedReleases:[] };
 let settings = { spotifyClientId:'', spotifyClientSecret:'', spotifyMarket:'US', theme:'dark' };
 let state = { tab:'artists', artistId:null, albumId:null, artistSubTab:'disc', memberId:null, festivalId:null, festTab:'lineup', festDay:null };
 
@@ -1163,7 +1228,7 @@ function applyTheme(t){
   if(icon) icon.className = t==='light' ? 'ti ti-moon' : 'ti ti-sun';
   try{ window.api.setTitleBarTheme?.(t==='light'?'light':'dark'); }catch{}
 }
-const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Festivals',awards:'Awards',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings'};
+const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Festivals',awards:'Recap',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings'};
 function updateTitlebar(){ const el=document.getElementById('tb-page'); if(el) el.textContent=TB_LABELS[state.tab]||''; }
 async function toggleTheme(){
   settings.theme = settings.theme==='light' ? 'dark' : 'light';
@@ -1175,7 +1240,7 @@ async function toggleTheme(){
 async function loadDb(){
   try{
     db = await window.api.dbRead();
-    db.artists=db.artists||[]; db.albums=db.albums||[]; db.tracks=db.tracks||[]; db.awards=db.awards||[]; db.artistNotes=db.artistNotes||{}; db.duelPools=db.duelPools||[];
+    db.artists=db.artists||[]; db.albums=db.albums||[]; db.tracks=db.tracks||[]; db.awards=RecapCore.migrateAwards(db.awards||[]); db.artistNotes=db.artistNotes||{}; db.duelPools=db.duelPools||[];
     ['festivals','festivalActs','festivalSlots','festivalBlocks','setReviews','trackedReleases','watchedArtists','spottedReleases'].forEach(k=>{ db[k]=db[k]||[]; });
   }catch{ toast('Could not read your library file.'); }
   try{ rdSnapshot(); }catch{}
@@ -1267,7 +1332,7 @@ function render(){
   updateTitlebar();
   renderBreadcrumbs();
   document.getElementById('content')?.classList.toggle('wide', !!state.festivalId && !state.artistId && state.festTab==='planner');
-  document.getElementById('content')?.classList.toggle('wide-md', state.tab==='scrobbles' && !state.artistId && !state.albumId);
+  document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards') && !state.artistId && !state.albumId && !state.festivalId);
   if(state.albumId) return renderAlbumView();
   if(state.artistId) return renderArtistView();
   if(state.festivalId) return renderFestivalView();
@@ -1851,29 +1916,6 @@ function focusNextTrackScore(cur){
   const i=ins.indexOf(cur); if(i>=0&&i<ins.length-1) ins[i+1].focus();
 }
 
-// ─── Awards ───────────────────────────────────────────────────────────────────
-function renderAwardsView(){
-  const root=document.getElementById('view-root');
-  const yr=new Date().getFullYear();
-  const years=[...new Set([...db.awards.map(x=>x.year),yr])].sort((a,b)=>b-a);
-  let h=`<div class="page-header"><div class="page-title">Awards</div>
-    <div class="page-actions"><button class="btn btn-accent" onclick="openModal('award')"><i class="ti ti-trophy"></i> Set award</button></div></div><div class="awards-stack">`;
-  years.forEach(y=>{
-    const aw=db.awards.find(x=>x.year===y);
-    const aoty=aw?.aoty?db.albums.find(x=>x.id===aw.aoty):null;
-    const aotyA=aoty?getArtist(aoty.artistId):null;
-    const sotyT=aw?.soty?db.tracks.find(x=>x.id===aw.soty):null;
-    const sotyAl=sotyT?trackAlbum(sotyT):null;
-    const sotyA=sotyAl?getArtist(sotyAl.artistId):null;
-    h+=`<div class="award-card">
-      <div class="award-year-hd"><div class="award-year-num">${y}</div>${aw?`<button class="icon-btn" onclick="deleteAward(${y})"><i class="ti ti-trash"></i></button>`:''}</div>
-      <div class="award-row"><div class="award-lbl">Release</div><div>${aoty?`<div class="award-pick-title">${esc(aoty.title)}${aoty.spotifyUri?` <a href="${esc(aoty.spotifyUri)}" class="spotify-link" style="display:inline-flex;vertical-align:middle;"><i class="ti ti-brand-spotify"></i></a>`:''}</div><div class="award-pick-sub">${esc(aotyA?.name)}</div>`:`<div class="award-empty">Not set</div>`}</div></div>
-      <div class="award-row"><div class="award-lbl">Song</div><div>${sotyT?`<div class="award-pick-title">${esc(sotyT.title)}${sotyT.spotifyUri?` <a href="${esc(sotyT.spotifyUri)}" class="spotify-link" style="display:inline-flex;vertical-align:middle;"><i class="ti ti-brand-spotify"></i></a>`:''}</div><div class="award-pick-sub">${esc(sotyA?.name)} · ${esc(sotyAl?.title)}</div>`:`<div class="award-empty">Not set</div>`}</div></div>
-    </div>`;
-  });
-  root.innerHTML=h+`</div>`;
-}
-
 // ─── Stats ────────────────────────────────────────────────────────────────────
 function renderStatsView(){
   const root=document.getElementById('view-root');
@@ -2245,14 +2287,6 @@ function openModal(type,id='',parentId=''){
       </div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" onclick="applySpotifyLink('${id}')">Apply</button></div>`;
 
-  } else if(type==='award'){
-    const years=[...new Set([new Date().getFullYear(),...db.albums.map(a=>a.year)])].sort((a,b)=>b-a);
-    const standouts=db.tracks.filter(t=>t.standout);
-    inner=`<div class="modal-title">Set year-end award</div>
-      <div class="form-row"><label class="form-label">Year</label><select id="f-yr">${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></div>
-      <div class="form-row"><label class="form-label">Release of the year</label><select id="f-aoty"><option value="">— none —</option>${[...db.albums].sort((a,b)=>(parseFloat(b.score)||0)-(parseFloat(a.score)||0)).map(a=>{const ar=getArtist(a.artistId);return`<option value="${a.id}">${esc(a.title)} — ${esc(ar?.name)} (${a.year})</option>`;}).join('')}</select></div>
-      <div class="form-row"><label class="form-label">Song of the year</label><select id="f-soty"><option value="">— none —</option>${standouts.map(t=>{const al=trackAlbum(t);const ar=al?getArtist(al.artistId):null;return`<option value="${t.id}">${esc(t.title)} — ${esc(ar?.name)}</option>`;}).join('')}</select></div>
-      <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" onclick="saveAward()">Save</button></div>`;
   }
 
   mr.innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">${inner}</div></div>`;
@@ -3770,18 +3804,6 @@ async function toggleAlbumListened(id){
   a.listened=!a.listened;
   await saveDb();
   if(state.albumId===id) renderAlbumView();
-}
-
-async function saveAward(){
-  const year=parseInt(document.getElementById('f-yr').value);
-  db.awards=db.awards.filter(x=>x.year!==year);
-  db.awards.push({ year, aoty:document.getElementById('f-aoty').value||null, soty:document.getElementById('f-soty').value||null });
-  await saveDb(); closeModal(); renderAwardsView();
-}
-
-async function deleteAward(yr){
-  db.awards=db.awards.filter(x=>x.year!==yr);
-  await saveDb(); renderAwardsView();
 }
 
 // ─── Settings ─────────────────────────────────────────────────────────────────

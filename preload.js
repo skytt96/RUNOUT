@@ -50,6 +50,8 @@ contextBridge.exposeInMainWorld('api', {
   lastfmRecent: () => ipcRenderer.invoke('lastfm:recent'),
   lastfmTop: (args) => ipcRenderer.invoke('lastfm:top', args),
   lastfmIndex: (kind) => ipcRenderer.invoke('lastfm:index', kind),
+  lastfmYear: (year) => ipcRenderer.invoke('lastfm:year', year),
+  onLastfmYearProgress: (cb) => { const h = (e, p) => cb(p); ipcRenderer.on('lastfm:yearProgress', h); return () => ipcRenderer.removeListener('lastfm:yearProgress', h); },
   sessionSearchTracks: (q) => ipcRenderer.invoke('session:searchTracks', q),
   spotifyRecentlyPlayed: () => ipcRenderer.invoke('spotify:recentlyPlayed'),
   getStartup: () => ipcRenderer.invoke('app:getStartup'),

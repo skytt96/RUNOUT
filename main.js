@@ -14,11 +14,13 @@ const BACKUP_PATH = path.join(DATA_DIR, 'runout.backup.json');
 const PREV2_PATH = path.join(DATA_DIR, 'runout.pre-v2.json');
 const PREV4_PATH = path.join(DATA_DIR, 'runout.pre-v4.json');
 const PREV5_PATH = path.join(DATA_DIR, 'runout.pre-v5.json');
+const PREV6_PATH = path.join(DATA_DIR, 'runout.pre-v6.json');
 const SETTINGS_PATH = path.join(DATA_DIR, 'settings.json');
 const LEGACY_DB_PATH = path.join(DATA_DIR, 'mychart.json');
 
 // ─── Library safety: rolling backups, corrupt-file recovery, write guard ─────
 const { makeBackups, readValid } = require('./backup-core');
+const RecapCore = require('./src/recap-core.js');
 const BK = makeBackups(DATA_DIR);
 const libState = { recoveredFrom: null, recoveredAt: null, corruptFile: null, locked: false };
 let knownReleases = null;   // release count of the last good load/save
@@ -82,8 +84,9 @@ function writeSettings(data) {
 // ─── Schema (ported from server.js, unchanged) ─────────────────────────────
 
 // v3 adds duelPools (Song Duels). v4 adds the festival planner lists.
-// v5 adds the release tracker. All purely additive: older files load unchanged.
-const SCHEMA_VERSION = 5;
+// v5 adds the release tracker. v6 turns awards into Year Recap picks
+// ({ year, picks, finalizedAt }; old { aoty, soty } converted in normalize).
+const SCHEMA_VERSION = 6;
 const EMPTY_DB = { schemaVersion: SCHEMA_VERSION, artists: [], albums: [], tracks: [], awards: [], artistNotes: {}, duelPools: [],
   festivals: [], festivalActs: [], festivalSlots: [], festivalBlocks: [], setReviews: [],
   trackedReleases: [], watchedArtists: [], spottedReleases: [] };
@@ -119,7 +122,7 @@ function normalize(db) {
   db.artists = (db.artists || []).map(a => ({ kind: 'group', image: '', debut: null, label: '', country: '', tags: [], members: [], ...a }));
   db.albums = (db.albums || []).map(a => ({ standoutMembers: [], ...a }));
   db.tracks = (db.tracks || []).map(t => ({ standoutMembers: [], ...t }));
-  db.awards = db.awards || [];
+  db.awards = RecapCore.migrateAwards(db.awards);
   db.artistNotes = db.artistNotes || {};
   db.duelPools = db.duelPools || [];
   db.festivals = db.festivals || [];
@@ -212,6 +215,7 @@ function runStartupMigration() {
       // One-time copy before the first save in the festival-planner schema
       if ((raw.schemaVersion || 0) < 4 && !fs.existsSync(PREV4_PATH)) fs.copyFileSync(DB_PATH, PREV4_PATH);
       if ((raw.schemaVersion || 0) < 5 && !fs.existsSync(PREV5_PATH)) fs.copyFileSync(DB_PATH, PREV5_PATH);
+      if ((raw.schemaVersion || 0) < 6 && !fs.existsSync(PREV6_PATH)) fs.copyFileSync(DB_PATH, PREV6_PATH);
       const { db, migrated } = migrate(raw);
       if (migrated) {
         fs.copyFileSync(DB_PATH, PREV2_PATH);
@@ -718,6 +722,61 @@ async function lastfmIndex(kind) {
   });
 }
 
+// Scrobbles in one calendar year (Copenhagen time), counted here from
+// user.getRecentTracks (200 per page). Finished years are cached for good;
+// the current year keeps its last timestamp and only fetches newer scrobbles.
+// 1 January is always CET (UTC+1), so the bounds need no DST handling.
+const yearBounds = y => ({ from: Date.UTC(y, 0, 1) - 3600e3, to: Date.UTC(y + 1, 0, 1) - 3600e3 - 1 });
+const lfYearBusy = new Map();
+function lastfmYear(year, send) {
+  year = +year;
+  if (!lfYearBusy.has(year)) lfYearBusy.set(year, lastfmYearRun(year, send).finally(() => lfYearBusy.delete(year)));
+  return lfYearBusy.get(year);
+}
+async function lastfmYearRun(year, send) {
+  const c = lfLoad(), key = `year:${year}`, hit = c[key]?.data;
+  const { from, to } = yearBounds(year), now = Date.now();
+  if (from > now) return { year, total: 0, artists: [], albums: [], tracks: [], complete: false, fetchedAt: now };
+  if (hit && (hit.complete || now - hit.fetchedAt < 6 * 3600e3)) return { ...hit, cached: true };
+  const finished = to < now;
+  const maps = { artists: new Map(), albums: new Map(), tracks: new Map() };
+  let total = 0, lastTs = 0;
+  if (hit && !hit.complete && hit.lastTs) {   // current year: start from what we have
+    total = hit.total; lastTs = hit.lastTs;
+    hit.artists.forEach(r => maps.artists.set(r.artist, { ...r }));
+    hit.albums.forEach(r => maps.albums.set(`${r.artist}␟${r.title}`, { ...r }));
+    hit.tracks.forEach(r => maps.tracks.set(`${r.artist}␟${r.title}`, { ...r }));
+  }
+  const add = (m, k, row) => { const x = m.get(k); if (x) x.n++; else m.set(k, { ...row, n: 1 }); };
+  const start = Math.floor((lastTs ? lastTs + 1000 : from) / 1000), end = Math.floor(Math.min(to, now) / 1000);
+  let page = 1, pages = 1, newest = lastTs;
+  try {
+    do {
+      const b = await lastfm('user.getrecenttracks', { from: start, to: end, limit: 200, page });
+      const r = b.recenttracks || {};
+      pages = +(r['@attr']?.totalPages || 1) || 1;
+      for (const t of lfArr(r.track)) {
+        if (!t.date || t['@attr']?.nowplaying === 'true') continue;
+        const ts = +t.date.uts * 1000; if (ts > newest) newest = ts;
+        const artist = lfName(t.artist), title = t.name || '', album = lfName(t.album);
+        total++;
+        add(maps.artists, artist, { artist });
+        if (album) add(maps.albums, `${artist}␟${album}`, { artist, title: album });
+        add(maps.tracks, `${artist}␟${title}`, { artist, title });
+      }
+      if (send) send({ year, page, pages });
+      page++;
+    } while (page <= pages);
+  } catch (e) {
+    if (hit) return { ...hit, cached: true, stale: true };
+    throw e;
+  }
+  const rows = m => [...m.values()].sort((a, b) => b.n - a.n);
+  const data = { year, total, artists: rows(maps.artists), albums: rows(maps.albums), tracks: rows(maps.tracks), lastTs: newest, complete: finished, fetchedAt: Date.now() };
+  c[key] = { at: Date.now(), data }; lfSave();
+  return data;
+}
+
 // ─── Listening Sessions: link → lineup, track search ────────────────────────
 async function sessionResolve(input) {
   const m = String(input || '').trim().match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(track|album|playlist)[/:]([A-Za-z0-9]{22})/);
@@ -957,6 +1016,7 @@ function registerIpc() {
   ipcMain.handle('lastfm:recent', lfWrap(() => lastfmRecent()));
   ipcMain.handle('lastfm:top', lfWrap(({ kind, period, page }) => lastfmTop(kind, period || 'overall', page || 1)));
   ipcMain.handle('lastfm:index', lfWrap(kind => lastfmIndex(kind)));
+  ipcMain.handle('lastfm:year', (e, year) => lfWrap(() => lastfmYear(year, p => { try { e.sender.send('lastfm:yearProgress', p); } catch {} }))(e));
   ipcMain.handle('session:resolve', async (e, input) => {
     try { return { ok: true, data: await sessionResolve(input) }; } catch (err) { return { ok: false, error: err.code === 'NO_LOGIN' ? 'Log in to Spotify (Settings) to add playlists.' : err.message }; }
   });
