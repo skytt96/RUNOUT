@@ -59,38 +59,40 @@
     const cover = t?.album?.imageLarge || t?.album?.image || '';
     const disp = o.statusLine === 'details' ? 2 : 0;
 
-    // 1. Streaming a Listening Session
-    if (o.showSession && I.session && I.session.total) {
-      const S = I.session;
+    const S = o.showSession && I.session && I.session.total ? I.session : null;
+    const R = !S && o.showRun && I.run && I.run.total ? I.run : null;
+
+    // A song is playing: the song always leads (line 1 = title, line 2 = artist),
+    // with what you're doing in RUNOUT after the artist.
+    if (t) {
+      const sc = scores ? scoreText(I.score, o.scoreStyle) : null;
+      let ctx = null, small = sc ? 'Rated in RUNOUT' : 'RUNOUT', hover = t.album?.name || t.title;
+      if (S) { ctx = `Live reaction${S.n ? ` ${S.n}/${S.total}` : ''}`; small = `Listening Session${S.title ? `: ${S.title}` : ''}`; }
+      else if (R) { ctx = `Album Run ${R.n || 1}/${R.total}${scores && R.avg != null ? ` · avg ${fmt(R.avg)}` : ''}`; small = `Album Run: ${R.title}`; hover = `Album Run: ${R.title}`; }
+      else if (scores) ctx = sc ? `rated ${sc}` : 'not rated yet';
+      let timestamps;
+      if (t.durationMs && np.progressMs != null) { const start = now - np.progressMs; timestamps = { start, end: start + t.durationMs }; }
+      return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
+        details: txt(t.title), state: txt([artistLine(t), ctx].filter(Boolean).join(' · ')), timestamps,
+        assets: { large_image: isUrl(cover) ? cover : LOGO, large_text: txt(hover), small_image: LOGO, small_text: txt(small) },
+        buttons: buttons(o, t.url) }) };
+    }
+    // Nothing playing, but a session or run is on: show that instead
+    if (S) {
       return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
         details: txt(`Live reaction: ${S.title || 'Listening Session'}`),
-        state: txt(S.n ? `Song ${S.n} of ${S.total}${S.curTitle ? ` · ${S.curTitle}` : ''}` : `${S.total} songs lined up`),
+        state: txt(`${S.total} song${S.total === 1 ? '' : 's'} lined up`),
         timestamps: S.startedAt ? { start: S.startedAt } : undefined,
-        assets: { large_image: isUrl(S.cover) ? S.cover : (isUrl(cover) ? cover : LOGO), large_text: txt(S.curTitle || 'RUNOUT'), small_image: LOGO, small_text: 'Listening Session' },
-        buttons: buttons(o, t?.url) }) };
+        assets: { large_image: isUrl(S.cover) ? S.cover : LOGO, large_text: 'Listening Session', small_image: LOGO, small_text: 'Listening Session' } }) };
     }
-    // 2. Album Run
-    if (o.showRun && I.run && I.run.total) {
-      const R = I.run;
+    if (R) {
       const avg = scores && R.avg != null ? ` · avg ${fmt(R.avg)} so far` : '';
       return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
         details: txt(`Album Run: ${R.title}`),
         state: txt(`Track ${R.n || 1} of ${R.total}${avg}`),
         timestamps: R.startedAt ? { start: R.startedAt } : undefined,
         assets: { large_image: isUrl(R.cover) ? R.cover : LOGO, large_text: txt(R.title), small_image: LOGO, small_text: 'Album Run' },
-        buttons: buttons(o, R.url || t?.url) }) };
-    }
-    // 3./4. Playing a track
-    if (t) {
-      const sc = scores ? scoreText(I.score, o.scoreStyle) : null;
-      const who = artistLine(t);
-      const state = scores ? `${who} · ${sc ? `rated ${sc}` : 'not rated yet'}` : who;
-      let timestamps;
-      if (t.durationMs && np.progressMs != null) { const start = now - np.progressMs; timestamps = { start, end: start + t.durationMs }; }
-      return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
-        details: txt(t.title), state: txt(state), timestamps,
-        assets: { large_image: isUrl(cover) ? cover : LOGO, large_text: txt(t.album?.name || t.title), small_image: LOGO, small_text: sc ? 'Rated in RUNOUT' : 'RUNOUT' },
-        buttons: buttons(o, t.url) }) };
+        buttons: buttons(o, R.url) }) };
     }
     // 5. Idle
     const D = I.idle || {};

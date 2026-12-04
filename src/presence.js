@@ -109,14 +109,14 @@ function prConnHtml() {
 function prPreviewHtml() {
   const a = prBuild(prNow()).activity;
   if (!a) return '';
-  const img = a.assets?.large_image, cover = img && /^https:/.test(img) ? `<img src="${esc(img)}" alt="">` : `<img src="../build/icon-256.png" alt="">`;
+  const img = a.assets?.large_image, cover = img && /^https:/.test(img) ? `<img src="${esc(img)}" alt="">` : `<img src="runout-logo.png" alt="">`;
   const verb = a.type === 2 ? 'Listening to' : 'Playing';
   const head = a.status_display_type === 2 && a.details ? `${verb} ${esc(a.details)}` : `${verb} RUNOUT`;
   let bar = '';
   if (a.timestamps?.end) { const p = Math.max(0, Math.min(1, (Date.now() - a.timestamps.start) / (a.timestamps.end - a.timestamps.start))); bar = `<div class="pr-bar"><i style="width:${(p * 100).toFixed(1)}%"></i></div>`; }
   else if (a.timestamps?.start) { const m = Math.floor((Date.now() - a.timestamps.start) / 60000); bar = `<div class="pr-time">${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} elapsed</div>`; }
   return `<div class="pr-card"><div class="pr-head">${head}</div><div class="pr-body">
-    <div class="pr-art">${cover}${a.assets?.small_image ? '<span class="pr-badge"><img src="../build/icon-256.png" alt=""></span>' : ''}</div>
+    <div class="pr-art">${cover}${a.assets?.small_image ? '<span class="pr-badge"><img src="runout-logo.png" alt=""></span>' : ''}</div>
     <div class="pr-lines"><div class="pr-name">RUNOUT</div>${a.details ? `<div>${esc(a.details)}</div>` : ''}${a.state ? `<div class="pr-st">${esc(a.state)}</div>` : ''}${bar}</div></div>
     ${(a.buttons || []).map(b => `<div class="pr-b">${esc(b.label)}</div>`).join('')}</div>`;
 }
