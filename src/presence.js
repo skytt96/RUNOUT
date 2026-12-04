@@ -4,7 +4,7 @@
    Loaded before the inline script: no page globals at load time. */
 
 const PRC = window.PresenceCore;
-const _pr = { lastNp: null, lastSig: '', watch: null, streamSince: 0, statusT: null, status: null };
+const _pr = { plays: { id: null, n: undefined, prog: 0, busy: false }, lastNp: null, lastSig: '', watch: null, streamSince: 0, statusT: null, status: null };
 
 function prOpts() { return PRC.opts(settings && settings.discord); }
 function prNow() { return (typeof npVisible === 'function' && npVisible() && _np.now) ? _np.now : (_pr.lastNp || _np.now || null); }
@@ -57,7 +57,27 @@ function prInput(np, now) {
     const pick = (db.awards || []).find(a => +a.year === year)?.picks?.release;
     if (pick) releaseOfYear = RecapCore.describe('album', pick.id, db)?.title || pick.label?.title || null;
   } catch {}
-  return { np, score, release, run, session, idle: { year, rated, releaseOfYear }, now: now || Date.now() };
+  const plays = np && np.playing && np.track?.type === 'track' && o.level === 'scores' ? prPlays(np) : undefined;
+  return { np, score, release, plays, run, session, idle: { year, rated, releaseOfYear }, now: now || Date.now() };
+}
+// Last.fm plays of the playing song, fetched once when it starts and locked
+// for that listen (Last.fm counts a play only halfway through). A restart of
+// the same song (progress jumps back) counts as a new listen.
+function prPlays(np) {
+  if (typeof lfReady !== 'function' || !lfReady()) return undefined;
+  const t = np.track, id = t.spotifyId || `${t.artists?.[0]?.name}|${t.title}`, prog = np.progressMs || 0, P = _pr.plays;
+  const fresh = P.id !== id || prog < P.prog - 15000;
+  P.prog = prog;
+  if (fresh) {
+    P.id = id; P.n = undefined; P.prog = prog;
+    const artist = t.artists?.[0]?.name || '';
+    window.api.lastfmTrackPlays(artist, t.title).then(r => {
+      if (_pr.plays.id !== id) return;
+      _pr.plays.n = r && r.ok ? r.data : undefined;
+      prCheck();
+    }).catch(() => {});
+  }
+  return P.n;
 }
 function prBuild(np, now) { return PRC.build(prInput(np, now), prOpts()); }
 

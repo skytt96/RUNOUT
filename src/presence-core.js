@@ -27,6 +27,7 @@
     const n = Math.max(0, Math.min(10, Math.round(v)));
     return style === 'number' ? fmt(v) : `${'▰'.repeat(n)}${'▱'.repeat(10 - n)} ${fmt(v)}`;
   }
+  const thousands = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); // 1.234, like the rest of RUNOUT
   const isUrl = u => /^https:\/\/\S+$/i.test(String(u || ''));
   function buttons(o, spotifyUrl) {
     const b = [];
@@ -43,6 +44,7 @@
   //   np:      { playing, kind, track: { type, title, artists, album:{name,imageLarge,image}, url, durationMs }, progressMs } | null
   //   score:   number | null   — your score for the playing track (null = unrated / not in library)
   //   release: { name, type (label), score, avg } — the playing track's release
+  //   plays:   number | undefined — Last.fm plays of this song before this listen
   //   run:     { title, cover, url, n, total, avg, startedAt } | null
   //   session: { title, n, total, curTitle, cover, startedAt } | null — only while the stream view is open
   //   idle:    { year, rated, releaseOfYear }
@@ -64,10 +66,10 @@
     const R = !S && o.showRun && I.run && I.run.total ? I.run : null;
 
     // A song is playing: three lines —
-    //   1  Song title
-    //   2  Artist · Release · song score (or "unrated")
-    //   3  Release type · release score / track average (or "unrated"), with
-    //      Album Run / Live reaction progress in front when one is on
+    //   1  Song · plays so far (Last.fm, locked when the song started)
+    //   2  Artist · your score for the song (or "unrated")
+    //   3  Release · type · release score / track average (or "unrated"),
+    //      with Album Run / Live reaction progress in front when one is on
     if (t) {
       const sc = scores ? (scoreText(I.score, o.scoreStyle) || 'unrated') : null;
       const rel = I.release || {};
@@ -77,11 +79,15 @@
       let ctx = null, small = 'RUNOUT';
       if (S) { ctx = `Live reaction${S.n ? ` ${S.n}/${S.total}` : ''}`; small = `Listening Session${S.title ? `: ${S.title}` : ''}`; }
       else if (R) { ctx = `Album Run ${R.n || 1}/${R.total}`; small = `Album Run: ${R.title}`; }
-      const line3 = [ctx, rel.type || null, relScore].filter(Boolean).join(' · ') || relName || t.title;
+      const plays = scores && typeof I.plays === 'number' ? (I.plays === 0 ? 'first listen' : `${thousands(I.plays)} play${I.plays === 1 ? '' : 's'}`) : null;
+      const line3 = [ctx, relName, rel.type || null, relScore].filter(Boolean).join(' · ') || t.title;
       let timestamps;
       if (t.durationMs && np.progressMs != null) { const start = now - np.progressMs; timestamps = { start, end: start + t.durationMs }; }
+      // Line 1 keeps the plays even when a long title has to be cut
+      const tail = plays ? ` · ${plays}` : '';
+      const head = txt(t.title, 128 - [...tail].length);
       return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
-        details: txt(t.title), state: txt([artistLine(t), relName, sc].filter(Boolean).join(' · ')), timestamps,
+        details: txt(head + tail), state: txt([artistLine(t), sc].filter(Boolean).join(' · ')), timestamps,
         assets: { large_image: isUrl(cover) ? cover : LOGO, large_text: txt(line3), small_image: LOGO, small_text: txt(small) },
         buttons: buttons(o, t.url) }) };
     }

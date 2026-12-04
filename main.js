@@ -779,6 +779,13 @@ async function lastfmYearRun(year, send) {
   return data;
 }
 
+// Your play count for one song (track.getInfo with your username).
+async function lastfmTrackPlays(artist, title) {
+  const b = await lastfm('track.getinfo', { artist, track: title, username: lfCreds().user, autocorrect: 1 });
+  const n = parseInt(b?.track?.userplaycount, 10);
+  return isNaN(n) ? 0 : n;
+}
+
 // ─── Listening Sessions: link → lineup, track search ────────────────────────
 async function sessionResolve(input) {
   const m = String(input || '').trim().match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(track|album|playlist)[/:]([A-Za-z0-9]{22})/);
@@ -1019,6 +1026,7 @@ function registerIpc() {
   ipcMain.handle('lastfm:recent', lfWrap(() => lastfmRecent()));
   ipcMain.handle('lastfm:top', lfWrap(({ kind, period, page }) => lastfmTop(kind, period || 'overall', page || 1)));
   ipcMain.handle('lastfm:index', lfWrap(kind => lastfmIndex(kind)));
+  ipcMain.handle('lastfm:trackPlays', lfWrap(({ artist, title }) => lastfmTrackPlays(artist, title)));
   ipcMain.handle('lastfm:year', (e, year) => lfWrap(() => lastfmYear(year, p => { try { e.sender.send('lastfm:yearProgress', p); } catch {} }))(e));
   ipcMain.handle('session:resolve', async (e, input) => {
     try { return { ok: true, data: await sessionResolve(input) }; } catch (err) { return { ok: false, error: err.code === 'NO_LOGIN' ? 'Log in to Spotify (Settings) to add playlists.' : err.message }; }
