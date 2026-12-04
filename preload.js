@@ -59,12 +59,17 @@ contextBridge.exposeInMainWorld('api', {
   setTitleBarTheme: (theme) => ipcRenderer.invoke('win:setOverlay', theme),
 
   // Quick rate (Ctrl+Alt+R): the panel asks this page to match and save
-  onRendererAsk: (channel, fn) => ['qr:resolve', 'qr:apply'].includes(channel) && ipcRenderer.on(channel, async (e, req) => {
+  onRendererAsk: (channel, fn) => ['qr:resolve', 'qr:apply', 'presence:build'].includes(channel) && ipcRenderer.on(channel, async (e, req) => {
     let data = null; try { data = await fn(req); } catch (err) { data = { ok: false, error: err.message }; }
     ipcRenderer.send('renderer:reply', { id: req.id, data });
   }),
   onQuickRateOpenNowPlaying: (fn) => ipcRenderer.on('qr:openNowPlaying', () => fn()),
   quickRateStatus: () => ipcRenderer.invoke('qr:status'),
+
+  // Discord Rich Presence
+  presenceStatus: () => ipcRenderer.invoke('presence:status'),
+  presenceNp: (np) => ipcRenderer.send('presence:np', np),
+  presencePoke: () => ipcRenderer.send('presence:poke'),
 
   // Backups
   backupStatus: () => ipcRenderer.invoke('backup:status'),

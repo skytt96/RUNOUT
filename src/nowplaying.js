@@ -101,6 +101,7 @@ async function npPoll() {
   npRenderBar();
   lyrSync();
   sessSync();
+  try { prAfterPoll(); } catch (e) { console.error('Discord status', e); }
   try { runTick(); } catch (e) { console.error("Album Run", e); }
   if (state.tab === 'nowplaying' && !state.artistId && !state.festivalId) npRefreshNowCard();
   npSchedule();

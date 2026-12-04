@@ -1,0 +1,115 @@
+/* RUNOUT — Discord Rich Presence: turns what you're doing into a Discord
+   activity. Pure; window.PresenceCore in the renderer, require() in Node tests. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PresenceCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const APP_ID = '1578372365190963331';
+  const LOGO = 'runout';
+  const TYPE = { PLAYING: 0, LISTENING: 2 };
+  const DEFAULTS = { level: 'off', showRun: true, showSession: true, idle: 'rated', scoreStyle: 'meter', statusLine: 'name', buttonLabel: '', buttonUrl: '' };
+  const LEVELS = ['off', 'app', 'listening', 'scores'];
+
+  function opts(s) { const o = { ...DEFAULTS, ...(s || {}) }; if (!LEVELS.includes(o.level)) o.level = 'off'; return o; }
+  // Discord wants 2–128 characters per text field.
+  function txt(s, max = 128) {
+    s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    if (!s) return undefined;
+    if ([...s].length > max) s = [...s].slice(0, max - 1).join('') + '…';
+    if (s.length < 2) s += '​';
+    return s;
+  }
+  const fmt = v => { const f = Math.round(v * 100) / 100; return Number.isInteger(f) ? f.toFixed(1) : f.toFixed(2); }; // same as the app's fmtScore
+  function scoreText(v, style) {
+    if (v == null || isNaN(v)) return null;
+    const n = Math.max(0, Math.min(10, Math.round(v)));
+    return style === 'number' ? fmt(v) : `${'▰'.repeat(n)}${'▱'.repeat(10 - n)} ${fmt(v)}`;
+  }
+  const isUrl = u => /^https:\/\/\S+$/i.test(String(u || ''));
+  function buttons(o, spotifyUrl) {
+    const b = [];
+    if (isUrl(spotifyUrl)) b.push({ label: 'Open on Spotify', url: spotifyUrl });
+    if (o.buttonLabel && isUrl(o.buttonUrl)) b.push({ label: txt(o.buttonLabel, 32), url: o.buttonUrl.slice(0, 512) });
+    return b.length ? b : undefined;
+  }
+  function clean(a) { // drop undefined so equal activities compare equal
+    return JSON.parse(JSON.stringify(a));
+  }
+  const artistLine = t => (t?.artists || []).map(a => a.name).filter(Boolean).join(', ');
+
+  // input: {
+  //   np:      { playing, kind, track: { type, title, artists, album:{name,imageLarge,image}, url, durationMs }, progressMs } | null
+  //   score:   number | null   — your score for the playing track (null = unrated / not in library)
+  //   run:     { title, cover, url, n, total, avg, startedAt } | null
+  //   session: { title, n, total, curTitle, cover, startedAt } | null — only while the stream view is open
+  //   idle:    { year, rated, releaseOfYear }
+  //   now:     ms timestamp
+  // }
+  // → { activity } (null activity = clear Discord's status)
+  function build(input, settings) {
+    const o = opts(settings), I = input || {}, now = I.now || Date.now();
+    if (o.level === 'off') return { activity: null };
+    const base = { instance: false };
+    if (o.level === 'app') return { activity: clean({ ...base, type: TYPE.PLAYING, assets: { large_image: LOGO, large_text: 'RUNOUT' } }) };
+    const scores = o.level === 'scores';
+    const np = I.np && I.np.playing && I.np.track && I.np.track.type === 'track' ? I.np : null;
+    const t = np?.track;
+    const cover = t?.album?.imageLarge || t?.album?.image || '';
+    const disp = o.statusLine === 'details' ? 2 : 0;
+
+    // 1. Streaming a Listening Session
+    if (o.showSession && I.session && I.session.total) {
+      const S = I.session;
+      return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
+        details: txt(`Live reaction: ${S.title || 'Listening Session'}`),
+        state: txt(S.n ? `Song ${S.n} of ${S.total}${S.curTitle ? ` · ${S.curTitle}` : ''}` : `${S.total} songs lined up`),
+        timestamps: S.startedAt ? { start: S.startedAt } : undefined,
+        assets: { large_image: isUrl(S.cover) ? S.cover : (isUrl(cover) ? cover : LOGO), large_text: txt(S.curTitle || 'RUNOUT'), small_image: LOGO, small_text: 'Listening Session' },
+        buttons: buttons(o, t?.url) }) };
+    }
+    // 2. Album Run
+    if (o.showRun && I.run && I.run.total) {
+      const R = I.run;
+      const avg = scores && R.avg != null ? ` · avg ${fmt(R.avg)} so far` : '';
+      return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
+        details: txt(`Album Run: ${R.title}`),
+        state: txt(`Track ${R.n || 1} of ${R.total}${avg}`),
+        timestamps: R.startedAt ? { start: R.startedAt } : undefined,
+        assets: { large_image: isUrl(R.cover) ? R.cover : LOGO, large_text: txt(R.title), small_image: LOGO, small_text: 'Album Run' },
+        buttons: buttons(o, R.url || t?.url) }) };
+    }
+    // 3./4. Playing a track
+    if (t) {
+      const sc = scores ? scoreText(I.score, o.scoreStyle) : null;
+      const who = artistLine(t);
+      const state = scores ? `${who} · ${sc ? `rated ${sc}` : 'not rated yet'}` : who;
+      let timestamps;
+      if (t.durationMs && np.progressMs != null) { const start = now - np.progressMs; timestamps = { start, end: start + t.durationMs }; }
+      return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
+        details: txt(t.title), state: txt(state), timestamps,
+        assets: { large_image: isUrl(cover) ? cover : LOGO, large_text: txt(t.album?.name || t.title), small_image: LOGO, small_text: sc ? 'Rated in RUNOUT' : 'RUNOUT' },
+        buttons: buttons(o, t.url) }) };
+    }
+    // 5. Idle
+    const D = I.idle || {};
+    let line = 'In the library';
+    if (scores && o.idle === 'roty' && D.releaseOfYear) line = `Release of ${D.year}: ${D.releaseOfYear}`;
+    else if (scores && o.idle !== 'library' && D.rated) line = `${D.rated} ${D.year} release${D.rated === 1 ? '' : 's'} rated`;
+    return { activity: clean({ ...base, type: TYPE.PLAYING, details: txt(line), assets: { large_image: LOGO, large_text: 'RUNOUT' } }) };
+  }
+
+  // Signature for "did anything change?" — the song timer moves every poll, so
+  // timestamps only count when they jump (a seek or a new song), not by drift.
+  function signature(activity, prevActivity) {
+    if (!activity) return 'clear';
+    const a = { ...activity }; delete a.timestamps;
+    let ts = '';
+    const s = activity.timestamps?.start, p = prevActivity?.timestamps?.start;
+    if (s != null) ts = (p != null && Math.abs(s - p) < 5000) ? String(p) : String(s);
+    return JSON.stringify(a) + '|' + ts;
+  }
+
+  return { APP_ID, LOGO, DEFAULTS, LEVELS, opts, txt, scoreText, build, signature };
+});
