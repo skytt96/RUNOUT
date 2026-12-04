@@ -823,7 +823,7 @@ function npTrack(it) {
     type: 'track', isLocal: !!it.is_local, spotifyId: it.is_local ? null : it.id, title: it.name, durationMs: it.duration_ms,
     artists: (it.artists || []).map(a => ({ id: a.id, name: a.name })),
     albumArtists: (it.album?.artists || []).map(a => ({ id: a.id, name: a.name })),
-    album: { id: it.album?.id || null, name: it.album?.name || '', type: it.album?.album_type || null, image: img, imageLarge: big },
+    album: { id: it.album?.id || null, name: it.album?.name || '', type: it.album?.album_type || null, tracks: it.album?.total_tracks || null, image: img, imageLarge: big },
     uri: it.uri || null, url: it.external_urls?.spotify || null
   };
 }

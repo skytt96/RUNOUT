@@ -11,9 +11,21 @@ function prNow() { return (typeof npVisible === 'function' && npVisible() && _np
 
 function prInput(np, now) {
   const o = prOpts(), year = new Date().getFullYear();
-  let score = null;
+  let score = null, release = null;
   if (np && np.track && np.track.type === 'track') {
-    try { const m = npMatch(np.track); if (m.track && m.track.score != null) score = parseFloat(m.track.score); } catch {}
+    const sp = np.track.album || {};
+    release = { name: sp.name || '', type: PRC.typeLabel(null, sp.type, sp.tracks), score: null, avg: null };
+    try {
+      const m = npMatch(np.track);
+      if (m.track && m.track.score != null) score = parseFloat(m.track.score);
+      const al = m.album || (m.track && db.albums.find(a => a.id === m.track.albumId));
+      if (al) {
+        const sc = db.tracks.filter(x => x.albumId === al.id && x.score != null).map(x => parseFloat(x.score)).filter(v => !isNaN(v));
+        release = { name: al.title || release.name, type: PRC.typeLabel(al.type, sp.type, sp.tracks),
+          score: al.score != null && !isNaN(parseFloat(al.score)) ? parseFloat(al.score) : null,
+          avg: sc.length ? sc.reduce((x, y) => x + y, 0) / sc.length : null };
+      }
+    } catch {}
   }
   // Album Run
   let run = null;
@@ -45,7 +57,7 @@ function prInput(np, now) {
     const pick = (db.awards || []).find(a => +a.year === year)?.picks?.release;
     if (pick) releaseOfYear = RecapCore.describe('album', pick.id, db)?.title || pick.label?.title || null;
   } catch {}
-  return { np, score, run, session, idle: { year, rated, releaseOfYear }, now: now || Date.now() };
+  return { np, score, release, run, session, idle: { year, rated, releaseOfYear }, now: now || Date.now() };
 }
 function prBuild(np, now) { return PRC.build(prInput(np, now), prOpts()); }
 
@@ -117,7 +129,7 @@ function prPreviewHtml() {
   else if (a.timestamps?.start) { const m = Math.floor((Date.now() - a.timestamps.start) / 60000); bar = `<div class="pr-time">${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')} elapsed</div>`; }
   return `<div class="pr-card"><div class="pr-head">${head}</div><div class="pr-body">
     <div class="pr-art">${cover}${a.assets?.small_image ? '<span class="pr-badge"><img src="runout-logo.png" alt=""></span>' : ''}</div>
-    <div class="pr-lines"><div class="pr-name">RUNOUT</div>${a.details ? `<div>${esc(a.details)}</div>` : ''}${a.state ? `<div class="pr-st">${esc(a.state)}</div>` : ''}${bar}</div></div>
+    <div class="pr-lines"><div class="pr-name">RUNOUT</div>${a.details ? `<div>${esc(a.details)}</div>` : ''}${a.state ? `<div class="pr-st">${esc(a.state)}</div>` : ''}${a.type === 2 && a.assets?.large_text ? `<div class="pr-st">${esc(a.assets.large_text)}</div>` : ''}${bar}</div></div>
     ${(a.buttons || []).map(b => `<div class="pr-b">${esc(b.label)}</div>`).join('')}</div>`;
 }
 async function prSet(key, val) {

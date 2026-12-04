@@ -42,6 +42,7 @@
   // input: {
   //   np:      { playing, kind, track: { type, title, artists, album:{name,imageLarge,image}, url, durationMs }, progressMs } | null
   //   score:   number | null   — your score for the playing track (null = unrated / not in library)
+  //   release: { name, type (label), score, avg } — the playing track's release
   //   run:     { title, cover, url, n, total, avg, startedAt } | null
   //   session: { title, n, total, curTitle, cover, startedAt } | null — only while the stream view is open
   //   idle:    { year, rated, releaseOfYear }
@@ -62,19 +63,26 @@
     const S = o.showSession && I.session && I.session.total ? I.session : null;
     const R = !S && o.showRun && I.run && I.run.total ? I.run : null;
 
-    // A song is playing: the song always leads (line 1 = title, line 2 = artist),
-    // with what you're doing in RUNOUT after the artist.
+    // A song is playing: three lines —
+    //   1  Song title
+    //   2  Artist · Release · song score (or "unrated")
+    //   3  Release type · release score / track average (or "unrated"), with
+    //      Album Run / Live reaction progress in front when one is on
     if (t) {
-      const sc = scores ? scoreText(I.score, o.scoreStyle) : null;
-      let ctx = null, small = sc ? 'Rated in RUNOUT' : 'RUNOUT', hover = t.album?.name || t.title;
+      const sc = scores ? (scoreText(I.score, o.scoreStyle) || 'unrated') : null;
+      const rel = I.release || {};
+      const relName = rel.name || t.album?.name || '';
+      let relScore = null;
+      if (scores) relScore = rel.score != null ? fmt(rel.score) : rel.avg != null ? `avg ${fmt(rel.avg)}` : 'unrated';
+      let ctx = null, small = 'RUNOUT';
       if (S) { ctx = `Live reaction${S.n ? ` ${S.n}/${S.total}` : ''}`; small = `Listening Session${S.title ? `: ${S.title}` : ''}`; }
-      else if (R) { ctx = `Album Run ${R.n || 1}/${R.total}${scores && R.avg != null ? ` · avg ${fmt(R.avg)}` : ''}`; small = `Album Run: ${R.title}`; hover = `Album Run: ${R.title}`; }
-      else if (scores) ctx = sc ? `rated ${sc}` : 'not rated yet';
+      else if (R) { ctx = `Album Run ${R.n || 1}/${R.total}`; small = `Album Run: ${R.title}`; }
+      const line3 = [ctx, rel.type || null, relScore].filter(Boolean).join(' · ') || relName || t.title;
       let timestamps;
       if (t.durationMs && np.progressMs != null) { const start = now - np.progressMs; timestamps = { start, end: start + t.durationMs }; }
       return { activity: clean({ ...base, type: TYPE.LISTENING, status_display_type: disp,
-        details: txt(t.title), state: txt([artistLine(t), ctx].filter(Boolean).join(' · ')), timestamps,
-        assets: { large_image: isUrl(cover) ? cover : LOGO, large_text: txt(hover), small_image: LOGO, small_text: txt(small) },
+        details: txt(t.title), state: txt([artistLine(t), relName, sc].filter(Boolean).join(' · ')), timestamps,
+        assets: { large_image: isUrl(cover) ? cover : LOGO, large_text: txt(line3), small_image: LOGO, small_text: txt(small) },
         buttons: buttons(o, t.url) }) };
     }
     // Nothing playing, but a session or run is on: show that instead
@@ -113,5 +121,14 @@
     return JSON.stringify(a) + '|' + ts;
   }
 
-  return { APP_ID, LOGO, DEFAULTS, LEVELS, opts, txt, scoreText, build, signature };
+  // Release type label: RUNOUT's own type when the release is in the library,
+  // else Spotify's (which has no EP: a "single" with 4+ tracks is an EP, as in the Spotify app).
+  const TYPE_LABEL = { album: 'Album', mini: 'Mini album', ep: 'EP', single: 'Single', repackage: 'Repackage', compilation: 'Compilation', live: 'Live album', mixtape: 'Mixtape', soundtrack: 'Soundtrack' };
+  function typeLabel(libType, spType, spTracks) {
+    if (libType && TYPE_LABEL[libType]) return TYPE_LABEL[libType];
+    if (spType === 'single') return spTracks >= 4 ? 'EP' : 'Single';
+    return TYPE_LABEL[spType] || null;
+  }
+
+  return { typeLabel, APP_ID, LOGO, DEFAULTS, LEVELS, opts, txt, scoreText, build, signature };
 });
