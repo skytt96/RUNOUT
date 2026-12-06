@@ -23,6 +23,8 @@ const { makeBackups, readValid } = require('./backup-core');
 const RecapCore = require('./src/recap-core.js');
 const PresenceCore = require('./src/presence-core.js');
 const { DiscordIPC } = require('./discord-ipc.js');
+const Wikidata = require('./wikidata.js');
+const { pathToFileURL } = require('url');
 const BK = makeBackups(DATA_DIR);
 const libState = { recoveredFrom: null, recoveredAt: null, corruptFile: null, locked: false };
 let knownReleases = null;   // release count of the last good load/save
@@ -1097,19 +1099,30 @@ function registerIpc() {
   // <img> tag in the renderer) sidesteps canvas CORS-tainting entirely, since
   // the browser never touches the remote origin directly — we hand it a data URL.
   ipcMain.handle('image:fetchAsDataUrl', (e, url) => {
-    return new Promise((resolve) => {
-      if (!url || !/^https:\/\//.test(url)) { resolve({ ok: false, error: 'No image URL' }); return; }
-      https.get(url, (res) => {
-        if (res.statusCode !== 200) { resolve({ ok: false, error: `HTTP ${res.statusCode}` }); return; }
+    // Follows up to 4 redirects (Wikimedia Commons' Special:FilePath redirects
+    // to the actual image) and sends a User-Agent, which Wikimedia requires.
+    // Local member photos (file: URLs inside the member-images folder) too
+    if (/^file:/.test(url || '')) {
+      try {
+        const p = require('url').fileURLToPath(String(url).split('?')[0]);
+        if (!path.resolve(p).startsWith(path.resolve(path.join(DATA_DIR, 'member-images')))) return { ok: false, error: 'Not allowed' };
+        return { ok: true, dataUrl: `data:image/jpeg;base64,${fs.readFileSync(p).toString('base64')}` };
+      } catch (err) { return { ok: false, error: err.message }; }
+    }
+    const get = (u, hops) => new Promise((resolve) => {
+      if (!u || !/^https:\/\//.test(u)) { resolve({ ok: false, error: 'No image URL' }); return; }
+      https.get(u, { headers: { 'User-Agent': `RUNOUT/${app.getVersion()} (personal music app)` } }, (res) => {
+        if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 4) {
+          res.resume(); resolve(get(new URL(res.headers.location, u).toString(), hops + 1)); return;
+        }
+        if (res.statusCode !== 200) { res.resume(); resolve({ ok: false, error: `HTTP ${res.statusCode}` }); return; }
         const type = res.headers['content-type'] || 'image/jpeg';
         const chunks = [];
         res.on('data', c => chunks.push(c));
-        res.on('end', () => {
-          const b64 = Buffer.concat(chunks).toString('base64');
-          resolve({ ok: true, dataUrl: `data:${type};base64,${b64}` });
-        });
+        res.on('end', () => resolve({ ok: true, dataUrl: `data:${type};base64,${Buffer.concat(chunks).toString('base64')}` }));
       }).on('error', (err) => resolve({ ok: false, error: err.message }));
     });
+    return get(url, 0);
   });
 
   ipcMain.handle('clipboard:writeImage', (e, dataUrl) => {
@@ -1358,6 +1371,46 @@ ipcMain.handle('qr:save', async (e, { trackId, score }) => {
 ipcMain.handle('qr:openRunout', () => { if (qrWin && !qrWin.isDestroyed()) qrWin.hide(); showWindow(); try { mainWin.webContents.send('qr:openNowPlaying'); } catch {} return { ok: true }; });
 ipcMain.handle('qr:close', () => { if (qrWin && !qrWin.isDestroyed()) qrWin.hide(); return { ok: true }; });
 ipcMain.handle('qr:status', () => qrStatus);
+
+// ─── K-pop members from Wikidata ──────────────────────────────────────────────
+// Results cached 7 days per group. Members without a Wikidata photo get their
+// own Spotify artist photo when Wikidata knows their Spotify ID.
+const WD_CACHE = path.join(DATA_DIR, 'wikidata-cache.json');
+const MEMBER_IMG_DIR = path.join(DATA_DIR, 'member-images');
+let _wdCache = null;
+function wdCache() { if (!_wdCache) { try { _wdCache = JSON.parse(fs.readFileSync(WD_CACHE, 'utf8')); } catch { _wdCache = {}; } } return _wdCache; }
+async function membersLookup({ spotifyId, name, fresh }) {
+  const key = spotifyId ? `sp:${spotifyId}` : `name:${String(name || '').toLowerCase()}`;
+  const c = wdCache(), hit = c[key];
+  if (!fresh && hit && Date.now() - hit.at < 7 * 864e5) return { ...hit.data, cached: true };
+  const data = await Wikidata.lookupMembers({ spotifyId, name });
+  const st = readSettings();
+  if (st.spotifyClientId && st.spotifyClientSecret) {
+    for (const m of data.members) {
+      if (m.image || !m.spotifyId) continue;
+      try { const a = await spotifyGetArtist(m.spotifyId); if (a.imageMd || a.image) { m.image = a.imageMd || a.image; m.imageFrom = 'spotify'; } } catch {}
+    }
+  }
+  c[key] = { at: Date.now(), data };
+  try { fs.writeFileSync(WD_CACHE, JSON.stringify(c)); } catch {}
+  return data;
+}
+ipcMain.handle('members:lookup', async (e, q) => {
+  try { return { ok: true, data: await membersLookup(q || {}) }; } catch (err) { return { ok: false, error: err.message }; }
+});
+// A member photo you picked: the window sends a 400 px square JPEG; it's kept
+// in <data>/member-images so backups of the data folder include it.
+ipcMain.handle('members:saveImage', (e, { memberId, dataUrl }) => {
+  try {
+    const m = /^data:image\/(?:jpeg|png|webp);base64,(.+)$/.exec(dataUrl || '');
+    if (!m || !/^[\w-]+$/.test(memberId || '')) return { ok: false, error: 'Not an image' };
+    fs.mkdirSync(MEMBER_IMG_DIR, { recursive: true });
+    const file = `${memberId}.jpg`;
+    fs.writeFileSync(path.join(MEMBER_IMG_DIR, file), Buffer.from(m[1], 'base64'));
+    return { ok: true, file, url: pathToFileURL(path.join(MEMBER_IMG_DIR, file)).href + `?v=${Date.now()}` };
+  } catch (err) { return { ok: false, error: err.message }; }
+});
+ipcMain.handle('members:imageDir', () => pathToFileURL(MEMBER_IMG_DIR).href);
 
 // ─── Discord Rich Presence ────────────────────────────────────────────────────
 // Main owns the Discord connection and the Spotify checks (so it keeps working

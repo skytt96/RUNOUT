@@ -317,6 +317,44 @@ input.stats-score-input:focus { border-color:var(--accent); outline:none; }
 .bias-photo img { width:100%; height:100%; object-fit:cover; }
 
 .award-empty { font-size:13px; color:var(--text3); font-style:italic; }
+/* Members from Wikidata + Bias Duel */
+.mphoto-row { display:flex; gap:8px; align-items:center; }
+.mphoto-row input { flex:1; min-width:0; }
+.mphoto-pv { width:44px; height:44px; border-radius:50%; background:var(--bg4); overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--text3); cursor:pointer; }
+.mphoto-pv img, .wd-photo img, .bias-photo img, .bias-face img, .duel-overlay.bias .duel-cover img, .member-photo img { object-fit:cover; object-position:50% 15%; }
+.mphoto-pv img { width:100%; height:100%; }
+.wd-review { display:flex; flex-direction:column; max-height:86vh; }
+.wd-rows { overflow-y:auto; display:flex; flex-direction:column; gap:4px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:6px 0; }
+.wd-row { display:grid; grid-template-columns:28px 52px 1fr 1fr 200px; gap:10px; align-items:center; padding:6px 4px; border-radius:var(--r); }
+.wd-row:hover { background:var(--bg3); }
+.wd-row.off .wd-photo, .wd-row.off input[type=text] { opacity:.45; }
+.wd-inc input { accent-color:var(--accent); }
+.wd-photo { width:52px; height:52px; border-radius:50%; overflow:hidden; background:var(--bg4); display:flex; align-items:center; justify-content:center; color:var(--text3); cursor:pointer; }
+.wd-photo img { width:100%; height:100%; }
+.wd-row input[type=text] { width:100%; min-width:0; }
+.wd-status { display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+.wd-chip { font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:2px; background:var(--bg3); color:var(--text2); }
+.wd-chip.new { background:var(--accent-wash); color:var(--accent); } .wd-chip.former { color:var(--text3); }
+.wd-inactive { font-size:11px; color:var(--text2); }
+.wd-credit { font-family:var(--mono); font-size:10px; color:var(--text3); margin-top:10px; } .wd-credit a { color:var(--text2); }
+.bias-note { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text2); background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:8px 12px; margin-bottom:16px; }
+.bias-note .btn { margin-left:auto; }
+.bias-filter { background:var(--bg2); color:var(--text); border:1px solid var(--border); border-radius:var(--r); padding:5px 8px; font-size:12px; }
+.bias-list { display:flex; flex-direction:column; gap:4px; margin-top:12px; }
+.bias-row { display:flex; align-items:center; gap:12px; padding:6px 10px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; }
+.bias-row:hover { border-color:var(--border2); }
+.bias-row.unsettled { opacity:.75; }
+.bias-rank { width:28px; text-align:right; font-family:var(--mono); font-size:13px; color:var(--text3); flex-shrink:0; }
+.bias-photo { width:44px; height:44px; border-radius:50%; overflow:hidden; background:var(--bg4); flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--text3); }
+.bias-photo img { width:100%; height:100%; }
+.bias-info { flex:1; min-width:0; } .bias-name { font-size:14px; font-weight:500; } .bias-group { font-size:12px; color:var(--text3); }
+.bias-wl { font-family:var(--mono); font-size:11px; color:var(--text3); }
+.bias-face { border-radius:50%; }
+.bias-groups { display:flex; flex-direction:column; gap:4px; max-height:60vh; overflow-y:auto; }
+.bias-groups .rc-cat { align-items:center; } .bias-groups .rc-cat span { flex:1; }
+.bias-hist { display:flex; flex-direction:column; gap:4px; }
+.bias-hist-row { padding:10px 12px; border:1px solid var(--border); border-radius:var(--r); cursor:pointer; display:flex; flex-direction:column; gap:2px; }
+.bias-hist-row:hover { background:var(--bg3); } .bias-hist-row span { font-size:12px; color:var(--text3); }
 /* Discord presence settings */
 .pr-dim { opacity:.4; pointer-events:none; }
 #pr-settings .theme-switch-btn { white-space:nowrap; }
@@ -1125,6 +1163,7 @@ body.run-on.lyr-on .toast, body.run-on.lyr-on #action-toast { right:calc(var(--l
     <div class="nav-item" data-tab="releases" onclick="switchTab('releases')"><i class="ti ti-calendar-event"></i> Releases <span class="nav-badge" id="nav-rel-badge" style="display:none"></span></div>
     <div class="nav-item" data-tab="nowplaying" onclick="switchTab('nowplaying')"><i class="ti ti-headphones"></i> Now Playing</div>
     <div class="nav-item" data-tab="festivals" onclick="switchTab('festivals')"><i class="ti ti-tent"></i> Festivals</div>
+    <div class="nav-item" data-tab="bias" onclick="switchTab('bias')"><i class="ti ti-swords"></i> Bias Duel</div>
     <div class="nav-item" data-tab="awards" onclick="switchTab('awards')"><i class="ti ti-trophy"></i> Recap</div>
     <div class="nav-item" data-tab="stats" onclick="switchTab('stats')"><i class="ti ti-chart-bar"></i> Stats</div>
     <div class="nav-item" data-tab="scrobbles" onclick="switchTab('scrobbles')"><i class="ti ti-brand-lastfm"></i> Scrobbles</div>
@@ -1164,6 +1203,8 @@ body.run-on.lyr-on .toast, body.run-on.lyr-on #action-toast { right:calc(var(--l
 <script src="recap.js"></script>
 <script src="presence-core.js"></script>
 <script src="presence.js"></script>
+<script src="members-core.js"></script>
+<script src="bias.js"></script>
 <script src="assist.js"></script>
 <script src="safety.js"></script>
 <script src="review-core.js"></script>
@@ -1255,7 +1296,7 @@ function applyTheme(t){
   if(icon) icon.className = t==='light' ? 'ti ti-moon' : 'ti ti-sun';
   try{ window.api.setTitleBarTheme?.(t==='light'?'light':'dark'); }catch{}
 }
-const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Festivals',awards:'Recap',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings'};
+const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Festivals',bias:'Bias Duel',awards:'Recap',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings'};
 function updateTitlebar(){ const el=document.getElementById('tb-page'); if(el) el.textContent=TB_LABELS[state.tab]||''; }
 async function toggleTheme(){
   settings.theme = settings.theme==='light' ? 'dark' : 'light';
@@ -1368,6 +1409,7 @@ function render(){
   if(state.tab==='nowplaying') return renderNowPlayingView();
   if(state.tab==='artists') return renderArtistsView();
   if(state.tab==='awards') return renderAwardsView();
+  if(state.tab==='bias') return renderBiasView();
   if(state.tab==='stats') return renderStatsView();
   if(state.tab==='scrobbles') return renderScrobblesView();
   if(state.tab==='settings') return renderSettingsView();
@@ -1691,6 +1733,7 @@ function renderMembers(a){
   const members=a.members||[];
   let h=`<div class="filter-bar">
     <button class="btn btn-sm btn-accent" onclick="openModal('member','','${a.id}')"><i class="ti ti-plus"></i> Add member</button>
+    ${MembersCore.isKpop(a)?`<button class="btn btn-sm" onclick="wdFill('${a.id}')"><i class="ti ti-database-import"></i> ${members.length?'Update':'Fill'} from Wikidata</button>`:''}
     <span class="filter-count">${members.length} member${members.length!==1?'s':''}</span>
   </div>`;
 
@@ -2237,7 +2280,12 @@ function openModal(type,id='',parentId=''){
         <div class="pick-grid" id="role-picks">${COMMON_ROLES.map(r=>`<span class="pick-chip ${_pickedRoles.includes(r)?'on':''}" onclick="toggleRole('${r}')">${r}</span>`).join('')}</div>
         <input type="text" id="f-role-input" placeholder="Custom role, press Enter" style="margin-top:8px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addRoleFromInput()}">
       </div>
-      <div class="form-row"><label class="form-label">Photo URL</label><input type="url" id="f-mimage" value="${esc(m?.image||'')}"></div>
+      <div class="form-row"><label class="form-label">Photo</label>
+        <div class="mphoto-row" ondragover="event.preventDefault()" ondrop="memberDropPhoto(event)">
+          <div class="mphoto-pv" id="f-mphoto-pv" onclick="memberPickPhoto()" title="Choose or drop an image">${m?.image?`<img src="${esc(m.image)}" alt="" onerror="this.remove()">`:'<i class="ti ti-user"></i>'}</div>
+          <input type="url" id="f-mimage" value="${esc(m?.image||'')}" placeholder="Image URL, or choose / drop a file">
+          <button class="btn btn-sm" type="button" onclick="memberPickPhoto()"><i class="ti ti-photo"></i> Choose image…</button>
+        </div></div>
       <div class="form-row"><label class="form-label">Notes</label><textarea id="f-mnote" placeholder="Anything worth remembering...">${esc(m?.note||'')}</textarea></div>
       <div class="form-row"><label class="check-row"><input type="checkbox" id="f-mfav" ${m?.favorite?'checked':''}> Bias <span style="color:var(--accent);">★</span></label></div>
       <div class="form-row"><label class="check-row"><input type="checkbox" id="f-mactive" ${m?.active!==false?'checked':''}> Active member</label></div>
@@ -3258,15 +3306,17 @@ function openDuel(artistId){
   renderDuel();
 }
 
+// The duel overlay serves Power Ranking (one artist's pool) and the Bias Duel.
+function duelPool(){ return _duel&&_duel.bias?biasPool():getPool(_duel.artistId); }
 function duelNext(){
-  const pool=getPool(_duel.artistId);
+  const pool=duelPool();
   _duel.pair=DC.pickPair(pool,Math.random,_duel.skipped);
 }
 
 function duelCard(s,side){
   const img=s.coverLg||s.cover;
   return `<div class="duel-card" onclick="duelPick('${side}')">
-    <div class="duel-cover">${img?`<img src="${esc(img)}" alt="">`:'<i class="ti ti-music"></i>'}</div>
+    <div class="duel-cover">${img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:`<i class="ti ti-${_duel&&_duel.bias?'user':'music'}"></i>`}</div>
     <div class="duel-title">${esc(s.title)}</div>
     <div class="duel-sub">${esc(s.releaseTitle||'')}${s.releaseYear?' · '+esc(s.releaseYear):''}</div>
     ${s.spotifyUri?`<button class="duel-play" title="Open in Spotify" onclick="event.stopPropagation();window.api.openExternal('${esc(s.spotifyUri)}')"><i class="ti ti-brand-spotify"></i></button>`:''}
@@ -3277,11 +3327,11 @@ function duelCard(s,side){
 function renderDuel(){
   const root=document.getElementById('duel-root');
   if(!_duel){ root.innerHTML=''; return; }
-  const a=getArtist(_duel.artistId);
-  const pool=getPool(_duel.artistId);
+  const a=_duel.bias?{name:'Bias Duel'}:getArtist(_duel.artistId);
+  const pool=duelPool();
   const pr=DC.progress(pool);
   const [L,R]=_duel.pair;
-  root.innerHTML=`<div class="duel-overlay">
+  root.innerHTML=`<div class="duel-overlay${_duel.bias?' bias':''}">
     <div class="duel-top">
       <div><div class="duel-artist">${esc(a.name)}</div>
       <div class="duel-counter">Duel ${pr.duels+1} · ${pr.settled} of ${pr.total} settled</div></div>
@@ -3304,7 +3354,7 @@ function renderDuel(){
 async function duelPick(side){
   if(!_duel||_duel.busy||!_duel.pair) return;
   _duel.busy=true;
-  const pool=getPool(_duel.artistId);
+  const pool=duelPool();
   const [L,R]=_duel.pair;
   const result=side==='a'?'a':side==='b'?'b':'draw';
   DC.recordDuel(pool,L.id,R.id,result);
@@ -3327,7 +3377,7 @@ function duelSkip(){
 
 async function duelUndo(){
   if(!_duel||_duel.busy) return;
-  const pool=getPool(_duel.artistId);
+  const pool=duelPool();
   const last=DC.undoLast(pool);
   if(!last){ toast('Nothing to undo'); return; }
   await saveDb();
@@ -3353,8 +3403,10 @@ function duelKeys(e){
 function closeDuel(){
   document.removeEventListener('keydown',duelKeys,true);
   document.documentElement.classList.remove('duel-open');
+  const wasBias=_duel&&_duel.bias;
   _duel=null;
   renderDuel();
+  if(wasBias){ if(state.tab==='bias'&&!state.artistId) renderBiasView(); return; }
   if(state.artistId){ state.artistSubTab='ranking'; renderArtistView(); }
 }
 
@@ -3678,6 +3730,7 @@ async function saveMember(id,artistId){
     realName:document.getElementById('f-mreal').value.trim(),
     roles:[..._pickedRoles],
     image:document.getElementById('f-mimage').value.trim(),
+    imageFile:memberImageFile(id?a.members.find(x=>x.id===id):null),
     note:document.getElementById('f-mnote').value.trim(),
     favorite:document.getElementById('f-mfav').checked,
     active:document.getElementById('f-mactive').checked

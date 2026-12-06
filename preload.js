@@ -66,6 +66,11 @@ contextBridge.exposeInMainWorld('api', {
   onQuickRateOpenNowPlaying: (fn) => ipcRenderer.on('qr:openNowPlaying', () => fn()),
   quickRateStatus: () => ipcRenderer.invoke('qr:status'),
 
+  // K-pop members (Wikidata)
+  membersLookup: (q) => ipcRenderer.invoke('members:lookup', q),
+  membersSaveImage: (memberId, dataUrl) => ipcRenderer.invoke('members:saveImage', { memberId, dataUrl }),
+  membersImageDir: () => ipcRenderer.invoke('members:imageDir'),
+
   // Discord Rich Presence
   presenceStatus: () => ipcRenderer.invoke('presence:status'),
   presenceNp: (np) => ipcRenderer.send('presence:np', np),
