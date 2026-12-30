@@ -88,7 +88,7 @@ function renderStatsReleases(el){
     return `<div class="rel-tr clickable" onclick="statsOpenAlbum('${a.id}')">
       <div class="rel-cover">${a.cover?`<img src="${esc(a.cover)}" loading="lazy" alt="">`:''}</div>
       <div class="top-info"><div class="top-title">${esc(a.title)}</div><div class="top-sub">${esc(ar?.name)} · <span class="type-pill tp-${esc(typeLabel(a.type))}">${esc(typeLabel(a.type))}</span>${a.listened?'':' · <span class="unl">not listened</span>'}</div></div>
-      <div class="rel-num">${esc(a.year)}</div>
+      <div class="rel-num">${yearHtml(a)}</div>
       <div class="rel-num ${diverge?'diverge':''}" title="${sc} of ${ts.length} tracks scored">${avg!=null?fmtScore(avg)+(diverge?' ⚡':''):'—'}</div>
       <div class="rel-score">${useAvgBtn(a)}${relScoreInput(a)}</div>
     </div>`;
@@ -162,7 +162,7 @@ function renderStatsTodo(el){
   const {albums,tracks,backlog}=statsScope();
   const unrated=albums.filter(a=>a.listened&&a.score==null);
   const partly=albums.map(a=>{ const ts=tracks.filter(t=>t.albumId===a.id); return {a, n:ts.length, open:ts.filter(t=>t.score==null).length}; }).filter(x=>x.n&&x.open&&x.open<x.n).sort((x,y)=>x.open-y.open);
-  const row=(a,right)=>{ const ar=getArtist(a.artistId); return `<div class="backlog-row clickable" onclick="statsOpenAlbum('${a.id}')"><div class="rel-cover sm">${a.cover?`<img src="${esc(a.cover)}" loading="lazy" alt="">`:''}</div><div class="backlog-info"><div class="backlog-title">${esc(a.title)}</div><div class="backlog-sub">${esc(ar?.name)} · ${esc(a.year)}</div></div>${right}</div>`; };
+  const row=(a,right)=>{ const ar=getArtist(a.artistId); return `<div class="backlog-row clickable" onclick="statsOpenAlbum('${a.id}')"><div class="rel-cover sm">${a.cover?`<img src="${esc(a.cover)}" loading="lazy" alt="">`:''}</div><div class="backlog-info"><div class="backlog-title">${esc(a.title)}</div><div class="backlog-sub">${esc(ar?.name)} · ${yearHtml(a)}</div></div>${right}</div>`; };
   let h=lfTodoHtml();
   h+=`<div class="section-label" style="margin-bottom:10px;">Listened, no release score · ${unrated.length}</div>`;
   h+=unrated.length?`<div class="backlog-list" style="margin-bottom:1.75rem;">`+unrated.map(a=>row(a,`<div class="rel-score">${useAvgBtn(a)}${relScoreInput(a)}</div>`)).join('')+`</div>`:`<p class="todo-empty">Every listened release has a score.</p>`;
@@ -188,7 +188,7 @@ function renderStatsTop(el){
   if(topA.length){
     h+=`<div class="stats-sec-hd"><div class="section-label" style="margin:0">Top releases · ${nA} rated</div>${nA>10||nT>10?`<button class="btn btn-sm btn-ghost" onclick="statsFilter.showAllTop=!statsFilter.showAllTop;renderStatsResults()">${statsFilter.showAllTop?'Show top 10':'Show all'}</button>`:''}</div><div class="top-list" style="margin-bottom:1.5rem;">`+topA.map((a,i)=>{
       const ar=getArtist(a.artistId); const avg=trackAvg(a.id);
-      return `<div class="top-row clickable" onclick="statsOpenAlbum('${a.id}')"><div class="top-rank">${i+1}</div><div class="top-info"><div class="top-title">${esc(a.title)}</div><div class="top-sub">${esc(ar?.name)} · ${esc(a.year)}${avg!=null?' · avg '+fmtScore(avg):''}</div></div><div class="top-score">${fmtScore(a.score)}</div></div>`;
+      return `<div class="top-row clickable" onclick="statsOpenAlbum('${a.id}')"><div class="top-rank">${i+1}</div><div class="top-info"><div class="top-title">${esc(a.title)}</div><div class="top-sub">${esc(ar?.name)} · ${yearHtml(a)}${avg!=null?' · avg '+fmtScore(avg):''}</div></div><div class="top-score">${fmtScore(a.score)}</div></div>`;
     }).join('')+`</div>`;
   }
   if(topT.length){

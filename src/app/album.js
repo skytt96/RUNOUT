@@ -1,6 +1,6 @@
 /* RUNOUT — release page: tracks and scores. Classic script: shares globals with the other files. */
 // ─── Album detail ─────────────────────────────────────────────────────────────
-function renderAlbumView(){ const r=renderAlbumViewInner(); try{ lfDecorate(); }catch(e){} try{ runDecorate(); }catch(e){} return r; }
+function renderAlbumView(){ const r=renderAlbumViewInner(); fillDates(db.albums.find(x=>x.id===state.albumId).artistId); try{ lfDecorate(); }catch(e){} try{ runDecorate(); }catch(e){} return r; }
 function renderAlbumViewInner(){
   const root=document.getElementById('view-root');
   const al=db.albums.find(x=>x.id===state.albumId);
@@ -35,7 +35,7 @@ function renderAlbumViewInner(){
       <div class="album-header-title">${esc(al.title)}</div>
       <div class="album-header-meta">
         <span class="type-pill tp-${esc(typeLabel(al.type))}">${esc(typeLabel(al.type))}</span>
-        <span>${esc(al.year)}</span>
+        <span id="album-date">${dateHtml(al)}</span>
         <span class="listened-toggle" onclick="toggleAlbumListened('${al.id}')" title="Click to toggle">
           ${al.listened?'<span class="listened-dot"></span> listened':'<span class="unlistened-dot"></span> not listened'}
         </span>

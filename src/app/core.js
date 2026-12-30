@@ -6,6 +6,21 @@ const ARTIST_KINDS = ['group','solo','band','duo','collective'];
 const kpopOn = () => settings?.kpop === true;
 const kpopInLibrary = () => db.comebacks.length>0 || db.artists.some(a=>MC.isKpop(a)||(a.members||[]).length>0);
 const typeLabel = t => !kpopOn() && t==='mini' ? 'ep' : t;
+// Release dates: written out on the release page, on hover where lists show the year
+const relDate = al => RC.releaseDate(al, relToday());
+const dateHtml = al => { const d=relDate(al); return `<time datetime="${esc(d.iso)}" ${d.long?`title="${esc(d.long)}"`:''}>${esc(d.short)}</time>`; };
+const yearHtml = al => { const d=relDate(al); return `<time datetime="${esc(d.iso)}" ${d.long?`class="has-date" title="${esc(d.long)}"`:''}>${esc(al.year)}</time>`; };
+const byDate = (x,y) => x.year-y.year || String(x.releaseDate||x.year).localeCompare(String(y.releaseDate||y.year));
+// Dates missing from older imports are looked up once per artist, when a page needs them
+const _datesTried = new Set();
+async function fillDates(artistId, listOnly){
+  const key=artistId+(listOnly?'':':'+state.albumId), need=db.albums.filter(x=>x.artistId===artistId&&!x.releaseDate&&x.spotifyId&&(listOnly||x.id===state.albumId));
+  if(!need.length||_datesTried.has(key)) return;
+  _datesTried.add(key);
+  if(!await cbEnsureDates(need,null,listOnly)) return;
+  if(state.albumId){ const el=document.getElementById('album-date'), al=db.albums.find(x=>x.id===state.albumId); if(el&&al) el.innerHTML=dateHtml(al); }
+  else if(state.artistId===artistId&&(state.artistSubTab||'disc')==='disc') renderDiscResults(artistId);
+}
 // <option>s for a release type; without K-pop there is no mini album or repackage to pick
 function typeOptions(types, cur, label=t=>t){
   const list = kpopOn() ? types : types.filter(t=>t===cur || !(['mini','repackage'].includes(t) || (t==='ep'&&cur==='mini')));

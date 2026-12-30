@@ -156,7 +156,7 @@ async function cbRemove(id) {
 // ─── Release dates ───────────────────────────────────────────────────────────
 // Releases imported before RUNOUT stored full dates get them here: one lookup per
 // linked artist. onArtist(done, total) can return false to stop. → true when something changed
-async function cbEnsureDates(albums, onArtist) {
+async function cbEnsureDates(albums, onArtist, listOnly) {
   const need = albums.filter(a => !a.releaseDate && a.spotifyId); if (!need.length) return false;
   let changed = false, done = 0;
   const artists = [...new Set(need.map(a => a.artistId))];
@@ -167,7 +167,7 @@ async function cbEnsureDates(albums, onArtist) {
     const dates = new Map(src?.ok ? [...src.data.main, ...src.data.appearsOn].map(r => [r.spotifyId, r.releaseDate]) : []);
     if (src && !src.ok) break;   // offline or over the limit: try again next time
     for (const al of db.albums) if (al.artistId === artistId && !al.releaseDate && dates.get(al.spotifyId)) { al.releaseDate = dates.get(al.spotifyId); changed = true; }
-    for (const al of mine) if (!al.releaseDate) { const r = await window.api.spotifyGetAlbum(al.spotifyId).catch(() => null); if (r?.ok && r.data.releaseDate) { al.releaseDate = r.data.releaseDate; changed = true; } }
+    if (!listOnly) for (const al of mine) if (!al.releaseDate) { const r = await window.api.spotifyGetAlbum(al.spotifyId).catch(() => null); if (r?.ok && r.data.releaseDate) { al.releaseDate = r.data.releaseDate; changed = true; } }
   }
   if (changed) await saveDb();
   return changed;

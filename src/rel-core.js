@@ -82,6 +82,20 @@
     const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Date.UTC(+y, +m - 1, +d)).getUTCDay()];
     return `${wd} ${+d} ${MONTHS[+m - 1].slice(0, 3)} ${y}`;
   }
+  // A release's date with the month as a word, so 5/6 can't be read two ways. Spotify
+  // knows the day, or only the month or year for some old releases. A year you changed
+  // yourself wins over the catalogue's date. → { iso, short: '22 May 2026', long: 'Friday 22 May 2026 · 7 months ago' }
+  function releaseDate(al, today) {
+    const iso = String(al.releaseDate || ''), y = String(al.year || iso.slice(0, 4) || '');
+    if (!/^\d{4}(-\d{2}){1,2}$/.test(iso) || iso.slice(0, 4) !== y) return { iso: y, short: y, long: '' };
+    const [, m, d] = iso.split('-'), month = MONTHS[+m - 1];
+    if (!d) return { iso, short: `${month} ${y}`, long: `${month} ${y}` };
+    const wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(iso + 'T00:00:00Z').getUTCDay()];
+    const n = daysBetween(iso, today), abs = Math.abs(n), some = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const span = abs < 31 ? some(abs, 'day') : abs < 365 ? some(Math.max(1, Math.floor(abs / 30.44)), 'month') : some(Math.floor(abs / 365.25) || 1, 'year');
+    const rel = n === 0 ? 'today' : n === 1 ? 'yesterday' : n === -1 ? 'tomorrow' : n > 0 ? `${span} ago` : `in ${span}`;
+    return { iso, short: `${+d} ${month} ${y}`, long: `${wd} ${+d} ${month} ${y} · ${rel}` };
+  }
   // Sort: exact days in order, month-only after the last day of that month, TBA last
   function sortKey(r) { const p = precision(r.date); return p === 'day' ? r.date + '-0' : p === 'month' ? monthEnd(r.date) + '-1' : '9999-12-31-2'; }
 
@@ -261,5 +275,5 @@
     return rows;
   }
 
-  return { TYPES, TYPE_LABEL, MONTHS, normTitle, normName, parseDate, precision, addDays, daysBetween, monthEnd, dateLabel, sortKey, isOut, isDue, bucket, upcomingGroup, daysTo, dateFits, sizeFits, matchRelease, trackOnProject, spotted, typeFromText, parsePaste, promoDate, parsePromo };
+  return { TYPES, TYPE_LABEL, MONTHS, normTitle, normName, parseDate, precision, addDays, daysBetween, monthEnd, dateLabel, releaseDate, sortKey, isOut, isDue, bucket, upcomingGroup, daysTo, dateFits, sizeFits, matchRelease, trackOnProject, spotted, typeFromText, parsePaste, promoDate, parsePromo };
 });

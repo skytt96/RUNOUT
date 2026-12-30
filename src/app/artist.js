@@ -1,6 +1,6 @@
 /* RUNOUT — artist page: discography, standouts, members, timeline. Classic script: shares globals with the other files. */
 // ─── Artist detail ────────────────────────────────────────────────────────────
-function renderArtistView(){ const r=renderArtistViewInner(); try{ lfDecorate(); }catch(e){} return r; }
+function renderArtistView(){ const r=renderArtistViewInner(); fillDates(state.artistId,true); try{ lfDecorate(); }catch(e){} return r; }
 // The library keeps the medium photo; Spotify and Deezer have the same one larger
 const bigPhoto=u=>String(u||'').replace('/image/ab67616100005174','/image/ab6761610000e5eb').replace(/(dzcdn\.net\/images\/artist\/[^/]*\/)\d+x\d+/,'$11000x1000');
 // The artist's photo, sharp, on a blurred band of itself; without a photo it is a plain header
@@ -113,8 +113,8 @@ function renderDiscResults(artistId){
   else if(discFilter.listened==='scored') list=list.filter(x=>x.score!=null);
   else if(discFilter.listened==='unscored') list=list.filter(x=>x.score==null);
 
-  if(discFilter.sortBy==='year') list.sort((x,y)=>x.year-y.year);
-  else if(discFilter.sortBy==='year_desc') list.sort((x,y)=>y.year-x.year);
+  if(discFilter.sortBy==='year') list.sort(byDate);
+  else if(discFilter.sortBy==='year_desc') list.sort((x,y)=>byDate(y,x));
   else if(discFilter.sortBy==='score') list.sort((x,y)=>(parseFloat(y.score)||0)-(parseFloat(x.score)||0));
   else if(discFilter.sortBy==='title') list.sort((x,y)=>x.title.localeCompare(y.title));
   else if(discFilter.sortBy==='track_avg') list.sort((x,y)=>(trackAvg(y.id)||0)-(trackAvg(x.id)||0));
@@ -133,7 +133,7 @@ function renderDiscResults(artistId){
       <div class="album-thumb">${cover}</div>
       <div class="album-info">
         <div class="album-row-title">${esc(x.title)} ${dot}</div>
-        <div class="album-row-meta"><span class="type-pill tp-${esc(typeLabel(x.type))}">${esc(typeLabel(x.type))}</span><span>${esc(x.year)}</span><span>${tracks.length} track${tracks.length!==1?'s':''}</span>${sp}${sm}</div>
+        <div class="album-row-meta"><span class="type-pill tp-${esc(typeLabel(x.type))}">${esc(typeLabel(x.type))}</span><span>${yearHtml(x)}</span><span>${tracks.length} track${tracks.length!==1?'s':''}</span>${sp}${sm}</div>
         ${x.note?`<div class="album-row-note">${esc(x.note)}</div>`:''}
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -193,7 +193,7 @@ function renderStandoutResults(artistId){
     return `<div class="standout-row">
       <div class="standout-info">
         <div class="standout-title">${esc(t.title)} ${memberChips(artistId,t.standoutMembers)}</div>
-        <div class="standout-sub">${esc(al?.title)} · ${esc(al?.year)} · track ${t.num}${t.durationMs?' · '+fmtDur(t.durationMs):''}</div>
+        <div class="standout-sub">${esc(al?.title)} · ${al?yearHtml(al):''} · track ${t.num}${t.durationMs?' · '+fmtDur(t.durationMs):''}</div>
       </div>${sp}
       <div class="standout-score">${fmtScore(t.score)}<span style="font-size:10px;color:var(--text3);">/10</span></div>
     </div>`;
@@ -273,10 +273,10 @@ function memberPanel(a,m){
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 function renderTimeline(a){
-  const albums=db.albums.filter(x=>x.artistId===a.id).sort((x,y)=>x.year-y.year);
+  const albums=db.albums.filter(x=>x.artistId===a.id).sort(byDate);
   const byYear={}; albums.forEach(x=>{ (byYear[x.year]=byYear[x.year]||[]).push(x); });
   if(!Object.keys(byYear).length) return `<div class="empty-state"><i class="ti ti-calendar"></i><p>No releases to display.</p></div>`;
   return `<div class="timeline-items">`+Object.keys(byYear).sort().map(yr=>`
     <div class="timeline-year-row"><div class="tl-year">${esc(yr)}</div>
-    <div class="tl-pills">${byYear[yr].map(x=>`<span class="tl-pill" onclick="goAlbum('${x.id}')">${esc(x.title)}</span>`).join('')}</div></div>`).join('')+`</div>`;
+    <div class="tl-pills">${byYear[yr].map(x=>`<span class="tl-pill" title="${esc(relDate(x).long)}" onclick="goAlbum('${x.id}')">${esc(x.title)}</span>`).join('')}</div></div>`).join('')+`</div>`;
 }
