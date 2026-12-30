@@ -30,6 +30,7 @@ function rcOpen(d) {
   if (!d) return;
   if (d.albumId) { goArtist(d.artistId); goAlbum(d.albumId); }
   else if (d.artistId) goArtist(d.artistId);
+  else if (d.gigId) goGig(d.gigId);
   else if (d.festivalId) { state.tab = 'festivals'; state.festivalId = d.festivalId; render(); }
 }
 
@@ -194,7 +195,7 @@ function rcAwardCard(c, y, aw, X, fin) {
     const d = RCP.describe(c.kind, p.id, X);
     const why = d ? RCP.whyIneligible(c.key, p.id, y, X) : null;
     const plays = c.key === 'soundtrack' ? rcPlays(y, d) : null;
-    body = d ? `<div class="rc-aw-pick rc-click" onclick='rcOpen(${esc(JSON.stringify({ albumId: d.albumId, artistId: d.artistId, festivalId: d.festivalId }))})'>${rcCover(d.cover, RC_ROUND.has(c.kind))}
+    body = d ? `<div class="rc-aw-pick rc-click" onclick='rcOpen(${esc(JSON.stringify({ albumId: d.albumId, artistId: d.artistId, festivalId: d.festivalId, gigId: d.gigId }))})'>${rcCover(d.cover, RC_ROUND.has(c.kind))}
         <div class="top-info"><div class="rc-aw-title">${esc(d.title)}${d.standout ? ' <i class="ti ti-star-filled rc-star"></i>' : ''}</div><div class="top-sub">${esc(d.sub)}${c.anyYear && d.year ? ` · ${d.year}` : ''}${plays ? ` · ${lfN(plays)} plays in ${y}` : ''}${d.partial ? ` · ${d.done} of ${d.total} parts rated` : ''}</div></div>
         ${d.score != null ? `<span class="rc-sc">${rcScore(d.score)}</span>` : ''}</div>`
       : `<div class="rc-aw-pick gone">${rcCover('')}<div class="top-info"><div class="rc-aw-title">${esc(p.label?.title || 'Unknown')}</div><div class="top-sub">${esc(p.label?.sub || '')}</div></div></div>`;

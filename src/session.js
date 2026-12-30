@@ -12,7 +12,7 @@ function sessSave() { clearTimeout(_ss.saveT); _ss.saveT = setTimeout(() => { wi
 function sessKey() { return 's' + Math.random().toString(36).slice(2, 9); }
 function sessScoreOf(it) { const m = npMatch(it.track); return m.track && m.track.score != null ? parseFloat(m.track.score) : null; }
 function sessCur() { const s = sess(); if (!s) return -1; return SC.findCurrent(s.items, _np?.now?.track || null, it => sessScoreOf(it) != null); }
-function sessOnPage() { return state.tab === 'nowplaying' && state.npTab === 'session' && !state.artistId && !state.festivalId && !state.albumId; }
+function sessOnPage() { return state.tab === 'nowplaying' && state.npTab === 'session' && !state.artistId && !state.festivalId && !state.gigId && !state.albumId; }
 
 // ─── Adding ──────────────────────────────────────────────────────────────────
 async function sessAddFromInput() {

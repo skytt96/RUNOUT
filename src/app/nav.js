@@ -11,14 +11,14 @@ function refreshView(){
 // Every page the app renders (tab, artist, release, festival) is recorded once;
 // mouse back/forward, Alt+←/→ and the ‹ › buttons walk it. Scroll is restored.
 const _hist={ stack:[], i:-1, walking:false };
-function histKey(){ return [state.tab, state.artistId||'', state.albumId||'', state.festivalId||''].join('|'); }
+function histKey(){ return [state.tab, state.artistId||'', state.albumId||'', state.festivalId||'', state.gigId||''].join('|'); }
 function histRecord(){
   if(_hist.walking) return;
   const k=histKey(), cur=_hist.stack[_hist.i];
   if(cur && cur.key===k) return;
   if(cur) cur.y=window.scrollY;
   _hist.stack=_hist.stack.slice(0,_hist.i+1);
-  _hist.stack.push({ key:k, tab:state.tab, artistId:state.artistId, albumId:state.albumId, festivalId:state.festivalId, y:0 });
+  _hist.stack.push({ key:k, tab:state.tab, artistId:state.artistId, albumId:state.albumId, festivalId:state.festivalId, gigId:state.gigId, y:0 });
   if(_hist.stack.length>100) _hist.stack.shift();
   _hist.i=_hist.stack.length-1;
   histButtons();
@@ -40,8 +40,8 @@ function histGo(dir){
   if(e.albumId&&!db.albums.some(x=>x.id===e.albumId)){ _hist.stack.splice(j,1); if(j<_hist.i) _hist.i--; histButtons(); return histGo(dir); }
   _hist.i=j; _hist.walking=true;
   try{
-    state.tab=e.tab; state.artistId=e.artistId; state.albumId=e.albumId; state.festivalId=e.festivalId; state.memberId=null;
-    const inPage=e.artistId||e.festivalId;
+    state.tab=e.tab; state.artistId=e.artistId; state.albumId=e.albumId; state.festivalId=e.festivalId; state.gigId=e.gigId||null; state.memberId=null;
+    const inPage=e.artistId;
     document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', !inPage && el.dataset.tab===e.tab));
     if(e.tab==='artists'&&!e.artistId) document.getElementById('view-root').innerHTML='';
     render();
@@ -54,7 +54,7 @@ document.addEventListener('mouseup',e=>{ if(e.button===3){ e.preventDefault(); h
 document.addEventListener('keydown',e=>{ if(e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault(); histGo(e.key==='ArrowLeft'?-1:1); } });
 try{ window.api.onNav && window.api.onNav(d=>histGo(d)); }catch(e){}
 function switchTab(t){
-  state.tab=t; state.artistId=null; state.albumId=null; state.memberId=null; state.festivalId=null;
+  state.tab=t; state.artistId=null; state.albumId=null; state.memberId=null; state.festivalId=null; state.gigId=null;
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));
   render();
 }
@@ -63,11 +63,12 @@ function render(){
   updateTitlebar();
   renderBreadcrumbs();
   document.getElementById('content')?.classList.toggle('wide', !!state.festivalId && !state.artistId && state.festTab==='planner');
-  document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards'||state.tab==='stats') && !state.artistId && !state.albumId && !state.festivalId);
+  document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards'||state.tab==='stats') && !state.artistId && !state.albumId && !state.festivalId && !state.gigId);
   if(state.albumId) return renderAlbumView();
   if(state.artistId) return renderArtistView();
   if(state.festivalId) return renderFestivalView();
-  if(state.tab==='festivals') return renderFestivalsView();
+  if(state.gigId) return renderGigView();
+  if(state.tab==='festivals') return renderLiveView();
   if(state.tab==='releases') return renderReleasesView();
   if(state.tab==='nowplaying') return renderNowPlayingView();
   if(state.tab==='artists') return renderArtistsView();
@@ -79,9 +80,9 @@ function render(){
 }
 function renderBreadcrumbs(){
   const el=document.getElementById('breadcrumbs');
-  if(!state.artistId && state.festivalId){
-    const f=getFest(state.festivalId);
-    el.innerHTML=`<span class="bc-item" onclick="switchTab('festivals')">Festivals</span><span class="bc-sep">›</span><span class="bc-item active">${esc(f?.name||'')}</span>`;
+  if(!state.artistId && (state.festivalId||state.gigId)){
+    const g=state.gigId&&getGig(state.gigId), name=g?LiveCore.gigName(g):getFest(state.festivalId)?.name;
+    el.innerHTML=`<span class="bc-item" onclick="switchTab('festivals')">Live</span><span class="bc-sep">›</span><span class="bc-item active">${esc(name||'')}</span>`;
     return;
   }
   if(!state.artistId){ el.innerHTML=''; return; }
@@ -94,8 +95,7 @@ function renderBreadcrumbs(){
   el.innerHTML=h;
 }
 function goArtist(id){
-  state.artistId=id; state.albumId=null; state.memberId=null; state.festivalId=null;
-  if(state.artistSubTab==='live' && !liveSetsForArtist(id).length) state.artistSubTab='disc';
+  state.artistId=id; state.albumId=null; state.memberId=null; state.festivalId=null; state.gigId=null;
   discFilter={q:'',type:'all',listened:'all',sortBy:'year_desc'};
   standoutFilter={albumId:'all',memberId:'all',sortBy:'score'};
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));

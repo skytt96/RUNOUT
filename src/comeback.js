@@ -113,7 +113,7 @@ function cbRenderEdit() {
         <button class="icon-btn" title="Remove" onclick="cbDrop('extras',${i})"><i class="ti ti-x"></i></button></div>`).join('')}
       <button class="btn btn-sm btn-ghost" onclick="_cb.edit.extras.push({id:uid(),kind:'concept',label:'',note:'',score:null,owned:false,url:''});cbRenderEdit()"><i class="ti ti-plus"></i> Add extra</button></div>
     <div class="form-actions"><button class="btn btn-ghost" style="margin-right:auto" onclick="cbRemove('${E.id}')"><i class="ti ti-trash"></i> Remove comeback</button>
-      <button class="btn" onclick="cbEditClose()">Cancel</button><button class="btn btn-accent" onclick="cbEditSave()">Save</button></div>
+      <button class="btn" onclick="cbEditClose(true)">Cancel</button><button class="btn btn-accent" onclick="cbEditSave()">Save</button></div>
   </div></div>`;
   document.querySelector('.cb-edit').scrollTop = scroll;
 }
@@ -130,7 +130,8 @@ async function cbAddMv() {
   if (bare) Object.assign(bare, got, { title: bare.title || got.title }); else E.mvs.push({ id: uid(), score: null, ...got });
   cbRenderEdit();
 }
-function cbEditClose() { _cb.edit = null; closeModal(); }
+const cbDirty = () => { const E = _cb.edit, c = E && cbGet(E.id); return !!c && JSON.stringify({ ...E, date: undefined }) !== JSON.stringify(c); };
+function cbEditClose(ask) { if (ask && cbDirty() && !confirm('Discard your changes to this comeback?')) return; _cb.edit = null; closeModal(); }
 async function cbEditSave() {
   const E = _cb.edit, c = cbGet(E?.id); if (!c) return cbEditClose();
   const rated = [...E.mvs, E.perf, ...E.extras];

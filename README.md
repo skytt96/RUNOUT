@@ -47,7 +47,7 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 | **Album Run** | Guided listen-and-rate of a release, with a wrap-up at the end |
 | **Quick rate** | `Ctrl+Alt+R` rates the current Spotify track from anywhere in Windows |
 | **Releases** | Track upcoming singles, EPs, albums and rollouts. RUNOUT picks them up when they land on Spotify or Deezer |
-| **Festivals** | Plan multi-stage schedules, export to calendar or Spotify, review sets afterwards |
+| **Live** | Every gig and festival in one timeline: what's coming, what you thought, setlists. Festivals get a full planner for stages, clashes and playlists |
 | **Last.fm** | Read-only scrobble stats and play counts next to your scores |
 | **Lyrics** | Side panel for the playing song, with Korean romanization |
 | **Sharing** | Score cards (PNG) and short review drafts for X |

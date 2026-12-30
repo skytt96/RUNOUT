@@ -9,7 +9,7 @@ function renderArtistViewInner(){
   if(state.artistSubTab==='comebacks'&&!MC.isKpop(a)) state.artistSubTab='disc';
   const tab=state.artistSubTab||'disc';
 
-  if(!document.getElementById('artist-tab-content')){
+  if(document.getElementById('artist-tab-content')?.dataset.artist!==a.id){
     const metaBits=[];
     metaBits.push(`<span class="kind-pill">${esc(a.kind)}</span>`);
     if(a.debut) metaBits.push(esc(a.debut));
@@ -41,8 +41,8 @@ function renderArtistViewInner(){
       <div class="sub-tab" id="st-members" onclick="setArtistTab('members')">Members${hasMembers?` <span style="color:var(--text3);font-size:11px;">${a.members.length}</span>`:''}</div>
       ${MC.isKpop(a)?`<div class="sub-tab" id="st-comebacks" onclick="setArtistTab('comebacks')">Comebacks</div>`:''}
       <div class="sub-tab" id="st-timeline" onclick="setArtistTab('timeline')">Timeline</div>
-      ${liveSetsForArtist(a.id).length?`<div class="sub-tab" id="st-live" onclick="setArtistTab('live')">Live <span style="color:var(--text3);font-size:11px;">${liveSetsForArtist(a.id).length}</span></div>`:''}
-    </div><div id="artist-tab-content"></div>`;
+      <div class="sub-tab" id="st-live" onclick="setArtistTab('live')">Live${(n=>n?` <span style="color:var(--text3);font-size:11px;">${n}</span>`:'')(liveSetsForArtist(a.id).length+gigsUpcomingFor(a.id).length)}</div>
+    </div><div id="artist-tab-content" data-artist="${a.id}"></div>`;
     root.innerHTML=h;
   }
 

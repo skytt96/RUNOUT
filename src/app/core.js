@@ -3,9 +3,9 @@ const ALBUM_TYPES = ['album','mini','ep','single','repackage','compilation','liv
 const ARTIST_KINDS = ['group','solo','band','duo','collective'];
 const COMMON_ROLES = ['leader','vocal','main vocal','rap','dance','visual','maknae','guitar','bass','drums','keys','production','songwriting'];
 
-let db = { schemaVersion:7, artists:[], albums:[], tracks:[], awards:[], artistNotes:{}, duelPools:[], festivals:[], festivalActs:[], festivalSlots:[], festivalBlocks:[], setReviews:[], trackedReleases:[], watchedArtists:[], spottedReleases:[], comebacks:[] };
+let db = { schemaVersion:8, artists:[], albums:[], tracks:[], awards:[], artistNotes:{}, duelPools:[], festivals:[], festivalActs:[], festivalSlots:[], festivalBlocks:[], setReviews:[], trackedReleases:[], watchedArtists:[], spottedReleases:[], comebacks:[], gigs:[] };
 let settings = { spotifyClientId:'', spotifyClientSecret:'', spotifyMarket:'US', theme:'dark' };
-let state = { tab:'artists', artistId:null, albumId:null, artistSubTab:'disc', memberId:null, festivalId:null, festTab:'lineup', festDay:null };
+let state = { tab:'artists', artistId:null, albumId:null, artistSubTab:'disc', memberId:null, festivalId:null, gigId:null, festTab:'lineup', festDay:null };
 
 let aFilter = { q:'', kind:'all', tag:'all', sortBy:'name' };
 let aSel = { on:false, ids:new Set(), shown:[] };
@@ -98,7 +98,7 @@ function applyTheme(t){
   if(icon) icon.className = t==='light' ? 'ti ti-moon' : 'ti ti-sun';
   try{ window.api.setTitleBarTheme?.(t==='light'?'light':'dark'); }catch{}
 }
-const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Festivals',bias:'Bias Duel',awards:'Recap',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings'};
+const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Live',bias:'Bias Duel',awards:'Recap',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings'};
 function updateTitlebar(){ const el=document.getElementById('tb-page'); if(el) el.textContent=TB_LABELS[state.tab]||''; }
 async function toggleTheme(){
   settings.theme = settings.theme==='light' ? 'dark' : 'light';
@@ -111,7 +111,7 @@ async function loadDb(){
   try{
     db = await window.api.dbRead();
     db.artists=db.artists||[]; db.albums=db.albums||[]; db.tracks=db.tracks||[]; db.awards=RecapCore.migrateAwards(db.awards||[]); db.artistNotes=db.artistNotes||{}; db.duelPools=db.duelPools||[];
-    ['festivals','festivalActs','festivalSlots','festivalBlocks','setReviews','trackedReleases','watchedArtists','spottedReleases','comebacks'].forEach(k=>{ db[k]=db[k]||[]; });
+    ['festivals','festivalActs','festivalSlots','festivalBlocks','setReviews','trackedReleases','watchedArtists','spottedReleases','comebacks','gigs'].forEach(k=>{ db[k]=db[k]||[]; });
   }catch{ toast('Could not read your library file.'); }
   try{ rdSnapshot(); }catch{}
 }

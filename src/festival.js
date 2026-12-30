@@ -17,7 +17,16 @@ function getAct(id) { return (db.festivalActs || []).find(a => a.id === id); }
 function getSlot(id) { return (db.festivalSlots || []).find(s => s.id === id); }
 function reviewFor(slotId) { return (db.setReviews || []).find(r => r.slotId === slotId); }
 function stageName(f, id) { return (f.stages || []).find(s => s.id === id)?.name || 'Stage TBA'; }
-function actArtist(act) { return act?.artistId ? getArtist(act.artistId) : null; }
+// Gig acts (they have a role) also find their artist by Spotify/Deezer link or exact
+// name, so a gig picks up an artist you add to the library later.
+function actArtist(act) {
+  if (!act) return null;
+  if (act.artistId) return getArtist(act.artistId);
+  if (!act.role) return null;
+  return db.artists.find(a => act.spotifyId && a.spotifyId === act.spotifyId) || db.artists.find(a => FC.normName(a.name) === FC.normName(act.name)) || null;
+}
+// A review belongs to a festival set or to an act at a gig
+function reviewAct(id) { const s = getSlot(id); return s ? getAct(s.actId) : gigActById(id); }
 function actImage(act) { return act?.image || actArtist(act)?.image || ''; }
 function actSpotifyId(act) { return act?.spotifyId || actArtist(act)?.spotifyId || ''; }
 function actScore(act) { const a = actArtist(act); return a ? artistAvg(a.id) : null; }
@@ -37,7 +46,7 @@ function priTag(p) { return p && p !== 'unset' ? `<span class="pri-tag pri-${p}"
 
 // ─── Navigation ──────────────────────────────────────────────────────────────
 function goFestival(id, tab) {
-  state.festivalId = id; state.artistId = null; state.albumId = null; state.memberId = null;
+  state.festivalId = id; state.gigId = null; state.tab = 'festivals'; state.artistId = null; state.albumId = null; state.memberId = null;
   state.festTab = tab || state.festTab || 'lineup';
   const f = getFest(id);
   const days = f ? FC.musicDays(f) : [];
@@ -47,33 +56,6 @@ function goFestival(id, tab) {
 }
 function setFestTab(t) { state.festTab = t; render(); }
 function setFestDay(d) { const y = window.scrollY; state.festDay = d; renderFestivalView(); window.scrollTo(0, y); }
-
-// ─── Festivals list ──────────────────────────────────────────────────────────
-function renderFestivalsView() {
-  const root = document.getElementById('view-root');
-  const list = [...(db.festivals || [])].sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
-  let h = `<div class="page-header"><div class="page-title">Festivals</div>
-    <div class="page-actions"><button class="btn btn-accent" onclick="openFestivalModal()"><i class="ti ti-plus"></i> New festival</button></div></div>`;
-  if (!list.length) {
-    h += `<div class="empty-state"><i class="ti ti-tent"></i><p>No festivals yet. Add one when you've got tickets, then build the lineup as acts are announced.</p></div>`;
-  } else {
-    h += `<div class="fest-list">` + list.map(f => {
-      const acts = festActs(f.id), slots = festSlots(f.id), planned = slots.filter(s => s.planned && !s.cancelled);
-      const revs = (db.setReviews || []).filter(r => slots.some(s => s.id === r.slotId) && r.score != null);
-      const avg = revs.length ? revs.reduce((x, r) => x + parseFloat(r.score), 0) / revs.length : null;
-      return `<div class="fest-card" onclick="goFestival('${f.id}')">
-        <div class="fest-card-eyebrow">${esc(festDateRange(f))}</div>
-        <div class="fest-card-name">${esc(f.name)}</div>
-        <div class="fest-card-stats">
-          <span><b>${acts.length}</b> acts</span><span><b>${slots.length}</b> sets</span>
-          <span><b>${planned.length}</b> planned</span><span><b>${revs.length}</b> reviewed</span>
-          ${avg != null ? `<span class="fest-card-avg">${fmtScore(avg)} avg</span>` : ''}
-        </div>
-      </div>`;
-    }).join('') + `</div>`;
-  }
-  root.innerHTML = h;
-}
 
 // ─── Festival settings modal (create / edit) ─────────────────────────────────
 let _fm = null; // working copy
@@ -212,7 +194,7 @@ async function deleteFestival(id) {
 function renderFestivalView() {
   const root = document.getElementById('view-root');
   const f = getFest(state.festivalId);
-  if (!f) { state.festivalId = null; return renderFestivalsView(); }
+  if (!f) { state.festivalId = null; return renderLiveView(); }
   const tab = state.festTab || 'lineup';
   const nActs = festActs(f.id).length, nSlots = festSlots(f.id).filter(s => !s.cancelled).length;
   const nPlanned = festSlots(f.id).filter(s => s.planned && !s.cancelled).length;
@@ -242,7 +224,7 @@ function renderFestivalView() {
   else if (tab === 'planner') { c.innerHTML = renderPlanner(f); afterPlannerRender(); }
   else c.innerHTML = renderReview(f);
 }
-function rerenderFest() { const y = window.scrollY; renderFestivalView(); window.scrollTo(0, y); }
+function rerenderFest() { if (state.gigId) return rerenderGig(); const y = window.scrollY; renderFestivalView(); window.scrollTo(0, y); }
 
 function daySeg(f, onPick, cur, extra) {
   return `<div class="seg fest-days">${FC.musicDays(f).map(d =>
@@ -829,8 +811,6 @@ function renderReview(f) {
 
 function reviewCard(f, s) {
   const a = getAct(s.actId), r = reviewFor(s.id) || {}, img = actImage(a);
-  const open = r.status === 'attended' || r.status === 'partial';
-  const sugg = setlistSuggestions(a);
   return `<div class="rv-card ${r.status ? 'rv-' + r.status : ''}" id="rv-${s.id}">
     <div class="rv-head">
       <div class="lineup-img">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="ti ti-microphone-2"></i></div>
@@ -840,27 +820,33 @@ function reviewCard(f, s) {
       </div>
       <div class="seg">${REVIEW_STATUS.map(([k, l]) => `<button class="seg-btn ${r.status === k ? 'on' : ''}" onclick="setReviewStatus('${s.id}','${k}')">${l}</button>`).join('')}</div>
     </div>
-    ${open ? `<div class="rv-body">
+    ${reviewBody(s.id, a, r)}
+  </div>`;
+}
+// Score, review, moments and setlist: used by festival sets and gigs. id = set or gig act
+function reviewBody(id, a, r) {
+  if (r.status !== 'attended' && r.status !== 'partial') return '';
+  const sugg = setlistSuggestions(a);
+  return `<div class="rv-body">
       <div class="rv-score-row">
         <label class="form-label">Set score</label>
-        <input type="number" class="track-score-input rv-score" min="1" max="10" step="0.01" value="${r.score != null ? r.score : ''}" placeholder="—" oninput="reviewField('${s.id}','score',this.value)">
+        <input type="number" class="track-score-input rv-score" min="1" max="10" step="0.01" value="${r.score != null ? r.score : ''}" placeholder="—" oninput="reviewField('${id}','score',this.value)">
         <span class="rv-of">/10</span>
       </div>
-      <div class="form-row"><label class="form-label">Review</label><textarea rows="3" placeholder="How was it?" oninput="reviewField('${s.id}','review',this.value)">${esc(r.review || '')}</textarea></div>
-      <div class="form-row"><label class="form-label">Moments</label><input type="text" placeholder="Standout songs, details, who you were with" value="${esc(r.moments || '')}" oninput="reviewField('${s.id}','moments',this.value)"></div>
+      <div class="form-row"><label class="form-label">Review</label><textarea rows="3" placeholder="How was it?" oninput="reviewField('${id}','review',this.value)">${esc(r.review || '')}</textarea></div>
+      <div class="form-row"><label class="form-label">Moments</label><input type="text" placeholder="Standout songs, details, who you were with" value="${esc(r.moments || '')}" oninput="reviewField('${id}','moments',this.value)"></div>
       <div class="form-row"><label class="form-label">Setlist · ${(r.setlist || []).length} song${(r.setlist || []).length !== 1 ? 's' : ''}</label>
         <ol class="rv-setlist">${(r.setlist || []).map((x, i) => {
           const t = x.trackId ? db.tracks.find(tt => tt.id === x.trackId) : null;
           return `<li><span class="rv-sl-title">${esc(x.title)}</span>${t?.score != null ? `<span class="rv-sl-score">${fmtScore(t.score)}</span>` : ''}
-            <button class="icon-btn" title="Move up" onclick="setlistMove('${s.id}',${i},-1)" ${i === 0 ? 'disabled' : ''}><i class="ti ti-arrow-up"></i></button>
-            <button class="icon-btn" title="Remove" onclick="setlistRemove('${s.id}',${i})"><i class="ti ti-x"></i></button></li>`;
+            <button class="icon-btn" title="Move up" onclick="setlistMove('${id}',${i},-1)" ${i === 0 ? 'disabled' : ''}><i class="ti ti-arrow-up"></i></button>
+            <button class="icon-btn" title="Remove" onclick="setlistRemove('${id}',${i})"><i class="ti ti-x"></i></button></li>`;
         }).join('')}</ol>
-        <div class="rv-sl-add"><input type="text" id="sl-in-${s.id}" list="sl-dl-${s.id}" placeholder="${sugg.length ? 'Type a song — your library suggests titles' : 'Type a song title'}" onkeydown="if(event.key==='Enter'){event.preventDefault();setlistAdd('${s.id}')}">
-          <datalist id="sl-dl-${s.id}">${sugg.map(t => `<option value="${esc(t.title)}"></option>`).join('')}</datalist>
-          <button class="btn btn-sm" onclick="setlistAdd('${s.id}')"><i class="ti ti-plus"></i> Add</button></div>
+        <div class="rv-sl-add"><input type="text" id="sl-in-${id}" list="sl-dl-${id}" placeholder="${sugg.length ? 'Type a song — your library suggests titles' : 'Type a song title'}" onkeydown="if(event.key==='Enter'){event.preventDefault();setlistAdd('${id}')}">
+          <datalist id="sl-dl-${id}">${sugg.map(t => `<option value="${esc(t.title)}"></option>`).join('')}</datalist>
+          <button class="btn btn-sm" onclick="setlistAdd('${id}')"><i class="ti ti-plus"></i> Add</button></div>
       </div>
-    </div>` : ''}
-  </div>`;
+    </div>`;
 }
 
 function setlistSuggestions(act) {
@@ -893,13 +879,14 @@ function reviewField(slotId, k, v) {
   if (k === 'score') {
     if (v === '') r.score = null;
     else { const n = parseFloat(v); if (isNaN(n) || n < 1 || n > 10) return; r.score = Math.round(n * 100) / 100; }
+    const g = gigOfAct(slotId), el = g && document.getElementById('gig-score'); if (el) { const v = LV.gigScore(g, LV.reviewMap(db)); el.textContent = v == null ? '' : fmtScore(v); }
   } else r[k] = v;
   r.reviewedAt = new Date().toISOString();
   _saveReviewSoon();
 }
 async function setlistAdd(slotId) {
   const inp = document.getElementById('sl-in-' + slotId), title = inp.value.trim(); if (!title) return;
-  const s = getSlot(slotId), a = getAct(s.actId);
+  const a = reviewAct(slotId);
   const hit = setlistSuggestions(a).find(t => FC.normName(t.title) === FC.normName(title));
   const r = ensureReview(slotId); r.setlist = r.setlist || [];
   r.setlist.push({ title: hit ? hit.title : title, trackId: hit?.id || null });
@@ -915,26 +902,30 @@ async function addCaughtSet() {
 }
 
 // ─── Artist page: Live tab ───────────────────────────────────────────────────
+// Reviewed sets, from festivals and gigs, newest first
 function liveSetsForArtist(artistId) {
-  const acts = (db.festivalActs || []).filter(a => a.artistId === artistId);
-  const ids = new Set(acts.map(a => a.id));
-  return (db.festivalSlots || []).filter(s => ids.has(s.actId)).map(s => ({ s, r: reviewFor(s.id), f: getFest(s.festivalId), a: getAct(s.actId) }))
-    .filter(x => x.f && x.r?.status).sort((x, y) => (y.s.day || '').localeCompare(x.s.day || ''));
+  const acts = (db.festivalActs || []).filter(a => a.artistId === artistId), ids = new Set(acts.map(a => a.id));
+  const fest = (db.festivalSlots || []).filter(s => ids.has(s.actId)).map(s => { const f = getFest(s.festivalId); return f && { r: reviewFor(s.id), date: s.day || '', name: f.name, where: [slotTimeLabel(s), stageName(f, s.stageId)], go: `state.festDay='${s.day}';goFestival('${f.id}','review')` }; });
+  const gigs = gigsWith(artistId).filter(g => g.status === 'went').flatMap(g => g.acts.filter(a => actArtist(a)?.id === artistId).map(a => ({ r: reviewFor(a.id), date: g.date || '', name: g.venue || LV.gigName(g), where: [g.city, LV.supports(g).includes(a) ? 'support for ' + LV.gigName(g) : ''], go: `goGig('${g.id}')` })));
+  return [...fest, ...gigs].filter(x => x && x.r?.status).sort((x, y) => y.date.localeCompare(x.date));
 }
 function renderLiveTab(a) {
-  const list = liveSetsForArtist(a.id);
-  if (!list.length) return `<div class="empty-state"><i class="ti ti-microphone"></i><p>No reviewed live sets yet. Sets you review in a festival show up here when the act is linked to ${esc(a.name)}.</p></div>`;
+  const list = liveSetsForArtist(a.id), next = gigsUpcomingFor(a.id), today = todayIso();
+  const soon = next.map(g => `<div class="live-row" onclick="goGig('${g.id}')"><div class="live-score"><i class="ti ti-ticket"></i></div><div class="live-main"><div class="lineup-name">${esc(LV.when(g.date, today))} · ${esc(gigPlace(g) || LV.gigName(g))}</div><div class="lineup-meta">${esc(gigDate(g.date, true))}${g.status === 'interested' ? ' · interested' : ''}</div></div></div>`).join('');
+  const add = `<button class="btn btn-sm" onclick="gigForm(null,getArtist('${a.id}'))"><i class="ti ti-plus"></i> Gig</button>`;
+  if (!list.length && !next.length) return `<div class="filter-bar">${add}</div><div class="empty-state"><i class="ti ti-ticket"></i><p>You haven't logged ${esc(a.name)} live yet.</p></div>`;
   const scored = list.filter(x => x.r.score != null);
   const avg = scored.length ? scored.reduce((t, x) => t + parseFloat(x.r.score), 0) / scored.length : null;
-  return `<div class="section-label">${list.length} set${list.length !== 1 ? 's' : ''}${avg != null ? ` · live average ${fmtScore(avg)}` : ''} · not counted in album averages</div>
-    <div class="live-list">${list.map(({ s, r, f }) => `<div class="live-row" onclick="state.festDay='${s.day}';goFestival('${f.id}','review')">
+  return `<div class="filter-bar">${add}</div>${soon ? `<div class="section-label">Coming up</div><div class="live-list" style="margin-bottom:24px;">${soon}</div>` : ''}
+    ${list.length ? `<div class="section-label">Seen ${list.length} time${list.length !== 1 ? 's' : ''}${avg != null ? ` · live average ${fmtScore(avg)}` : ''} · not counted in album averages</div>
+    <div class="live-list">${list.map(x => { const r = x.r, st = r.status === 'attended' ? '' : REVIEW_STATUS.find(k => k[0] === r.status)?.[1] || ''; return `<div class="live-row" onclick="${x.go}">
       <div class="live-score">${r.score != null ? fmtScore(r.score) : '—'}</div>
       <div class="live-main">
-        <div class="lineup-name">${esc(f.name)}</div>
-        <div class="lineup-meta">${FC.dayLabel(s.day)} ${s.day.slice(0, 4)} · ${esc(slotTimeLabel(s))} · ${esc(stageName(f, s.stageId))} · ${esc(REVIEW_STATUS.find(x => x[0] === r.status)?.[1] || '')}${(r.setlist || []).length ? ` · ${r.setlist.length} songs` : ''}</div>
+        <div class="lineup-name">${esc(x.name)}</div>
+        <div class="lineup-meta">${esc([x.date ? `${FC.dayLabel(x.date)} ${x.date.slice(0, 4)}` : '', ...x.where, st, (r.setlist || []).length ? `${r.setlist.length} song${r.setlist.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '))}</div>
         ${r.review ? `<div class="live-review">${esc(r.review)}</div>` : ''}
         ${r.moments ? `<div class="live-moments">${esc(r.moments)}</div>` : ''}
-      </div></div>`).join('')}</div>`;
+      </div></div>`; }).join('')}</div>` : ''}`;
 }
 
 // ─── Festival recap share card ───────────────────────────────────────────────

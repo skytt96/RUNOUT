@@ -78,11 +78,11 @@ function writeSettings(data) {
 // v3 adds duelPools (Song Duels). v4 adds the festival planner lists.
 // v5 adds the release tracker. v6 turns awards into Year Recap picks
 // ({ year, picks, finalizedAt }; old { aoty, soty } converted in normalize).
-// v7 adds comebacks and their part weights (null = default).
-const SCHEMA_VERSION = 7;
+// v7 adds comebacks and their part weights (null = default). v8 adds gigs.
+const SCHEMA_VERSION = 8;
 const EMPTY_DB = { schemaVersion: SCHEMA_VERSION, artists: [], albums: [], tracks: [], awards: [], artistNotes: {}, duelPools: [],
   festivals: [], festivalActs: [], festivalSlots: [], festivalBlocks: [], setReviews: [],
-  trackedReleases: [], watchedArtists: [], spottedReleases: [], comebacks: [], comebackWeights: null };
+  trackedReleases: [], watchedArtists: [], spottedReleases: [], comebacks: [], comebackWeights: null, gigs: [] };
 
 function migrate(db) {
   if (db.schemaVersion >= SCHEMA_VERSION) return { db, migrated: false };

@@ -5,7 +5,7 @@
 const DC = window.DuelCore;
 
 function getPool(artistId){ return (db.duelPools||[]).find(p=>p.artistId===artistId); }
-function todayIso(){ return new Date().toISOString().slice(0,10); }
+function todayIso(){ return rdToday(); }   // this PC's date, not UTC
 
 // A pool song links to a library track by stored id, else by any Spotify id
 // of the song or its duplicate versions. Deleted tracks simply stop matching.

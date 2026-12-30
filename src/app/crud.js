@@ -38,6 +38,7 @@ async function deleteArtist(id){
   db.tracks=db.tracks.filter(t=>!albIds.includes(t.albumId));
   db.duelPools=(db.duelPools||[]).filter(p=>p.artistId!==id);
   (db.festivalActs||[]).forEach(fa=>{ if(fa.artistId===id) fa.artistId=null; }); // festival acts stay, just unlinked
+  (db.gigs||[]).forEach(g=>g.acts.forEach(x=>{ if(x.artistId===id) x.artistId=null; }));
   (db.trackedReleases||[]).forEach(r=>{ if(r.artistId===id){ r.artistId=null; if(r.status==='added') r.albumId=null; } });
   (db.watchedArtists||[]).forEach(w=>{ if(w.artistId===id) w.artistId=null; });
   delete db.artistNotes[id];

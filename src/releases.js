@@ -111,7 +111,7 @@ function renderReleasesView() {
   restoreQuickAdd();
   updateReleasesBadge();
 }
-function rerenderReleases() { const y = window.scrollY; if (state.tab === 'releases' && !state.artistId && !state.festivalId) renderReleasesView(); else if (state.artistId && !state.albumId) { document.getElementById('artist-tab-content')?.remove(); renderArtistView(); } updateReleasesBadge(); window.scrollTo(0, y); }
+function rerenderReleases() { const y = window.scrollY; if (state.tab === 'releases' && !state.artistId && !state.festivalId && !state.gigId) renderReleasesView(); else if (state.artistId && !state.albumId) { document.getElementById('artist-tab-content')?.remove(); renderArtistView(); } updateReleasesBadge(); window.scrollTo(0, y); }
 
 function relCover(url) { return `<div class="lineup-img">${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="ti ti-disc"></i></div>`; }
 function relLinkBtn(r) { return r.sourceUrl ? `<button class="icon-btn" title="${esc(r.sourceUrl)}" onclick="window.api.openExternal(${jsArg(r.sourceUrl)})"><i class="ti ti-external-link"></i></button>` : ''; }
@@ -692,11 +692,12 @@ function artistTrackedReleases(a) {
     .sort((x, y) => RC.sortKey(x).localeCompare(RC.sortKey(y)));
 }
 function renderArtistReleaseStrip(a) {
-  const list = artistTrackedReleases(a), today = relToday();
+  const list = artistTrackedReleases(a), today = relToday(), gigs = gigsUpcomingFor(a.id);
   const w = artistWatch(a);
   return `<div class="rel-strip">
     <span class="rel-strip-label">Upcoming</span>
-    ${list.map(r => { const b = RC.bucket(r, today); return `<span class="rel-strip-chip ${b === 'ready' ? 'is-ready' : ''}" onclick="switchTab('releases')">${esc(RC.dateLabel(r.date))} · ${esc(r.title)} <span class="rel-type">${esc(relTypeLabel(r.type))}</span>${b === 'ready' ? ' <span class="rel-new">On '+catName()+'</span>' : b === 'out' ? ' <span class="rel-type">out</span>' : ''}</span>`; }).join('') || '<span class="rel-strip-none">Nothing tracked</span>'}
+    ${gigs.map(g => `<span class="rel-strip-chip is-gig" onclick="goGig('${g.id}')"><i class="ti ti-ticket"></i> ${esc(gigDate(g.date))} · ${esc(gigPlace(g) || 'Gig')}</span>`).join('')}
+    ${list.map(r => { const b = RC.bucket(r, today); return `<span class="rel-strip-chip ${b === 'ready' ? 'is-ready' : ''}" onclick="switchTab('releases')">${esc(RC.dateLabel(r.date))} · ${esc(r.title)} <span class="rel-type">${esc(relTypeLabel(r.type))}</span>${b === 'ready' ? ' <span class="rel-new">On '+catName()+'</span>' : b === 'out' ? ' <span class="rel-type">out</span>' : ''}</span>`; }).join('') || (gigs.length ? '' : '<span class="rel-strip-none">Nothing tracked</span>')}
     <span class="rel-strip-actions">
       <button class="btn btn-sm btn-ghost" onclick="trackForArtist('${a.id}')"><i class="ti ti-plus"></i> Track a release</button>
       <button class="btn btn-sm ${w ? 'is-on' : 'btn-ghost'}" onclick="toggleWatchArtist('${a.id}')" title="${w ? 'Stop watching for new releases' : a.spotifyId ? 'Watch for new releases on '+catName()+'' : 'Link to '+catName()+' to watch for new releases'}"><i class="ti ti-eye"></i> ${w ? 'Watching' : 'Watch releases'}</button>

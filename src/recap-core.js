@@ -36,7 +36,7 @@
     song: y => `Any track on a release from ${y}`,
     artist: y => `Artists with a release in ${y}`,
     rookie: y => `Artists whose first release is from ${y}`,
-    liveSet: y => `Sets you reviewed at festivals in ${y}`,
+    liveSet: y => `Sets you reviewed at gigs and festivals in ${y}`,
     letdown: y => `Any release from ${y}`,
     soundtrack: y => `Any track, any era — the one that defined ${y}`,
     anticipated: () => 'Upcoming releases you\'re tracking',
@@ -99,6 +99,11 @@
     }
     if (kind === 'setReview') {
       const r = (L.setReviews || []).find(x => x.id === id); if (!r) return null;
+      const gig = (L.gigs || []).find(g => (g.acts || []).some(a => a.id === r.slotId));
+      if (gig) {
+        const a = gig.acts.find(x => x.id === r.slotId), who = a.artistId ? X.artistsById.get(a.artistId) : null, y = parseInt(String(gig.date || '').slice(0, 4), 10);
+        return { id, title: a.name || who?.name || 'Unknown act', sub: [gig.venue, gig.city].filter(Boolean).join(', '), score: num(r.score), cover: a.image || who?.image || '', year: y > 1000 ? y : null, gigId: gig.id };
+      }
       const slot = (L.festivalSlots || []).find(s => s.id === r.slotId);
       const act = slot && (L.festivalActs || []).find(a => a.id === slot.actId);
       const fest = slot && (L.festivals || []).find(f => f.id === slot.festivalId);
@@ -206,7 +211,7 @@
     if (key === 'kPerf' && d.year === y) return 'No performance score any more';
     if (key === 'rookie') { const f = X.firstYear.get(id); return f != null ? `First release is from ${f} — not a ${y} rookie` : `No release in ${y}`; }
     if (c.kind === 'artist') return `No release in ${y}`;
-    if (key === 'liveSet') return d.year ? `Festival was in ${d.year}, not ${y}` : 'Festival has no dates';
+    if (key === 'liveSet') return d.year ? `That was in ${d.year}, not ${y}` : 'It has no date';
     if (key === 'album' && d.year === y) return `Not a full-length album (${d.type || 'no type'})`;
     return d.year ? `Released ${d.year}, not eligible for ${y}` : `No release date, not eligible for ${y}`;
   }
