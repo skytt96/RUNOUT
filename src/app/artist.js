@@ -1,20 +1,17 @@
 /* RUNOUT — artist page: discography, standouts, members, timeline. Classic script: shares globals with the other files. */
 // ─── Artist detail ────────────────────────────────────────────────────────────
 function renderArtistView(){ const r=renderArtistViewInner(); try{ lfDecorate(); }catch(e){} return r; }
-// The artist's photo as part of the header. TEMP: four looks to choose between.
-const AH_LOOKS={fade:'Fade',backdrop:'Backdrop',column:'Column',full:'Full width'};
-const ahLook=()=>AH_LOOKS[settings.artistHeader]?settings.artistHeader:'fade';
 // The library keeps the medium photo; Spotify and Deezer have the same one larger
 const bigPhoto=u=>String(u||'').replace('/image/ab67616100005174','/image/ab6761610000e5eb').replace(/(dzcdn\.net\/images\/artist\/[^/]*\/)\d+x\d+/,'$11000x1000');
-async function ahSet(k){ settings.artistHeader=k; document.getElementById('artist-tab-content')?.remove(); render(); await window.api.settingsWrite(settings); }
+// The artist's photo, sharp, on a blurred band of itself; without a photo it is a plain header
 function artistHeader(a,metaBits,tags){
-  const look=a.image?ahLook():'none', rel=db.albums.filter(x=>x.artistId===a.id), avg=artistAvg(a.id), heard=rel.filter(x=>x.listened).length;
-  document.getElementById('content').classList.toggle('ah-col',look==='column');
-  const img=c=>`<img class="${c}" src="${esc(bigPhoto(a.image))}" data-md="${esc(a.image)}" alt="" onerror="this.dataset.md&&this.src!==this.dataset.md?(this.src=this.dataset.md,this.dataset.md=''):this.remove()">`;
-  return `<header class="ah ah-${look}">
-    ${a.image?`<div class="ah-art">${img('')}</div><div class="seg ah-pick">${Object.entries(AH_LOOKS).map(([k,l])=>`<button class="seg-btn ${k===look?'on':''}" onclick="ahSet('${k}')">${l}</button>`).join('')}</div>`:''}
+  const rel=db.albums.filter(x=>x.artistId===a.id), avg=artistAvg(a.id), heard=rel.filter(x=>x.listened).length;
+  // the medium photo is enough for the blur; the sharp one falls back to it, then the header goes plain
+  const back=a.image?`<div class="ah-art"><img src="${esc(a.image)}" alt="" onerror="this.closest('.ah').classList.remove('ah-photo')"></div>`:'';
+  const photo=a.image?`<img class="ah-pic" src="${esc(bigPhoto(a.image))}" data-md="${esc(a.image)}" alt="" onerror="this.dataset.md&&this.src!==this.dataset.md?(this.src=this.dataset.md,this.dataset.md=''):this.remove()">`:'';
+  return `<header class="ah ${a.image?'ah-photo':''}">${back}
     <div class="ah-in">
-      ${look==='backdrop'?img('ah-photo'):''}
+      ${photo}
       <div class="ah-main">
         <h1 class="page-title">${esc(a.name)}</h1>
         <div class="artist-meta ah-meta">${metaBits.join('<span style="color:var(--text3)">·</span>')}${lfReady()?`<span class="lf-count lf-sep" data-lf-artist="${esc(a.name)}" style="display:none"></span>`:''}</div>
@@ -30,7 +27,7 @@ function artistHeader(a,metaBits,tags){
         <button class="btn btn-accent btn-sm" onclick="openModal('album','','${a.id}')"><i class="ti ti-plus"></i> Release</button>
       </div>
     </div>
-  </header>${look==='column'?`<aside class="ah-side">${img('')}</aside>`:''}`;
+  </header>`;
 }
 function renderArtistViewInner(){
   const root=document.getElementById('view-root');
