@@ -129,6 +129,16 @@ npm run dist     # build dist\RUNOUT-Setup-<version>.exe
 To release: raise `version` in `package.json`, push, and publish a release on GitHub with a
 matching tag (`v1.2.0`). GitHub builds the installer and adds it a few minutes later.
 
+Version numbers count releases, and the biggest change decides:
+
+| Step | When |
+|---|---|
+| `1.4.0` → `1.4.1` | Only fixes and polish |
+| `1.4.0` → `1.5.0` | At least one new thing you can do (`1.9.0` is followed by `1.10.0`) |
+| `1.x` → `2.0.0` | RUNOUT becomes something bigger, or updating takes some care |
+
+A published version is never changed; a fix gets the next number.
+
 ```
 main.js          Window, tray, start-up and shutdown
 main/            Everything else in the main process: library file and backups (store),
