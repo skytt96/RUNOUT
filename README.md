@@ -24,11 +24,12 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 
 | | |
 |---|---|
+| ![Artist page with the photo in the header](docs/artist.png) | ![Live: gigs and festivals in one timeline](docs/live.png) |
 | ![A release with its comeback score](docs/release.png) | ![Year Recap, K-pop tab](docs/recap.png) |
 
 <img src="docs/year-card.png" alt="Shareable year card" width="340">
 
-*The artists in these pictures are made up.*
+*Names and covers are placeholders. K-pop features are switched on in these pictures; they're off until you turn them on.*
 
 ---
 
