@@ -22,6 +22,7 @@ input[type=number].cb-in:not(.track-score-input):not(.album-score-input):not(.st
 .cb-thumb { width:58px; height:33px; object-fit:cover; border-radius:var(--r); flex:none; }
 .cb-date { width:170px; background:var(--well); border:1px solid var(--border2); border-radius:var(--r); color:var(--text); font-family:var(--font); font-size:13px; padding:7px 10px; outline:none; color-scheme:dark; } html[data-theme="light"] .cb-date { color-scheme:light; }
 .cb-add-note { font-size:12px; margin:-8px 0 14px; line-height:1.5; }
+.cb-add-all { display:flex; align-items:center; gap:4px; font-size:12px; margin-bottom:8px; } .cb-add-all span { flex:1; }
 .cb-add { display:flex; flex-direction:column; } .cb-add-list { overflow-y:auto; max-height:56vh; display:flex; flex-direction:column; gap:4px; }
 .cb-add-list .rc-cat { align-items:center; } .cb-add-list .rc-cat > span:not(.rc-cover):not(.type-pill) { flex:1; min-width:0; } .cb-add-list .rc-cover { width:34px; height:34px; } .cb-add-list input { margin:0; }
 .cb-w { display:grid; grid-template-columns:110px 1fr 44px; align-items:center; gap:12px; font-size:13px; padding:6px 0; } .cb-w b { font-family:var(--mono); font-weight:500; text-align:right; } .cb-w input { accent-color:var(--accent); }

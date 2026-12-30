@@ -150,7 +150,8 @@ const RC_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July
 function rcKpopHtml(y, X) {
   const K = RCP.kpopYear(y, X), now = new Date();
   const rated = K.list.filter(d => d.score != null), full = rated.filter(d => !d.partial), open = rated.filter(d => d.partial), none = K.list.filter(d => d.score == null);
-  const add = K.missing.length ? `<button class="btn btn-sm ${K.list.length ? '' : 'btn-accent'}" onclick="cbAddMany({year:${y}})"><i class="ti ti-plus"></i> Add comebacks · ${K.missing.length}</button>` : '';
+  const everything = cbCandidates({}).length;
+  const add = (everything > K.missing.length ? `<button class="btn btn-sm" onclick="cbAddMany({})" title="Every K-pop artist, every year"><i class="ti ti-playlist-add"></i> Add from all years · ${everything}</button>` : '') + (K.missing.length ? `<button class="btn btn-sm ${K.list.length ? '' : 'btn-accent'}" onclick="cbAddMany({year:${y}})"><i class="ti ti-plus"></i> Add from ${y} · ${K.missing.length}</button>` : '');
   let h = `<div class="rc-sec"><div class="cb-hd" style="align-items:center"><div class="section-label" style="margin:0">Comebacks from ${y}</div><div class="page-actions"><button class="btn btn-sm btn-ghost" onclick="cbWeights()"><i class="ti ti-adjustments-horizontal"></i> Weights</button>${add}</div></div>`;
   if (!K.list.length) return h + `<div class="empty-state"><i class="ti ti-sparkles"></i><p>${K.missing.length ? `You've caught ${K.missing.length} K-pop release${K.missing.length === 1 ? '' : 's'} from ${y}. Add them as comebacks to rate and compare them.` : `No K-pop releases from ${y} that you've listened to or rated yet.`}</p></div></div>`;
   h += `<div class="stat-grid rc-stats">

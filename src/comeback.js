@@ -154,15 +154,17 @@ async function cbRemove(id) {
 
 // ─── Release dates ───────────────────────────────────────────────────────────
 // Releases imported before RUNOUT stored full dates get them here: one lookup per
-// linked artist. → true when something changed
-async function cbEnsureDates(albums) {
+// linked artist. onArtist(done, total) can return false to stop. → true when something changed
+async function cbEnsureDates(albums, onArtist) {
   const need = albums.filter(a => !a.releaseDate && a.spotifyId); if (!need.length) return false;
-  let changed = false;
-  for (const artistId of new Set(need.map(a => a.artistId))) {
+  let changed = false, done = 0;
+  const artists = [...new Set(need.map(a => a.artistId))];
+  for (const artistId of artists) {
+    if (onArtist && onArtist(done++, artists.length) === false) break;
     const a = getArtist(artistId), mine = need.filter(x => x.artistId === artistId);
     const src = a?.spotifyId ? await window.api.spotifyArtistAlbums(a.spotifyId).catch(() => null) : null;
     const dates = new Map(src?.ok ? [...src.data.main, ...src.data.appearsOn].map(r => [r.spotifyId, r.releaseDate]) : []);
-    if (src && !src.ok) return changed;   // offline or over the limit: try again next time
+    if (src && !src.ok) break;   // offline or over the limit: try again next time
     for (const al of db.albums) if (al.artistId === artistId && !al.releaseDate && dates.get(al.spotifyId)) { al.releaseDate = dates.get(al.spotifyId); changed = true; }
     for (const al of mine) if (!al.releaseDate) { const r = await window.api.spotifyGetAlbum(al.spotifyId).catch(() => null); if (r?.ok && r.data.releaseDate) { al.releaseDate = r.data.releaseDate; changed = true; } }
   }
@@ -171,12 +173,16 @@ async function cbEnsureDates(albums) {
 }
 
 // ─── Add many ────────────────────────────────────────────────────────────────
-// filter: { artistId } or { year }
+// filter: { artistId }, { year } or {} for every K-pop artist and year
 const cbCandidates = f => CB.candidates(db, al => MC.isKpop(getArtist(al.artistId)) && (!f.artistId || al.artistId === f.artistId) && (!f.year || RCP.relYear(al) === f.year));
 async function cbAddMany(filter) {
   const mr = document.getElementById('modal-root'), tok = _cb.add = { filter, off: new Set() };
-  mr.innerHTML = `<div class="modal-backdrop"><div class="modal"><div class="modal-title">Add comebacks</div><div class="search-loading">Checking release dates…</div></div></div>`;
-  await cbEnsureDates(cbCandidates(filter));
+  mr.innerHTML = `<div class="modal-backdrop"><div class="modal"><div class="modal-title">Add comebacks</div><div class="search-loading" id="cb-add-prog">Checking release dates…</div>
+    <div class="form-actions"><button class="btn" onclick="cbAddClose()">Cancel</button></div></div></div>`;
+  await cbEnsureDates(cbCandidates(filter), (i, n) => {
+    const el = document.getElementById('cb-add-prog'); if (_cb.add !== tok || !el) return false;
+    if (n > 1) el.textContent = `Checking release dates… artist ${i + 1} of ${n}`;
+  });
   if (_cb.add !== tok || mr.querySelector('.modal-title')?.textContent !== 'Add comebacks') return;   // closed meanwhile
   tok.list = cbCandidates(filter).sort((a, b) => String(b.releaseDate || b.year).localeCompare(String(a.releaseDate || a.year)));
   cbRenderAdd();
@@ -186,6 +192,7 @@ function cbRenderAdd() {
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)cbAddClose()"><div class="modal modal-wide cb-add">
     <div class="modal-title">Add comebacks</div>
     <div class="rc-dim cb-add-note">K-pop releases you've listened to or rated. Title tracks and pre-releases are filled in where RUNOUT can tell, and you can change them later.</div>
+    ${A.list.length > 5 ? `<div class="cb-add-all"><span class="rc-dim">${n} of ${A.list.length} selected</span><button class="btn btn-sm btn-ghost" onclick="_cb.add.off.clear();cbRenderAdd()">All</button><button class="btn btn-sm btn-ghost" onclick="_cb.add.off=new Set(_cb.add.list.map(a=>a.id));cbRenderAdd()">None</button></div>` : ''}
     <div class="cb-add-list">${A.list.map(al => { const pre = al.type === 'single' ? [] : CB.preTracks(al, X).map(id => X.tracks.get(id).title); return `<label class="rc-cat"><input type="checkbox" ${A.off.has(al.id) ? '' : 'checked'} onchange="_cb.add.off[this.checked?'delete':'add']('${al.id}');cbRenderAdd()">${rcCover(al.cover)}
       <span><b>${esc(al.title)}</b><em>${esc(getArtist(al.artistId)?.name)} · ${esc(cbDate(al.releaseDate) || al.year)}${pre.length ? ` · pre-release: ${esc(pre.join(', '))}` : ''}</em></span><span class="type-pill tp-${esc(al.type)}">${esc(al.type)}</span></label>`; }).join('') || '<div class="rc-dim rc-empty">Nothing to add. Every K-pop release you\'ve caught here is already a comeback.</div>'}</div>
     <div class="form-actions"><button class="btn" onclick="cbAddClose()">Cancel</button><button class="btn btn-accent" onclick="cbAddSave()" ${n ? '' : 'disabled'}>Add ${n || ''}</button></div></div></div>`;
