@@ -88,7 +88,7 @@ function renderSettingsView(){
       <div class="settings-row">
         <div>
           <div class="settings-row-label">Tag spelling</div>
-          <div class="settings-row-hint">Merge tags that only differ in spelling (kpop / k-pop / K-Pop), using Spotify's spelling.</div>
+          <div class="settings-row-hint">Merge tags that only differ in spelling (kpop / k-pop / K-Pop), using Spotify's spelling where it has one.</div>
         </div>
         <button class="btn btn-sm" onclick="openTagCleanup()"><i class="ti ti-wand"></i> Clean up tags</button>
       </div>
@@ -109,7 +109,9 @@ function renderSettingsView(){
           <button class="btn btn-sm btn-ghost" onclick="importData()"><i class="ti ti-upload"></i> Import</button>
         </div>
       </div>
-    </div>`;
+    </div>
+
+    ${aboutSettingsHtml()}`;
   prPollStatus();
 }
 

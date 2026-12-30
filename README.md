@@ -4,11 +4,29 @@
 
 RUNOUT is named after the blank groove at the end of a vinyl record, where mastering
 engineers etch private messages. Your library lives in one JSON file on your own PC.
-There's no account, no server and no cloud. RUNOUT only goes online to talk to
-Spotify or Deezer, Last.fm, LRCLIB, Wikidata, YouTube (video titles) and Discord on your
-behalf, and only for the features you use.
+There's no account, no server and no cloud. RUNOUT goes online to look up music and for
+the features you switch on; [Privacy](#privacy) lists every service it contacts.
 
-Windows only for now. Built with Electron.
+![Artists page](docs/artists.png)
+
+## Download
+
+Get the installer from the [latest release](https://github.com/skytt96/RUNOUT/releases/latest)
+(Windows 10 or 11, 64-bit) and run it.
+
+**Windows will warn you.** The installer isn't signed, because a certificate costs money
+every year. Choose **More info → Run anyway**. If you'd rather check first, each release
+lists a SHA-256 checksum, or you can build it yourself (see below).
+
+RUNOUT tells you when there's a new version. Install it over the old one; your library stays.
+
+| | |
+|---|---|
+| ![A release with its comeback score](docs/release.png) | ![Year Recap, K-pop tab](docs/recap.png) |
+
+<img src="docs/year-card.png" alt="Shareable year card" width="340">
+
+*The artists in these pictures are made up.*
 
 ---
 
@@ -33,22 +51,6 @@ Windows only for now. Built with Electron.
 | **Sharing** | Score cards (PNG) and short review drafts for X |
 | **Listening Sessions** | Plan a lineup to react to, with a clean stream view for OBS |
 | **Stats** | Top lists, score distribution, per-artist and per-year views, and a to-do list |
-
----
-
-## Install
-
-You need [Node.js](https://nodejs.org) (LTS) and Git.
-
-```powershell
-git clone https://github.com/skytt96/RUNOUT.git
-cd RUNOUT
-npm install
-npm run dist
-```
-
-This produces `dist\RUNOUT Setup <version>.exe`. Run it to install. To run straight
-from source without installing, use `npm start`.
 
 ---
 
@@ -83,9 +85,18 @@ Everything lives in `Documents\RUNOUT\`. **Settings → Open folder** takes you 
 | `backups\` | Rolling backups: the last 7 days plus 4 weekly copies. Restore from **Settings** |
 | `runout.pre-v*.json` | A copy of your library from just before an update changed its format |
 | `member-images\` | Member photos you picked yourself |
-| `lastfm-cache.json`, `lyrics-cache.json`, `wikidata-cache.json` | Caches. Safe to delete |
+| `*-cache.json` | Caches. Safe to delete |
 
 App updates never touch this folder.
+
+---
+
+## Privacy
+
+RUNOUT has no server and collects nothing. It contacts these services directly from your PC:
+Deezer or Spotify (music), GitHub (new versions, can be turned off), and, if you use those
+features, Last.fm, LRCLIB, Wikidata and Wikimedia Commons, YouTube and your local Discord app.
+Your API keys are stored as plain text in `settings.json` on your PC.
 
 ---
 
@@ -99,6 +110,20 @@ App updates never touch this folder.
 ---
 
 ## Development
+
+You need [Node.js](https://nodejs.org) 22 or newer and Git.
+
+```powershell
+git clone https://github.com/skytt96/RUNOUT.git
+cd RUNOUT
+npm install
+npm start        # run from source
+npm test
+npm run dist     # build dist\RUNOUT-Setup-<version>.exe
+```
+
+To release: raise `version` in `package.json`, commit, and push a matching tag (`v1.2.0`).
+GitHub builds the installer into a draft release.
 
 ```
 main.js          Window, tray, start-up and shutdown
@@ -123,6 +148,15 @@ Scripts are plain `<script>` files that share globals, so a new file must be add
 - `asar: false` keeps the installed files as plain files, so small fixes can be dropped into `resources\app\` without a full reinstall.
 
 ---
+
+## About this project
+
+I built RUNOUT for myself and share it as it is. Bug reports and ideas are welcome under
+[Issues](https://github.com/skytt96/RUNOUT/issues), but I work on it when I feel like it, so
+replies can take a while. The code is written with Claude, an AI assistant; the ideas,
+decisions and complaints are mine.
+
+RUNOUT isn't affiliated with Spotify, Deezer, Last.fm, Discord or any other service it uses.
 
 ## License
 

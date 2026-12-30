@@ -103,7 +103,7 @@ function roChildRow(c, today) {
       <div class="ro-meta">${s.link ? `<a href="#" onclick="${s.link};return false;">${esc(s.text)}</a>` : esc(s.text)}${c.notes ? ' · ' + esc(c.notes) : ''}</div>
     </div>
     <div class="rel-actions">
-      ${c.ytUrl ? `<button class="icon-btn ro-yt" title="${esc(c.ytTitle || 'Open on YouTube')}" onclick="window.api.openExternal('${esc(c.ytUrl)}')"><i class="ti ti-brand-youtube"></i></button>` : ''}
+      ${c.ytUrl ? `<button class="icon-btn ro-yt" title="${esc(c.ytTitle || 'Open on YouTube')}" onclick="window.api.openExternal(${jsArg(c.ytUrl)})"><i class="ti ti-brand-youtube"></i></button>` : ''}
       ${s.askYt ? `<button class="btn btn-sm btn-ghost" onclick="roMarkYouTube('${c.id}')"><i class="ti ti-brand-youtube"></i> YouTube only</button>` : ''}
       <button class="icon-btn" title="Edit" onclick="openRelEdit('${c.id}')"><i class="ti ti-edit"></i></button>
     </div></div>`;
@@ -127,7 +127,7 @@ function roPromoHtml(p, today) {
         <span class="ro-promo-date">${esc(roDateShort(i.date))}</span>
         <span class="ro-promo-time">${esc(i.time || '')}</span>
         <span class="ro-promo-label">${esc(i.label)}</span>
-        ${i.url ? `<button class="icon-btn" title="${esc(i.url)}" onclick="window.api.openExternal('${esc(i.url)}')"><i class="ti ti-external-link"></i></button>` : '<span></span>'}
+        ${i.url ? `<button class="icon-btn" title="${esc(i.url)}" onclick="window.api.openExternal(${jsArg(i.url)})"><i class="ti ti-external-link"></i></button>` : '<span></span>'}
         <button class="icon-btn ro-seen" title="${i.seen ? 'Seen — click to undo' : 'Mark as seen'}" onclick="roPromoSeen('${p.id}','${i.id}')"><i class="ti ${i.seen ? 'ti-eye-check' : 'ti-eye'}"></i></button>
         <button class="icon-btn ro-del" title="Remove" onclick="roPromoDelete('${p.id}','${i.id}')"><i class="ti ti-x"></i></button>
       </div>`;

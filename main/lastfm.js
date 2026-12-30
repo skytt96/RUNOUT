@@ -66,11 +66,10 @@ async function lastfmIndex(kind) {
   });
 }
 
-// Scrobbles in one calendar year (Copenhagen time), counted here from
+// Scrobbles in one calendar year (this PC's time zone), counted here from
 // user.getRecentTracks (200 per page). Finished years are cached for good;
 // the current year keeps its last timestamp and only fetches newer scrobbles.
-// 1 January is always CET (UTC+1), so the bounds need no DST handling.
-const yearBounds = y => ({ from: Date.UTC(y, 0, 1) - 3600e3, to: Date.UTC(y + 1, 0, 1) - 3600e3 - 1 });
+const yearBounds = y => ({ from: new Date(y, 0, 1).getTime(), to: new Date(y + 1, 0, 1).getTime() - 1 });
 const lfYearBusy = new Map();
 function lastfmYear(year, send) {
   year = +year;

@@ -240,7 +240,7 @@ function rcListening(y, X) {
     <div><div class="rc-sub">Top artists</div><div class="top-list">${list('artists')}</div></div>
     <div><div class="rc-sub">Top releases</div><div class="top-list">${list('albums')}</div></div>
     <div><div class="rc-sub">Top tracks</div><div class="top-list">${list('tracks')}</div></div></div>
-  <div class="rc-foot">Calendar year in Copenhagen time · <span class="rc-yr">${y}</span> marks music released in ${y}${D.stale ? ' · couldn\'t reach Last.fm, showing saved data' : ''}${!D.complete ? ` · updated ${esc(new Date(D.fetchedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}` : ''}</div></div>`;
+  <div class="rc-foot">1 January to 31 December, local time · <span class="rc-yr">${y}</span> marks music released in ${y}${D.stale ? ' · couldn\'t reach Last.fm, showing saved data' : ''}${!D.complete ? ` · updated ${esc(new Date(D.fetchedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}` : ''}</div></div>`;
   return h;
 }
 

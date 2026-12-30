@@ -343,7 +343,7 @@ function npRefreshNowCard() {
 }
 function npWhen(iso) {
   const d = new Date(iso), now = new Date();
-  const hm = d.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' });
+  const hm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const day = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
   return day === 0 ? hm : day === 1 ? `Yesterday ${hm}` : `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${hm}`;
 }

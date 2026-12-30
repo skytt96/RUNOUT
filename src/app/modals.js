@@ -30,7 +30,7 @@ function openModal(type,id='',parentId=''){
       <div class="form-row"><label class="form-label">Tags</label>
         <input type="text" id="f-tag-input" placeholder="Type a tag and press Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();addTagFromInput()}">
         <div class="pick-grid" id="tag-picks" style="margin-top:8px;"></div>
-        <div class="form-hint">Existing: ${allTags().map(t=>`<span style="cursor:pointer;text-decoration:underline;" onclick="toggleTag('${esc(t)}')">${esc(t)}</span>`).join(', ')||'none yet'}</div>
+        <div class="form-hint">Existing: ${allTags().map(t=>`<span style="cursor:pointer;text-decoration:underline;" onclick="toggleTag(${jsArg(t)})">${esc(t)}</span>`).join(', ')||'none yet'}</div>
       </div>
       <div class="form-row"><label class="form-label">Image URL</label><input type="url" id="f-image" value="${esc(a?.image||'')}"></div>
       <div class="form-actions">
@@ -183,7 +183,7 @@ function addRoleFromInput(){
 function renderRolePicks(){
   const el=document.getElementById('role-picks'); if(!el) return;
   const all=[...new Set([...COMMON_ROLES,..._pickedRoles])];
-  el.innerHTML=all.map(r=>`<span class="pick-chip ${_pickedRoles.includes(r)?'on':''}" onclick="toggleRole('${esc(r)}')">${esc(r)}</span>`).join('');
+  el.innerHTML=all.map(r=>`<span class="pick-chip ${_pickedRoles.includes(r)?'on':''}" onclick="toggleRole(${jsArg(r)})">${esc(r)}</span>`).join('');
 }
 function toggleTag(t){
   const i=_pickedTags.indexOf(t);
@@ -199,5 +199,5 @@ function addTagFromInput(){
 }
 function renderTagPicks(){
   const el=document.getElementById('tag-picks'); if(!el) return;
-  el.innerHTML=_pickedTags.length? _pickedTags.map(t=>`<span class="pick-chip on" onclick="toggleTag('${esc(t)}')">${esc(t)} ×</span>`).join('') : '<span style="font-size:12px;color:var(--text3);font-style:italic;">no tags</span>';
+  el.innerHTML=_pickedTags.length? _pickedTags.map(t=>`<span class="pick-chip on" onclick="toggleTag(${jsArg(t)})">${esc(t)} ×</span>`).join('') : '<span style="font-size:12px;color:var(--text3);font-style:italic;">no tags</span>';
 }

@@ -15,6 +15,8 @@ let statsFilter = { artistId:'all', year:'all', tag:'all', tab:'top', showAllTop
 
 // ─── Utils ────────────────────────────────────────────────────────────────────
 function esc(s){ if(s==null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+// A value inside an onclick="fn(…)" attribute: quotes in names can't break out of it
+const jsArg=v=>esc(JSON.stringify(v??''));
 function uid(){ return '_'+Math.random().toString(36).slice(2,9); }
 function fmtDur(ms){ if(!ms) return ''; const s=Math.round(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
 function fmtScore(n){ if(n==null) return '—'; const f=parseFloat(n); return isNaN(f)?'—':(Number.isInteger(f)?f.toFixed(1):f.toFixed(2)); }

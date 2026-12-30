@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/rollout.css">
 <link rel="stylesheet" href="css/run.css">
 <link rel="stylesheet" href="css/safety.css">
+<link rel="stylesheet" href="css/about.css">
 </head>
 <body>
 <div id="titlebar"><span class="tb-peak" aria-hidden="true"><i></i><i></i><i></i></span><span class="tb-label"><b>RUNOUT</b> · <span id="tb-page">Artists</span></span></div>
@@ -43,6 +44,7 @@
     <div class="nav-item" data-tab="awards" onclick="switchTab('awards')"><i class="ti ti-trophy"></i> Recap</div>
     <div class="nav-item" data-tab="stats" onclick="switchTab('stats')"><i class="ti ti-chart-bar"></i> Stats</div>
     <div class="nav-item" data-tab="scrobbles" onclick="switchTab('scrobbles')"><i class="ti ti-brand-lastfm"></i> Scrobbles</div>
+    <button class="nav-update" id="nav-update" style="display:none" onclick="updateOpen()"><i class="ti ti-download"></i> <span></span></button>
     <div class="nav-item nav-settings" data-tab="settings" onclick="switchTab('settings')"><i class="ti ti-settings"></i> Settings</div>
     <div class="sidebar-bottom">
       <button class="btn btn-sm btn-ghost" onclick="exportData()" title="Export library to a JSON file"><i class="ti ti-download"></i> Export</button>
@@ -88,6 +90,7 @@
 <script src="bias.js"></script>
 <script src="assist.js"></script>
 <script src="safety.js"></script>
+<script src="about.js"></script>
 <script src="review-core.js"></script>
 <script src="review.js"></script>
 <script src="quickrate.js"></script>

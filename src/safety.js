@@ -37,7 +37,7 @@ async function safetyCheck() {
     el.className = 'safety-banner danger';
     el.innerHTML = `<i class="ti ti-alert-triangle"></i><div><b>RUNOUT couldn't read your library and found no backup to restore.</b> Saving is paused so nothing gets overwritten.${s.corruptFile ? ` The unreadable file was kept as <span class="mono">${esc(s.corruptFile)}</span>.` : ''}</div><button class="btn btn-sm" onclick="switchTab('settings')">Backups</button>`;
   } else {
-    const when = s.recoveredAt ? new Date(s.recoveredAt).toLocaleString('da-DK', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const when = s.recoveredAt ? new Date(s.recoveredAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     el.className = 'safety-banner';
     el.innerHTML = `<i class="ti ti-lifebuoy"></i><div><b>Your library file was damaged, so RUNOUT restored it from a backup</b> (<span class="mono">${esc(s.recoveredFrom)}</span>${when ? `, ${esc(when)}` : ''}). Anything you changed after that backup is missing.${s.corruptFile ? ` The damaged file was kept as <span class="mono">${esc(s.corruptFile)}</span>.` : ''}</div><button class="icon-btn" onclick="this.parentElement.remove()" title="Dismiss"><i class="ti ti-x"></i></button>`;
   }

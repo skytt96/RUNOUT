@@ -53,7 +53,7 @@ function bulkLinkRowHtml(row, i) {
     error: `<span class="bl-st warn">${esc(row.error || 'Search failed')}</span>`
   };
   const select = row.cands.length ? `<select onchange="bulkLinkPick(${i},this.value)">
-      ${row.cands.map(c => `<option value="${c.spotifyId}" ${c.spotifyId === row.pick ? 'selected' : ''}>${esc(c.name)}${c.followers ? ` · ${Number(c.followers).toLocaleString('da-DK')} followers` : ''}${(c.genres || []).length ? ` · ${esc(c.genres.slice(0, 2).join(', '))}` : ''}</option>`).join('')}
+      ${row.cands.map(c => `<option value="${c.spotifyId}" ${c.spotifyId === row.pick ? 'selected' : ''}>${esc(c.name)}${c.followers ? ` · ${Number(c.followers).toLocaleString()} followers` : ''}${(c.genres || []).length ? ` · ${esc(c.genres.slice(0, 2).join(', '))}` : ''}</option>`).join('')}
       <option value="" ${!row.pick ? 'selected' : ''}>— don't link —</option>
     </select>` : '';
   return `<div class="bl-row ${row.on ? 'on' : ''}">
@@ -182,7 +182,7 @@ function lineupRowHtml(row, i) {
   const img = row.pick === 'lib' && row.lib?.image ? row.lib.image : (c?.imageMd || c?.image || '');
   const opts = [
     row.lib ? `<option value="lib" ${row.pick === 'lib' ? 'selected' : ''}>${esc(row.lib.name)} · your library</option>` : '',
-    ...row.cands.map(x => `<option value="${x.spotifyId}" ${x.spotifyId === row.pick ? 'selected' : ''}>${esc(x.name)} · ${catName()}${x.followers ? ` · ${Number(x.followers).toLocaleString('da-DK')} followers` : ''}${(x.genres || []).length ? ` · ${esc(x.genres.slice(0, 2).join(', '))}` : ''}</option>`),
+    ...row.cands.map(x => `<option value="${x.spotifyId}" ${x.spotifyId === row.pick ? 'selected' : ''}>${esc(x.name)} · ${catName()}${x.followers ? ` · ${Number(x.followers).toLocaleString()} followers` : ''}${(x.genres || []).length ? ` · ${esc(x.genres.slice(0, 2).join(', '))}` : ''}</option>`),
     `<option value="plain" ${row.pick === 'plain' ? 'selected' : ''}>“${esc(row.name)}” as a plain name</option>`
   ].join('');
   return `<div class="bl-row ${row.on ? 'on' : ''}">

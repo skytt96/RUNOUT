@@ -1,0 +1,13 @@
+name: Something doesn't work
+description: Tell me what happened and I'll look when I have time
+body:
+  - type: textarea
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: How can I make it happen too?, placeholder: "1. Open … 2. Click …" }
+  - type: input
+    attributes: { label: RUNOUT version, description: Settings → About }
+    validations: { required: true }
+  - type: markdown
+    attributes: { value: "Please don't attach settings.json: it holds your API keys." }

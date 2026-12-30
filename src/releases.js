@@ -114,7 +114,7 @@ function renderReleasesView() {
 function rerenderReleases() { const y = window.scrollY; if (state.tab === 'releases' && !state.artistId && !state.festivalId) renderReleasesView(); else if (state.artistId && !state.albumId) { document.getElementById('artist-tab-content')?.remove(); renderArtistView(); } updateReleasesBadge(); window.scrollTo(0, y); }
 
 function relCover(url) { return `<div class="lineup-img">${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="ti ti-disc"></i></div>`; }
-function relLinkBtn(r) { return r.sourceUrl ? `<button class="icon-btn" title="${esc(r.sourceUrl)}" onclick="window.api.openExternal('${esc(r.sourceUrl)}')"><i class="ti ti-external-link"></i></button>` : ''; }
+function relLinkBtn(r) { return r.sourceUrl ? `<button class="icon-btn" title="${esc(r.sourceUrl)}" onclick="window.api.openExternal(${jsArg(r.sourceUrl)})"><i class="ti ti-external-link"></i></button>` : ''; }
 
 function relRow(r, today, kind) {
   const d = RC.daysTo(r, today);

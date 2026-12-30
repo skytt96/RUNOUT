@@ -56,7 +56,8 @@ function renderArtistResults(){
   if(cnt) cnt.textContent=`${list.length} / ${db.artists.length}`;
 
   const el=document.getElementById('artists-results');
-  if(!list.length){ el.innerHTML=`<div class="empty-state"><i class="ti ti-microphone-2"></i><p>${db.artists.length?'No artists match the filter.':'No artists yet. Add your first.'}</p></div>`; return; }
+  if(!db.artists.length){ el.innerHTML=welcomeHtml(); return; }
+  if(!list.length){ el.innerHTML=`<div class="empty-state"><i class="ti ti-microphone-2"></i><p>${db.artists.length?'No artists match the filter.':''}</p></div>`; return; }
 
   aSel.shown=list.map(a=>a.id);
   el.innerHTML=`<div class="artist-grid ${aSel.on?'is-selecting':''}">`+list.map(a=>{

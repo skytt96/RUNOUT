@@ -84,6 +84,7 @@ contextBridge.exposeInMainWorld('api', {
   backupOpenFolder: () => ipcRenderer.invoke('backup:openFolder'),
 
   // Misc
+  updateCheck: (force) => ipcRenderer.invoke('update:check', force),
   openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
   ytInfo: (url) => ipcRenderer.invoke('yt:info', url),
   exportTo: (jsonString) => ipcRenderer.invoke('data:exportTo', jsonString),

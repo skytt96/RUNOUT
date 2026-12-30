@@ -100,6 +100,9 @@ function createWindow() {
       nodeIntegration: false
     }
   });
+  // The window only ever shows RUNOUT itself; links open in your browser (shell:openExternal).
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e, url) => { if (url !== win.webContents.getURL()) e.preventDefault(); });
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
   mainWin = win;
   // Ctrl+R → ask the page to save, then restart. Fallback restarts anyway after 3 s.

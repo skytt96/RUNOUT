@@ -9,6 +9,7 @@ const Catalog = require('./catalog.js');
 const Lastfm = require('./lastfm.js');
 const Lyrics = require('./lyrics.js');
 const Members = require('./members.js');
+const Update = require('./update.js');
 const { httpsJson, userAgent } = require('./util.js');
 
 const fail = err => ({ ok: false, error: err.message, code: err.code || null, status: err.status || null });
@@ -76,13 +77,13 @@ function register({ restartApp, onSettingsChanged }) {
   const USER_KEYS = ['spotifyUserRefresh', 'spotifyUserName', 'spotifyUserId', 'spotifyUserScope'];
   ipcMain.handle('settings:read', () => {
     const st = Store.readSettings();
-    const out = { ...st, spotifyLoggedIn: !!st.spotifyUserRefresh, spotifyPlaybackOk: !!st.spotifyUserRefresh && Spotify.playbackScopesOk(st) };
+    const out = { ...st, appVersion: require('../package.json').version, spotifyLoggedIn: !!st.spotifyUserRefresh, spotifyPlaybackOk: !!st.spotifyUserRefresh && Spotify.playbackScopesOk(st) };
     delete out.spotifyUserRefresh;
     return out;
   });
   ipcMain.handle('settings:write', (e, data) => {
     const cur = Store.readSettings(), next = { ...data };
-    delete next.spotifyLoggedIn; delete next.spotifyPlaybackOk;
+    delete next.spotifyLoggedIn; delete next.spotifyPlaybackOk; delete next.appVersion;
     USER_KEYS.forEach(k => { next[k] = cur[k]; });
     Store.writeSettings(next);
     onSettingsChanged(cur, next);
@@ -123,6 +124,7 @@ function register({ restartApp, onSettingsChanged }) {
   ipcMain.handle('members:saveImage', (e, args) => Members.saveImage(args));
   ipcMain.handle('members:imageDir', () => Members.imageDirUrl());
   lookup('yt:info', youtubeInfo);
+  lookup('update:check', Update.check);
 
   // ─── Files, clipboard, links ──────────────────────────────────────────────
   ipcMain.handle('file:saveText', (e, { text, suggestedName, filterName, ext }) => saveWithDialog({

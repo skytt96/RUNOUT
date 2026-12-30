@@ -8,7 +8,7 @@ const LF_PERIODS = [['7day', '7 days'], ['1month', '1 month'], ['3month', '3 mon
 
 function lfReady() { return !!(settings && settings.lastfmUser && settings.lastfmKey); }
 function lfLib() { return LF.libIndex({ artists: db.artists, albums: db.albums, tracks: db.tracks }); }
-const lfN = n => Number(n || 0).toLocaleString('da-DK');
+const lfN = n => Number(n || 0).toLocaleString();
 
 // ─── All-time play-count index (cached 6 h in the main process) ──────────────
 async function lfEnsureIndex() {
