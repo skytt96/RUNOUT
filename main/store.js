@@ -46,6 +46,7 @@ const DEFAULT_SETTINGS = {
   spotifyClientSecret: '',
   spotifyMarket: 'US',
   theme: 'dark',
+  kpop: null,         // K-pop features; null = decided on the next start (on if the library has K-pop in it)
   // Spotify account login (for creating playlists). Only the refresh token is stored.
   spotifyUserRefresh: '',
   spotifyUserName: '',

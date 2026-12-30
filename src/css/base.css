@@ -44,6 +44,7 @@ html[data-theme="light"] {
   --r:4px; --rl:6px; --font:'Space Grotesk','Segoe UI',system-ui,sans-serif; --mono:'JetBrains Mono',Consolas,monospace;
   --display:'Space Grotesk','Segoe UI',system-ui,sans-serif;
 }
+[hidden] { display:none !important; }
 html,body { background:var(--bg); color:var(--text); font-family:var(--font); font-size:15px; min-height:100vh; transition:background .15s,color .15s; }
 #shell { display:flex; min-height:100vh; padding-top:var(--tb-h); }
 

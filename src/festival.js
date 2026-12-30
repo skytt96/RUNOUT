@@ -504,8 +504,8 @@ function openPasteModal() {
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal" style="max-width:820px;">
       <div class="modal-title">Paste timetable</div>
-      <div class="form-hint" style="margin-bottom:8px;line-height:1.6;">One set per line, e.g. <b>Fri 21:30-23:00 Orange LE SSERAFIM</b>. Time and stage are optional — <b>Fri LE SSERAFIM</b> works when only the day is out. A line with just a day name (Friday) applies to the lines under it. CSV also works: day, stage, start, end, artist. Day names in English or Danish, dates as 2027-07-02.</div>
-      <textarea id="pm-text" rows="8" placeholder="Friday&#10;21:30-23:00 Orange LE SSERAFIM&#10;23:30-00:45 Arena Some Band" oninput="pastePreview()" style="font-family:var(--mono);font-size:12px;"></textarea>
+      <div class="form-hint" style="margin-bottom:8px;line-height:1.6;">One set per line, e.g. <b>Fri 21:30-23:00 Orange Artist Name</b>. Time and stage are optional — <b>Fri Artist Name</b> works when only the day is out. A line with just a day name (Friday) applies to the lines under it. CSV also works: day, stage, start, end, artist. Day names in English or Danish, dates as 2027-07-02.</div>
+      <textarea id="pm-text" rows="8" placeholder="Friday&#10;21:30-23:00 Orange Artist Name&#10;23:30-00:45 Arena Some Band" oninput="pastePreview()" style="font-family:var(--mono);font-size:12px;"></textarea>
       <div id="pm-preview" style="margin-top:12px;"></div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" id="pm-go" onclick="pasteImport()" disabled>Import</button></div>
     </div></div>`;

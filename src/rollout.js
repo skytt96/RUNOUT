@@ -175,7 +175,7 @@ function roChooser(id) {
       <div class="modal-title">Rollout for ${esc(r.title)}</div>
       <div class="ro-choose">
         <button class="ro-choice" onclick="roOpenPre('${id}')"><i class="ti ti-music"></i><div><b>Pre-release</b><span>A lead single or pre-release track ahead of the ${esc(relTypeLabel(r.type))} — on ${catName()}, YouTube only, or not announced yet.</span></div></button>
-        <button class="ro-choice" onclick="roOpenPromo('${id}')"><i class="ti ti-calendar-plus"></i><div><b>Promo schedule</b><span>Concept photos, teasers, highlight medley… Paste the scheduler line by line.</span></div></button>
+        <button class="ro-choice" onclick="roOpenPromo('${id}')"><i class="ti ti-calendar-plus"></i><div><b>Promo schedule</b><span>${kpopOn() ? 'Concept photos, teasers, highlight medley…' : 'Teasers, videos, listening parties…'} Paste the schedule line by line.</span></div></button>
       </div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button></div>
     </div></div>`;
@@ -256,8 +256,8 @@ function roOpenPromo(pid) {
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal" style="max-width:640px;">
       <div class="modal-title">Promo schedule · ${esc(p.title)}</div>
-      <div class="form-hint" style="margin-bottom:8px;line-height:1.6;">One item per line: <b>date [time] what [link]</b>. Dates like 10.20 (month first, as on K-pop schedulers), 2026-10-20 or Oct 20.</div>
-      <textarea id="ro-promo-text" rows="7" style="font-family:var(--mono);font-size:12px;" placeholder="10.20 Concept Photo 1&#10;10.21 18:00 KST Concept Film&#10;10.23 Highlight Medley&#10;10.24 MV Teaser https://youtu.be/…" oninput="roPromoPreview('${pid}')"></textarea>
+      <div class="form-hint" style="margin-bottom:8px;line-height:1.6;">One item per line: <b>date [time] what [link]</b>. Dates like 10.20 (month first), 2026-10-20 or Oct 20.</div>
+      <textarea id="ro-promo-text" rows="7" style="font-family:var(--mono);font-size:12px;" placeholder="${kpopOn() ? '10.20 Concept Photo 1&#10;10.21 18:00 KST Concept Film&#10;10.23 Highlight Medley&#10;10.24 MV Teaser https://youtu.be/…' : '10.20 Cover reveal&#10;10.21 18:00 Video teaser https://youtu.be/…&#10;10.23 Track list'}" oninput="roPromoPreview('${pid}')"></textarea>
       <div id="ro-promo-prev" style="margin-top:12px;"></div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" id="ro-promo-go" onclick="roPromoImport('${pid}')" disabled>Add</button></div>
     </div></div>`;

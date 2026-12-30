@@ -5,8 +5,9 @@ function renderArtistViewInner(){
   const root=document.getElementById('view-root');
   const a=getArtist(state.artistId);
   const note=db.artistNotes?.[a.id];
-  const hasMembers=(a.members||[]).length>0;
-  if(state.artistSubTab==='comebacks'&&!MC.isKpop(a)) state.artistSubTab='disc';
+  const hasMembers=kpopOn()&&(a.members||[]).length>0;
+  const showCb=kpopOn()&&MC.isKpop(a);
+  if(state.artistSubTab==='comebacks'&&!showCb || state.artistSubTab==='members'&&!kpopOn()) state.artistSubTab='disc';
   const tab=state.artistSubTab||'disc';
 
   if(document.getElementById('artist-tab-content')?.dataset.artist!==a.id){
@@ -38,8 +39,8 @@ function renderArtistViewInner(){
       <div class="sub-tab" id="st-disc" onclick="setArtistTab('disc')">Discography</div>
       <div class="sub-tab" id="st-standouts" onclick="setArtistTab('standouts')">Standouts</div>
       <div class="sub-tab" id="st-ranking" onclick="setArtistTab('ranking')">Power Ranking</div>
-      <div class="sub-tab" id="st-members" onclick="setArtistTab('members')">Members${hasMembers?` <span style="color:var(--text3);font-size:11px;">${a.members.length}</span>`:''}</div>
-      ${MC.isKpop(a)?`<div class="sub-tab" id="st-comebacks" onclick="setArtistTab('comebacks')">Comebacks</div>`:''}
+      ${kpopOn()?`<div class="sub-tab" id="st-members" onclick="setArtistTab('members')">Members${hasMembers?` <span style="color:var(--text3);font-size:11px;">${a.members.length}</span>`:''}</div>`:''}
+      ${showCb?`<div class="sub-tab" id="st-comebacks" onclick="setArtistTab('comebacks')">Comebacks</div>`:''}
       <div class="sub-tab" id="st-timeline" onclick="setArtistTab('timeline')">Timeline</div>
       <div class="sub-tab" id="st-live" onclick="setArtistTab('live')">Live${(n=>n?` <span style="color:var(--text3);font-size:11px;">${n}</span>`:'')(liveSetsForArtist(a.id).length+gigsUpcomingFor(a.id).length)}</div>
     </div><div id="artist-tab-content" data-artist="${a.id}"></div>`;
@@ -54,18 +55,18 @@ function renderArtistViewInner(){
   else if(tab==='members') c.innerHTML=renderMembers(a);
   else if(tab==='ranking') c.innerHTML=renderRanking(a);
   else if(tab==='live') c.innerHTML=renderLiveTab(a);
-  else if(tab==='comebacks'&&MC.isKpop(a)) c.innerHTML=renderComebacksTab(a);
+  else if(tab==='comebacks') c.innerHTML=renderComebacksTab(a);
   else c.innerHTML=renderTimeline(a);
 }
 function setArtistTab(t){ state.artistSubTab=t; state.memberId=null; renderArtistView(); }
 
 // ─── Discography ──────────────────────────────────────────────────────────────
 function renderDiscography(a){
-  const usedTypes=[...new Set(db.albums.filter(x=>x.artistId===a.id).map(x=>x.type))];
+  const usedTypes=[...new Set(db.albums.filter(x=>x.artistId===a.id).map(x=>typeLabel(x.type)))];
   const shell=`<div class="filter-bar">
     <input type="search" id="disc-q" placeholder="Search releases..." oninput="discFilter.q=this.value;debouncedDiscResults('${a.id}')">
     <select id="disc-type" onchange="discFilter.type=this.value;renderDiscResults('${a.id}')">
-      <option value="all">All types</option>${usedTypes.map(t=>`<option value="${t}">${t}</option>`).join('')}
+      <option value="all">All types</option>${usedTypes.map(t=>`<option value="${t}">${typeLabel(t)}</option>`).join('')}
     </select>
     <select id="disc-listened" onchange="discFilter.listened=this.value;renderDiscResults('${a.id}')">
       <option value="all">All</option><option value="yes">Listened</option><option value="no">Not listened</option>
@@ -92,7 +93,7 @@ function renderDiscResults(artistId){
   if(!el) return;
   let list=db.albums.filter(x=>x.artistId===artistId); const total=list.length;
   if(discFilter.q){ const q=discFilter.q.toLowerCase(); list=list.filter(x=>x.title.toLowerCase().includes(q)); }
-  if(discFilter.type!=='all') list=list.filter(x=>x.type===discFilter.type);
+  if(discFilter.type!=='all') list=list.filter(x=>typeLabel(x.type)===discFilter.type);
   if(discFilter.listened==='yes') list=list.filter(x=>x.listened);
   else if(discFilter.listened==='no') list=list.filter(x=>!x.listened);
   else if(discFilter.listened==='scored') list=list.filter(x=>x.score!=null);
@@ -118,7 +119,7 @@ function renderDiscResults(artistId){
       <div class="album-thumb">${cover}</div>
       <div class="album-info">
         <div class="album-row-title">${esc(x.title)} ${dot}</div>
-        <div class="album-row-meta"><span class="type-pill tp-${esc(x.type)}">${esc(x.type)}</span><span>${esc(x.year)}</span><span>${tracks.length} track${tracks.length!==1?'s':''}</span>${sp}${sm}</div>
+        <div class="album-row-meta"><span class="type-pill tp-${esc(typeLabel(x.type))}">${esc(typeLabel(x.type))}</span><span>${esc(x.year)}</span><span>${tracks.length} track${tracks.length!==1?'s':''}</span>${sp}${sm}</div>
         ${x.note?`<div class="album-row-note">${esc(x.note)}</div>`:''}
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -137,7 +138,7 @@ function renderDiscResults(artistId){
 function renderStandouts(a){
   const all=db.tracks.filter(t=>{ const al=trackAlbum(t); return al&&al.artistId===a.id&&t.standout; });
   const albs=[...new Set(all.map(t=>t.albumId))].map(id=>db.albums.find(x=>x.id===id)).filter(Boolean);
-  const hasMembers=(a.members||[]).length>0;
+  const hasMembers=kpopOn()&&(a.members||[]).length>0;
   const shell=`<div class="filter-bar">
     <select id="so-album" onchange="standoutFilter.albumId=this.value;renderStandoutResults('${a.id}')">
       <option value="all">All releases</option>${albs.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}
@@ -256,7 +257,7 @@ function renderMemberDetail(a,m){
     h+=`<div class="section-label" style="margin-top:1.5rem;">Standout on releases (${albums.length})</div>`;
     h+=albums.map(x=>`<div class="standout-row" style="cursor:pointer;" onclick="goAlbum('${x.id}')">
       <div class="standout-info"><div class="standout-title">${esc(x.title)}</div>
-      <div class="standout-sub">${esc(x.year)} · ${esc(x.type)}</div></div>
+      <div class="standout-sub">${esc(x.year)} · ${esc(typeLabel(x.type))}</div></div>
       <div class="standout-score">${fmtScore(x.score)}</div></div>`).join('');
   }
   return h;

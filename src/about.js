@@ -37,5 +37,6 @@ function welcomeHtml() {
     <h2>Whose music do you know best?</h2><p>Start with one artist. RUNOUT finds their releases, and you score them from 1 to 10.</p>
     <button class="btn btn-accent" onclick="openModal('artist')"><i class="ti ti-plus"></i> Add your first artist</button>
     <div class="wl-steps">${step(1, 'Pick releases', 'Choose which ones to bring into your library.')}${step(2, 'Score what you hear', 'Rate tracks as you go, then the release as a whole.')}${step(3, 'See your taste', 'Rankings, a recap of every year, and cards to share.')}</div>
-    <div class="wl-foot">No account needed. Your library is a file on this PC. Adding Spotify or Last.fm in <a href="#" onclick="event.preventDefault();switchTab('settings')">Settings</a> is optional and lets you rate what's playing and see your play counts.</div></div>`;
+    <div class="wl-foot">No account needed. Your library is a file on this PC. Adding Spotify or Last.fm in <a href="#" onclick="event.preventDefault();switchTab('settings')">Settings</a> is optional and lets you rate what's playing and see your play counts.
+      ${kpopOn() ? 'K-pop features are on.' : `Into K-pop? <a href="#" onclick="event.preventDefault();setKpop(true)">Turn on K-pop features</a> for members, comebacks and bias duels.`}</div></div>`;
 }

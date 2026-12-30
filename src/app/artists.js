@@ -43,7 +43,7 @@ function renderArtistsView(){
 function renderArtistResults(){
   let list=[...db.artists];
   if(aFilter.q){ const q=aFilter.q.toLowerCase();
-    list=list.filter(a=>a.name.toLowerCase().includes(q)||(a.label||'').toLowerCase().includes(q)||(a.tags||[]).some(t=>t.toLowerCase().includes(q))||(a.members||[]).some(m=>m.name.toLowerCase().includes(q))); }
+    list=list.filter(a=>a.name.toLowerCase().includes(q)||(a.label||'').toLowerCase().includes(q)||(a.tags||[]).some(t=>t.toLowerCase().includes(q))||kpopOn()&&(a.members||[]).some(m=>m.name.toLowerCase().includes(q))); }
   if(aFilter.kind!=='all') list=list.filter(a=>a.kind===aFilter.kind);
   if(aFilter.tag!=='all') list=list.filter(a=>(a.tags||[]).includes(aFilter.tag));
 
@@ -64,7 +64,7 @@ function renderArtistResults(){
     const albums=db.albums.filter(x=>x.artistId===a.id);
     const avg=artistAvg(a.id);
     const img=a.image?`<img src="${esc(a.image)}" alt="${esc(a.name)}" loading="lazy" onerror="this.style.display='none'">`:`<i class="ti ti-${a.kind==='solo'?'user':'users'}"></i>`;
-    const bias=(a.members||[]).find(m=>m.favorite);
+    const bias=kpopOn()&&(a.members||[]).find(m=>m.favorite);
     const meta=[a.debut||'',a.label||''].filter(Boolean).join(' · ');
     const w=artistWatch(a), sel=aSel.on&&aSel.ids.has(a.id);
     return `<div class="artist-card ${sel?'is-sel':''}" onclick="${aSel.on?`aSelToggle('${a.id}')`:`goArtist('${a.id}')`}">

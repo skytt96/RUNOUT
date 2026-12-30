@@ -1,6 +1,27 @@
 /* RUNOUT — shared state, helpers, theme, loading and saving. Classic script: shares globals with the other files. */
 const ALBUM_TYPES = ['album','mini','ep','single','repackage','compilation','live','mixtape','soundtrack'];
 const ARTIST_KINDS = ['group','solo','band','duo','collective'];
+// K-pop features (Settings → K-pop): members and biases, comebacks, Bias Duel, the K-pop
+// recap and K-pop release types. Off only hides them; nothing in the library changes.
+const kpopOn = () => settings?.kpop === true;
+const kpopInLibrary = () => db.comebacks.length>0 || db.artists.some(a=>MC.isKpop(a)||(a.members||[]).length>0);
+const typeLabel = t => !kpopOn() && t==='mini' ? 'ep' : t;
+// <option>s for a release type; without K-pop there is no mini album or repackage to pick
+function typeOptions(types, cur, label=t=>t){
+  const list = kpopOn() ? types : types.filter(t=>t===cur || !(['mini','repackage'].includes(t) || (t==='ep'&&cur==='mini')));
+  return list.map(t=>`<option value="${t}" ${t===cur?'selected':''}>${esc(label(t))}</option>`).join('');
+}
+function applyKpop(){ document.querySelector('.nav-item[data-tab="bias"]')?.toggleAttribute('hidden',!kpopOn()); }
+// Decided once: on for a library that already has K-pop in it, off for everyone new
+async function decideKpop(){
+  if(settings.kpop==null && _dbOk){ settings.kpop=kpopInLibrary(); try{ await window.api.settingsWrite(settings); }catch{} }
+  applyKpop();
+}
+async function setKpop(on){
+  settings.kpop=on; applyKpop();
+  try{ await window.api.settingsWrite(settings); }catch{}
+  render(); toast(on?'K-pop features are on':'K-pop features are hidden');
+}
 const COMMON_ROLES = ['leader','vocal','main vocal','rap','dance','visual','maknae','guitar','bass','drums','keys','production','songwriting'];
 
 let db = { schemaVersion:8, artists:[], albums:[], tracks:[], awards:[], artistNotes:{}, duelPools:[], festivals:[], festivalActs:[], festivalSlots:[], festivalBlocks:[], setReviews:[], trackedReleases:[], watchedArtists:[], spottedReleases:[], comebacks:[], gigs:[] };
@@ -51,6 +72,7 @@ function albumArtist(album){ return getArtist(album.artistId); }
 function trackAlbum(t){ return db.albums.find(a=>a.id===t.albumId); }
 
 function memberChips(artistId, ids){
+  if(!kpopOn()) return '';
   if(!ids?.length) return '';
   const art = getArtist(artistId); if(!art) return '';
   return ids.map(mid=>{
@@ -107,9 +129,10 @@ async function toggleTheme(){
 }
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
+let _dbOk=false;
 async function loadDb(){
   try{
-    db = await window.api.dbRead();
+    db = await window.api.dbRead(); _dbOk = !(await window.api.backupStatus()).locked;
     db.artists=db.artists||[]; db.albums=db.albums||[]; db.tracks=db.tracks||[]; db.awards=RecapCore.migrateAwards(db.awards||[]); db.artistNotes=db.artistNotes||{}; db.duelPools=db.duelPools||[];
     ['festivals','festivalActs','festivalSlots','festivalBlocks','setReviews','trackedReleases','watchedArtists','spottedReleases','comebacks','gigs'].forEach(k=>{ db[k]=db[k]||[]; });
   }catch{ toast('Could not read your library file.'); }

@@ -18,7 +18,7 @@ function renderAlbumViewInner(){
   const avg=trackAvg(al.id);
   const scored=tracks.filter(t=>t.score!=null).length;
   const diverge=avg!=null&&al.score!=null&&Math.abs(parseFloat(al.score)-avg)>=1;
-  const hasMembers=(a.members||[]).length>0;
+  const hasMembers=kpopOn()&&(a.members||[]).length>0;
 
   let h=`<div class="page-header">
     <div style="font-size:13px;color:var(--text3);font-family:var(--mono);">${esc(a.name)}</div>
@@ -34,7 +34,7 @@ function renderAlbumViewInner(){
     <div style="flex:1;">
       <div class="album-header-title">${esc(al.title)}</div>
       <div class="album-header-meta">
-        <span class="type-pill tp-${esc(al.type)}">${esc(al.type)}</span>
+        <span class="type-pill tp-${esc(typeLabel(al.type))}">${esc(typeLabel(al.type))}</span>
         <span>${esc(al.year)}</span>
         <span class="listened-toggle" onclick="toggleAlbumListened('${al.id}')" title="Click to toggle">
           ${al.listened?'<span class="listened-dot"></span> listened':'<span class="unlistened-dot"></span> not listened'}

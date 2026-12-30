@@ -109,7 +109,7 @@ async function buildShareCard(al, a){
   ctx.textAlign='left';
   ctx.fillStyle=C.text2;
   ctx.font='400 22px "JetBrains Mono", monospace';
-  const metaBits=[a?.name||'', al.year, al.type].filter(Boolean).join('  ·  ');
+  const metaBits=[a?.name||'', al.year, typeLabel(al.type)].filter(Boolean).join('  ·  ');
   ctx.fillText(truncateText(ctx,metaBits,infoW), infoX, iy);
   iy+=62;
 

@@ -21,7 +21,7 @@ function prInput(np, now) {
       const al = m.album || (m.track && db.albums.find(a => a.id === m.track.albumId));
       if (al) {
         const sc = db.tracks.filter(x => x.albumId === al.id && x.score != null).map(x => parseFloat(x.score)).filter(v => !isNaN(v));
-        release = { name: al.title || release.name, type: PRC.typeLabel(al.type, sp.type, sp.tracks),
+        release = { name: al.title || release.name, type: PRC.typeLabel(typeLabel(al.type), sp.type, sp.tracks),
           score: al.score != null && !isNaN(parseFloat(al.score)) ? parseFloat(al.score) : null,
           avg: sc.length ? sc.reduce((x, y) => x + y, 0) / sc.length : null };
       }

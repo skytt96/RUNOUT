@@ -59,6 +59,7 @@ function switchTab(t){
   render();
 }
 function render(){
+  if(state.tab==='bias'&&!kpopOn()){ state.tab='artists'; document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.tab==='artists'&&!state.artistId)); }
   histRecord();
   updateTitlebar();
   renderBreadcrumbs();

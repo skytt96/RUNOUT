@@ -15,7 +15,7 @@ const cbPartsLabel = s => s.complete ? `${s.total} of ${s.total} parts rated` : 
 
 // ─── Card on the release page ────────────────────────────────────────────────
 function cbCardHtml(al) {
-  if (!MC.isKpop(getArtist(al.artistId))) return '';
+  if (!kpopOn() || !MC.isKpop(getArtist(al.artistId))) return '';
   const c = cbFor(al.id);
   if (!c) return `<div class="cb-start"><i class="ti ti-sparkles"></i><span>Rate the whole comeback: release, MV, pre-releases and performance.</span><button class="btn btn-sm" onclick="cbCreate('${al.id}')"><i class="ti ti-plus"></i> Add comeback</button></div>`;
   const s = CB.score(c, db), P = s.parts;
@@ -195,7 +195,7 @@ function cbRenderAdd() {
     <div class="rc-dim cb-add-note">K-pop releases you've listened to or rated. Title tracks and pre-releases are filled in where RUNOUT can tell, and you can change them later.</div>
     ${A.list.length > 5 ? `<div class="cb-add-all"><span class="rc-dim">${n} of ${A.list.length} selected</span><button class="btn btn-sm btn-ghost" onclick="_cb.add.off.clear();cbRenderAdd()">All</button><button class="btn btn-sm btn-ghost" onclick="_cb.add.off=new Set(_cb.add.list.map(a=>a.id));cbRenderAdd()">None</button></div>` : ''}
     <div class="cb-add-list">${A.list.map(al => { const pre = al.type === 'single' ? [] : CB.preTracks(al, X).map(id => X.tracks.get(id).title); return `<label class="rc-cat"><input type="checkbox" ${A.off.has(al.id) ? '' : 'checked'} onchange="_cb.add.off[this.checked?'delete':'add']('${al.id}');cbRenderAdd()">${rcCover(al.cover)}
-      <span><b>${esc(al.title)}</b><em>${esc(getArtist(al.artistId)?.name)} · ${esc(cbDate(al.releaseDate) || al.year)}${pre.length ? ` · pre-release: ${esc(pre.join(', '))}` : ''}</em></span><span class="type-pill tp-${esc(al.type)}">${esc(al.type)}</span></label>`; }).join('') || '<div class="rc-dim rc-empty">Nothing to add. Every K-pop release you\'ve caught here is already a comeback.</div>'}</div>
+      <span><b>${esc(al.title)}</b><em>${esc(getArtist(al.artistId)?.name)} · ${esc(cbDate(al.releaseDate) || al.year)}${pre.length ? ` · pre-release: ${esc(pre.join(', '))}` : ''}</em></span><span class="type-pill tp-${esc(typeLabel(al.type))}">${esc(typeLabel(al.type))}</span></label>`; }).join('') || '<div class="rc-dim rc-empty">Nothing to add. Every K-pop release you\'ve caught here is already a comeback.</div>'}</div>
     <div class="form-actions"><button class="btn" onclick="cbAddClose()">Cancel</button><button class="btn btn-accent" onclick="cbAddSave()" ${n ? '' : 'disabled'}>Add ${n || ''}</button></div></div></div>`;
   document.querySelector('.cb-add-list').scrollTop = top;
 }

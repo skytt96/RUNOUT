@@ -46,6 +46,20 @@ function renderSettingsView(){
       </div>
     </div>
 
+    <div class="settings-section">
+      <div class="settings-section-title">K-pop</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">K-pop features</div>
+          <div class="settings-row-hint">Members and biases, comebacks scored as a whole, the Bias Duel, and a K-pop tab with its own awards in Recap. Switching this off only hides them, and everything you've added is kept.</div>
+        </div>
+        <div class="theme-switch-group">
+          <button class="theme-switch-btn ${kpopOn()?'on':''}" onclick="setKpop(true)">On</button>
+          <button class="theme-switch-btn ${kpopOn()?'':'on'}" onclick="setKpop(false)">Off</button>
+        </div>
+      </div>
+    </div>
+
     ${lfSettingsHtml()}
 
     ${presenceSettingsHtml()}
@@ -88,7 +102,7 @@ function renderSettingsView(){
       <div class="settings-row">
         <div>
           <div class="settings-row-label">Tag spelling</div>
-          <div class="settings-row-hint">Merge tags that only differ in spelling (kpop / k-pop / K-Pop), using Spotify's spelling where it has one.</div>
+          <div class="settings-row-hint">Merge tags that only differ in spelling (hip hop / hip-hop / Hip-Hop), using Spotify's spelling where it has one.</div>
         </div>
         <button class="btn btn-sm" onclick="openTagCleanup()"><i class="ti ti-wand"></i> Clean up tags</button>
       </div>
@@ -172,5 +186,5 @@ async function importData(){
   if(!r.ok){ if(r.error) toast('Invalid backup file'); return; }
   const d=r.data;
   if(!d.artists&&!d.groups){ toast('Invalid backup file'); return; }
-  db=d; try{ rdSnapshot(); }catch{} await saveDb(); await loadDb(); render(); toast('Import successful');
+  db=d; try{ rdSnapshot(); }catch{} await saveDb(); await loadDb(); render(); toast(!kpopOn()&&kpopInLibrary()?'Imported. It has K-pop data: turn on K-pop features in Settings to see it':'Import successful',!kpopOn()&&kpopInLibrary()?6000:undefined);
 }

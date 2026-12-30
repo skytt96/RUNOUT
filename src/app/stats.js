@@ -87,7 +87,7 @@ function renderStatsReleases(el){
     const diverge=a.score!=null&&avg!=null&&Math.abs(parseFloat(a.score)-avg)>=1;
     return `<div class="rel-tr clickable" onclick="statsOpenAlbum('${a.id}')">
       <div class="rel-cover">${a.cover?`<img src="${esc(a.cover)}" loading="lazy" alt="">`:''}</div>
-      <div class="top-info"><div class="top-title">${esc(a.title)}</div><div class="top-sub">${esc(ar?.name)} · <span class="type-pill tp-${esc(a.type)}">${esc(a.type)}</span>${a.listened?'':' · <span class="unl">not listened</span>'}</div></div>
+      <div class="top-info"><div class="top-title">${esc(a.title)}</div><div class="top-sub">${esc(ar?.name)} · <span class="type-pill tp-${esc(typeLabel(a.type))}">${esc(typeLabel(a.type))}</span>${a.listened?'':' · <span class="unl">not listened</span>'}</div></div>
       <div class="rel-num">${esc(a.year)}</div>
       <div class="rel-num ${diverge?'diverge':''}" title="${sc} of ${ts.length} tracks scored">${avg!=null?fmtScore(avg)+(diverge?' ⚡':''):'—'}</div>
       <div class="rel-score">${useAvgBtn(a)}${relScoreInput(a)}</div>
@@ -199,7 +199,7 @@ function renderStatsTop(el){
   }
 
   // Bias overview — only artists that have members
-  const withMembers=artists.filter(a=>(a.members||[]).length>0);
+  const withMembers=artists.filter(a=>kpopOn()&&(a.members||[]).length>0);
   if(withMembers.length){
     h+=`<div class="section-label" style="margin-bottom:10px;">Bias & standout members</div><div class="bias-list" style="margin-bottom:1.5rem;">`;
     withMembers.forEach(a=>{

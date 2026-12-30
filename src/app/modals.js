@@ -97,7 +97,7 @@ function openModal(type,id='',parentId=''){
       <div class="form-row"><label class="form-label">Title *</label><input type="text" id="f-title" value="${esc(al?.title||'')}"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div class="form-row"><label class="form-label">Year *</label><input type="number" id="f-year" value="${esc(al?.year||new Date().getFullYear())}"></div>
-        <div class="form-row"><label class="form-label">Type</label><select id="f-type">${ALBUM_TYPES.map(t=>`<option value="${t}" ${al?.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div class="form-row"><label class="form-label">Type</label><select id="f-type">${typeOptions(ALBUM_TYPES,al?.type,typeLabel)}</select></div>
       </div>
       <div class="form-row"><label class="form-label">Score (1–10, decimals ok)</label><input type="number" id="f-score" min="1" max="10" step="0.01" value="${esc(al?.score!=null?al.score:'')}"></div>
       <div class="form-row"><label class="form-label">Note</label><textarea id="f-note">${esc(al?.note||'')}</textarea></div>
@@ -125,7 +125,7 @@ function openModal(type,id='',parentId=''){
     const a=getArtist(al.artistId);
     const count=db.tracks.filter(x=>x.albumId===albumId).length;
     _pickedMembers=[...(t?.standoutMembers||[])];
-    const hasMembers=(a.members||[]).length>0;
+    const hasMembers=kpopOn()&&(a.members||[]).length>0;
     inner=`<div class="modal-title">${t?'Edit':'Add'} track</div>
       <div class="form-row"><label class="form-label">Title *</label><input type="text" id="f-title" value="${esc(t?.title||'')}"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">

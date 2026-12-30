@@ -212,7 +212,7 @@ function runSuggestHtml() {
   const ar = getArtist(al.artistId);
   return `<div class="run-suggest"><div class="run-suggest-hd">Next up from your backlog</div>
     <div class="run-suggest-row"><div class="rel-cover sm">${al.cover ? `<img src="${esc(al.cover)}" alt="">` : ''}</div>
-      <div class="run-suggest-meta"><div class="backlog-title">${esc(al.title)}</div><div class="backlog-sub">${esc(ar?.name || '')} · ${esc(al.type || '')} · ${esc(al.year || '')}</div></div>
+      <div class="run-suggest-meta"><div class="backlog-title">${esc(al.title)}</div><div class="backlog-sub">${esc(ar?.name || '')} · ${esc(typeLabel(al.type) || '')} · ${esc(al.year || '')}</div></div>
       <button class="btn btn-sm btn-ghost" onclick="runAnotherSuggestion()" title="Suggest another"><i class="ti ti-arrows-shuffle"></i></button>
       <button class="btn btn-sm btn-accent" onclick="runStart('${al.id}')"><i class="ti ti-player-play"></i> Start Album Run</button>
     </div></div>`;

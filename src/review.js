@@ -13,7 +13,7 @@ const ARV_GUIDE = {
     ph: 'The title track is the sole standout to me. Really great dynamic progression from verse to pre-chorus to chorus.' },
   verdict: { label: 'Verdict', hint: 'One line · who it\'s for, or will you return to it', max: 1, rows: 2,
     ph: 'Works well as easy listening and a good mood booster.' },
-  tags: { label: 'Hashtags', hint: 'Remembered per artist', max: 0, rows: 1, optional: true, ph: '#ARTIST #한글 #Producer' }
+  tags: { label: 'Hashtags', hint: 'Remembered per artist', max: 0, rows: 1, optional: true, ph: '#ARTIST #Album #Producer' }
 };
 const _arv = { albumId: null, base: null, card: null, cardBusy: false, draftT: null, keyH: null };
 

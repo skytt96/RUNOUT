@@ -18,7 +18,7 @@ function relArtist(r) {
 }
 function relSpotifyArtistId(r) { return r.spotifyArtistId || relArtist(r)?.spotifyId || null; }
 function libAlbumBySpotify(id) { return id ? db.albums.find(a => a.spotifyId === id) : null; }
-function relTypeLabel(t) { return RC.TYPE_LABEL[t] || 'Release'; }
+function relTypeLabel(t) { return RC.TYPE_LABEL[typeLabel(t)] || 'Release'; }
 function relCountReady() { return trackedList().filter(r => r.status === 'on-spotify' || (r.suggest || []).length).length + (db.spottedReleases || []).filter(s => s.status === 'new').length; }
 function updateReleasesBadge() {
   const el = document.getElementById('nav-rel-badge'); if (!el) return;
@@ -89,7 +89,7 @@ function renderReleasesView() {
     : `<div class="rel-empty">Nothing waiting. Releases move here when their date passes and ${catName()} doesn't have them yet.</div>`;
   h += `</div>`;
   h += `<div class="rel-sec"><div class="section-label">03 / Upcoming · ${nUp}</div>`;
-  if (!nUp) h += `<div class="rel-empty">No upcoming releases. Add one above when a comeback is announced.</div>`;
+  if (!nUp) h += `<div class="rel-empty">No upcoming releases. Add one above when something is announced.</div>`;
   else {
     // a rollout sorts by its nearest open step (e.g. a pre-release this week)
     const sorted = upFlat.map(r => ({ r, k: roSortItem(r, today) })).sort((a, b) => RC.sortKey(a.k).localeCompare(RC.sortKey(b.k)));
@@ -190,7 +190,7 @@ function renderQuickAdd() {
       <div class="rel-qa-artist"><input type="text" id="qa-artist" list="qa-artists" placeholder="Artist — or paste a Spotify or Deezer link" autocomplete="off" oninput="qaArtistInput()" onpaste="qaPasteLink(event)"><datalist id="qa-artists">${libOpts}</datalist>
         <button class="icon-btn" title="Find on ${catName()}" onclick="qaFindSpotify()"><i class="ti ${catIcon()}"></i></button></div>
       <input type="text" id="qa-title" placeholder="Title" autocomplete="off">
-      <select id="qa-type">${RC.TYPES.map(t => `<option value="${t}">${RC.TYPE_LABEL[t]}</option>`).join('')}</select>
+      <select id="qa-type">${typeOptions(RC.TYPES, '', relTypeLabel)}</select>
       <input type="text" id="qa-date" placeholder="Date or TBA" autocomplete="off" oninput="qaDateHint()">
       <button class="btn btn-accent" onclick="quickAddRelease()"><i class="ti ti-plus"></i> Track</button>
     </div>
@@ -316,7 +316,7 @@ function openRelEdit(id) {
         <div class="form-row"><label class="form-label">Title</label><input type="text" id="re-title" value="${esc(r.title)}"></div>
       </div>
       <div class="fm-grid2">
-        <div class="form-row"><label class="form-label">Type</label><select id="re-type">${RC.TYPES.map(t => `<option value="${t}" ${t === r.type ? 'selected' : ''}>${RC.TYPE_LABEL[t]}</option>`).join('')}</select></div>
+        <div class="form-row"><label class="form-label">Type</label><select id="re-type">${typeOptions(RC.TYPES, r.type, relTypeLabel)}</select></div>
         <div class="form-row"><label class="form-label">Date</label><input type="text" id="re-date" value="${esc(r.date)}" placeholder="2026-11-03 · Nov 2026 · TBA"></div>
       </div>
       <div class="form-row"><label class="form-label">Source link</label><input type="text" id="re-link" value="${esc(r.sourceUrl || '')}"></div>
@@ -400,8 +400,8 @@ function openRelPaste() {
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal" style="max-width:820px;">
       <div class="modal-title">Paste releases</div>
-      <div class="form-hint" style="margin-bottom:8px;line-height:1.6;">One per line: <b>date artist - title (type)</b>. Dates like 2026-11-03, 3/11/2026, Nov 2026 or TBA. The type in brackets is optional: single, EP, mini album, album, repackage.</div>
-      <textarea id="rp-text" rows="8" style="font-family:var(--mono);font-size:12px;" placeholder="2026-11-03 LE SSERAFIM - New Title (EP)&#10;Nov 2026 ILLIT - Something (single)&#10;TBA aespa - Next Album (album)" oninput="relPastePreview()"></textarea>
+      <div class="form-hint" style="margin-bottom:8px;line-height:1.6;">One per line: <b>date artist - title (type)</b>. Dates like 2026-11-03, 3/11/2026, Nov 2026 or TBA. The type in brackets is optional: ${kpopOn() ? 'single, EP, mini album, album, repackage' : 'single, EP, album'}.</div>
+      <textarea id="rp-text" rows="8" style="font-family:var(--mono);font-size:12px;" placeholder="2026-11-03 Artist - New Title (EP)&#10;Nov 2026 Another Artist - Something (single)&#10;TBA Third Artist - Next Album (album)" oninput="relPastePreview()"></textarea>
       <div id="rp-preview" style="margin-top:12px;"></div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" id="rp-go" onclick="relPasteImport()" disabled>Import</button></div>
     </div></div>`;

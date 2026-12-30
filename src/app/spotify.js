@@ -14,7 +14,7 @@ async function searchSpotify(){
     <div class="spotify-result" onclick="selectSpotifyAlbum('${x.spotifyId}',this)">
       <div class="sr-thumb">${x.coverMd?`<img src="${esc(x.coverMd)}" alt="">`:'<i class="ti ti-vinyl"></i>'}</div>
       <div class="sr-info"><div class="sr-title">${esc(x.title)}</div>
-      <div class="sr-meta">${esc(x.artist)} · ${esc(x.year)} · <span class="type-pill tp-${esc(x.type)}">${esc(x.type)}</span>${x.totalTracks?` · ${x.totalTracks} tracks`:''}</div></div>
+      <div class="sr-meta">${esc(x.artist)} · ${esc(x.year)} · <span class="type-pill tp-${esc(typeLabel(x.type))}">${esc(typeLabel(x.type))}</span>${x.totalTracks?` · ${x.totalTracks} tracks`:''}</div></div>
     </div>`).join('')+`</div>`;
 }
 
@@ -196,7 +196,7 @@ function renderSyncModal(){
           <div class="sr-thumb">${r.coverMd?`<img src="${esc(r.coverMd)}" alt="" loading="lazy">`:'<i class="ti ti-vinyl"></i>'}</div>
           <div class="sr-info">
             <div class="sr-title">${esc(r.title)}</div>
-            <div class="sr-meta"><span class="type-pill tp-${esc(r.type)}">${esc(r.type)}</span> ${esc(r.year)}${r.totalTracks?` · ${r.totalTracks} track${r.totalTracks!==1?'s':''}`:''}${r.albumGroup==='appears_on'?' · '+esc(r.artist):''}</div>
+            <div class="sr-meta"><span class="type-pill tp-${esc(typeLabel(r.type))}">${esc(typeLabel(r.type))}</span> ${esc(r.year)}${r.totalTracks?` · ${r.totalTracks} track${r.totalTracks!==1?'s':''}`:''}${r.albumGroup==='appears_on'?' · '+esc(r.artist):''}</div>
           </div>
           ${ex?'<span class="sync-badge">in library</span>':''}
         </label>`;

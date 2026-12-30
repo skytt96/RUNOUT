@@ -237,7 +237,7 @@ function npRenderAddModal() {
         <div class="np-sub">${al.tracks.length} track${al.tracks.length === 1 ? '' : 's'}${a.subtitle ? ` · ${npEsc(a.subtitle)}` : ''}</div></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div class="form-row"><label class="form-label">Release type</label><select id="npa-type">${(() => { const pre = ALBUM_TYPES.includes(a.typeHint) ? a.typeHint : al.type; return ALBUM_TYPES.map(t => `<option value="${t}" ${pre === t ? 'selected' : ''}>${t}</option>`).join(''); })()}</select></div>
+        <div class="form-row"><label class="form-label">Release type</label><select id="npa-type">${(() => { const pre = ALBUM_TYPES.includes(a.typeHint) ? a.typeHint : al.type; return typeOptions(ALBUM_TYPES, pre, typeLabel); })()}</select></div>
         <div class="form-row"><label class="form-label">Year</label><input type="number" id="npa-year" value="${npEsc(al.year || '')}"></div>
       </div>
       <hr class="form-divider">

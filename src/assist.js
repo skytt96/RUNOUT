@@ -130,7 +130,7 @@ function openLineupPaste(festId) {
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeLineupPaste()"><div class="modal modal-wide">
     <div class="modal-title">Paste lineup</div>
     <div class="form-hint" style="margin-bottom:10px">One act per line, or a comma-separated list straight from the announcement. Each name is matched to your library and ${catName()}, and you review the matches before anything is added.</div>
-    <div class="form-row"><textarea id="lp-text" rows="10" placeholder="LE SSERAFIM&#10;aespa&#10;Fred again..&#10;…"></textarea></div>
+    <div class="form-row"><textarea id="lp-text" rows="10" placeholder="One artist per line&#10;…"></textarea></div>
     <div class="form-actions"><button class="btn" onclick="closeLineupPaste()">Cancel</button>
       <button class="btn btn-accent" onclick="lineupPasteMatch()"><i class="ti ti-search"></i> Match acts</button></div>
   </div></div>`;
@@ -285,7 +285,7 @@ function renderTagSync() {
   mr.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeTagSync()"><div class="modal modal-wide">
     <div class="modal-title">Genre tags from ${catName()}</div>
     ${tagVariantGroups().length ? `<div class="listen-nudge" style="margin:0 0 12px"><i class="ti ti-wand"></i><span>${tagVariantGroups().length} of your tags exist in several spellings (e.g. ${esc(tagVariantGroups()[0].variants.map(v => v.tag).join(' / '))}).</span><button class="btn btn-sm btn-accent" onclick="closeTagSync();openTagCleanup()">Clean up</button></div>` : ''}
-    <div class="form-hint" style="margin-bottom:10px">Adds ${catName()}'s genres as tags. Nothing is removed or renamed, and a genre you already have in another spelling (k-pop / kpop) is skipped. Click a genre to leave it out.</div>
+    <div class="form-hint" style="margin-bottom:10px">Adds ${catName()}'s genres as tags. Nothing is removed or renamed, and a genre you already have in another spelling (hip-hop / hip hop) is skipped. Click a genre to leave it out.</div>
     <div class="np-recent-hd" style="margin-bottom:8px">
       <div class="bl-progress" style="margin:0">${busy ? `Checking ${catName()}… ${T.done} / ${T.total}` : `${T.total} artist${T.total === 1 ? '' : 's'} checked`}${T.unlinked ? ` · ${T.unlinked} not linked to ${catName()} — <span class="np-link" onclick="closeTagSync();openBulkLink()">link them first</span>` : ''}</div>
       <div class="theme-switch-group">

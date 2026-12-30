@@ -81,7 +81,7 @@ function renderAwardsView() {
   const y = _rc.year, aw = rcAward(y), fin = !!aw?.finalizedAt;
   const i = years.indexOf(y);
   const dayOf = Math.floor((Date.now() - new Date(y, 0, 1)) / 864e5) + 1, daysIn = (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365;
-  const hasKpop = X.kpop.size > 0, kpop = hasKpop && _rc.scope === 'kpop'; if (!kpop) _rc.scope = 'all';
+  const hasKpop = kpopOn() && X.kpop.size > 0, kpop = hasKpop && _rc.scope === 'kpop'; if (!kpop) _rc.scope = 'all';
   const status = fin ? `<span class="rc-status fin"><i class="ti ti-lock"></i> Final · finalised ${esc(new Date(aw.finalizedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>`
     : y === now ? `<span class="rc-status live"><i></i> In progress · day ${dayOf} of ${daysIn}</span>`
     : y > now ? `<span class="rc-status">Not started</span>` : `<span class="rc-status">Open — not finalised</span>`;
@@ -127,7 +127,7 @@ function renderAwardsView() {
     const list = _rc.unratedAll ? R.unrated : R.unrated.slice(0, 12);
     h += `<div class="rc-sec"><div class="section-label">Unrated from ${y} · ${R.unrated.length}</div><div class="rc-unrated">${list.map(d => `
       <div class="rc-un-row">${rcCover(d.cover)}<div class="top-info"><div class="top-title">${esc(d.title)}</div><div class="top-sub">${esc(d.sub)}${d.date ? ` · ${esc(d.date)}` : ''}</div></div>
-        ${d.type ? `<span class="type-pill tp-${esc(d.type)}">${esc(d.type)}</span>` : ''}
+        ${d.type ? `<span class="type-pill tp-${esc(typeLabel(d.type))}">${esc(typeLabel(d.type))}</span>` : ''}
         <button class="btn btn-sm" onclick="rcOpen(RCP.describe('album','${d.id}',db))"><i class="ti ti-star"></i> Rate</button></div>`).join('')}</div>
       ${R.unrated.length > 12 ? `<button class="btn btn-sm btn-ghost rc-more" onclick="_rc.unratedAll=!_rc.unratedAll;renderAwardsView()">${_rc.unratedAll ? 'Show fewer' : `Show all ${R.unrated.length}`}</button>` : ''}</div>`;
   }
@@ -328,7 +328,7 @@ function rcPickerList() {
   el.innerHTML = lfNote + (shown.length ? shown.map(d => `<div class="rc-pk-row${d.id === P.sel ? ' on' : ''}" onclick="rcPickerSel('${d.id}')">
       <span class="rc-radio"></span>${rcCover(d.cover, RC_ROUND.has(c.kind))}
       <div class="top-info"><div class="top-title">${esc(d.title)}${d.standout ? ' <i class="ti ti-star-filled rc-star" title="Standout"></i>' : ''}</div><div class="top-sub">${esc(d.sub)}${c.anyYear && d.year ? ` · ${d.year}` : ''}</div></div>
-      ${d.type ? `<span class="type-pill tp-${esc(d.type)}">${esc(d.type)}</span>` : ''}
+      ${d.type ? `<span class="type-pill tp-${esc(typeLabel(d.type))}">${esc(typeLabel(d.type))}</span>` : ''}
       ${d.partial ? `<span class="rc-noscore">${d.done} of ${d.total} parts</span>` : ''}
       ${d.plays ? `<span class="rc-plays" title="Plays in ${y}">${lfN(d.plays)}×</span>` : ''}
       ${c.kind === 'tracked' || c.kind === 'member' ? '' : `<span class="rc-sc">${rcScore(d.score)}</span>`}</div>`).join('')
