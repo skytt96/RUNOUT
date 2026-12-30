@@ -146,8 +146,11 @@ input.stats-score-input:focus { border-color:var(--accent); outline:none; }
 .member-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rl); padding:1rem; position:relative; cursor:pointer; transition:border-color .15s,background .15s; }
 .member-card:hover { border-color:var(--border2); background:var(--bg3); }
 .member-card.bias { border-color:var(--accent); }
-.member-card-actions { position:absolute; top:8px; right:8px; display:flex; gap:2px; opacity:0; transition:opacity .15s; }
-.member-card:hover .member-card-actions { opacity:1; }
+.member-card-actions { position:absolute; z-index:1; top:6px; left:6px; right:6px; display:flex; justify-content:space-between; opacity:0; pointer-events:none; transition:opacity .15s; }
+.member-card:hover .member-card-actions, .member-card:focus-within .member-card-actions { opacity:1; }
+.member-card-actions .icon-btn { pointer-events:auto; }
+.member-card-actions .is-delete { color:var(--danger); }
+.member-card-actions .is-delete:hover { color:var(--danger); background:color-mix(in srgb,var(--danger) 18%,transparent); }
 .member-photo { width:64px; height:64px; border-radius:50%; background:var(--bg4); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:24px; color:var(--text3); overflow:hidden; }
 .member-photo img { width:100%; height:100%; object-fit:cover; }
 .member-name { font-size:13px; font-weight:500; text-align:center; margin-bottom:3px; }

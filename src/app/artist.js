@@ -219,7 +219,7 @@ function renderMembers(a){
     return `<div class="member-card ${m.favorite?'bias':''} ${m.active===false?'member-inactive':''} ${open?'is-open':''}" data-member="${m.id}" role="button" tabindex="0" aria-expanded="${open}" onclick="viewMember('${m.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();viewMember('${m.id}')}">
       <div class="member-card-actions">
         <button class="icon-btn" style="font-size:15px;" onclick="event.stopPropagation();openModal('member','${m.id}','${a.id}')" title="Edit"><i class="ti ti-edit"></i></button>
-        <button class="icon-btn" style="font-size:15px;" onclick="event.stopPropagation();deleteMember('${a.id}','${m.id}')" title="Delete"><i class="ti ti-trash"></i></button>
+        <button class="icon-btn is-delete" style="font-size:15px;" onclick="event.stopPropagation();deleteMember('${a.id}','${m.id}')" title="Delete"><i class="ti ti-trash"></i></button>
       </div>
       ${memberPhotoHtml(a,m)}
       <div class="member-name">${m.favorite?'<span class="bias-star">★</span> ':''}${esc(m.name)}</div>
