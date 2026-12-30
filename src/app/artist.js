@@ -213,68 +213,62 @@ function renderMembers(a){
     return h+`<div class="empty-state"><i class="ti ti-users"></i><p>No members yet.<br><span style="font-size:12px;">Optional — useful for groups and bands where you want to track standout performers.</span></p></div>`;
   }
 
-  if(state.memberId){
-    const m=members.find(x=>x.id===state.memberId);
-    if(m) return h+renderMemberDetail(a,m);
-  }
-
   h+=`<div class="member-grid">`+members.map(m=>{
-    const photo=m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:`<i class="ti ti-user"></i>`;
-    const tCount=db.tracks.filter(t=>{ const al=trackAlbum(t); return al&&al.artistId===a.id&&(t.standoutMembers||[]).includes(m.id); }).length;
-    const aCount=db.albums.filter(x=>x.artistId===a.id&&(x.standoutMembers||[]).includes(m.id)).length;
-    return `<div class="member-card ${m.favorite?'bias':''} ${m.active===false?'member-inactive':''}" onclick="viewMember('${m.id}')">
+    const open=m.id===state.memberId;
+    const tCount=memberTracks(a,m).length, aCount=memberReleases(a,m).length;
+    return `<div class="member-card ${m.favorite?'bias':''} ${m.active===false?'member-inactive':''} ${open?'is-open':''}" data-member="${m.id}" role="button" tabindex="0" aria-expanded="${open}" onclick="viewMember('${m.id}')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();viewMember('${m.id}')}">
       <div class="member-card-actions">
         <button class="icon-btn" style="font-size:15px;" onclick="event.stopPropagation();openModal('member','${m.id}','${a.id}')" title="Edit"><i class="ti ti-edit"></i></button>
         <button class="icon-btn" style="font-size:15px;" onclick="event.stopPropagation();deleteMember('${a.id}','${m.id}')" title="Delete"><i class="ti ti-trash"></i></button>
       </div>
-      <div class="member-photo">${photo}</div>
+      ${memberPhotoHtml(a,m)}
       <div class="member-name">${m.favorite?'<span class="bias-star">★</span> ':''}${esc(m.name)}</div>
       ${m.realName?`<div class="member-real">${esc(m.realName)}</div>`:''}
       <div class="member-roles">${(m.roles||[]).map(r=>`<span class="role-chip">${esc(r)}</span>`).join('')}</div>
       ${(tCount||aCount)?`<div class="member-stat">${tCount} track${tCount!==1?'s':''}${aCount?` · ${aCount} release${aCount!==1?'s':''}`:''}</div>`:''}
-      ${m.note?`<div class="member-note">${esc(m.note)}</div>`:''}
-    </div>`;
+      ${m.note&&!open?`<div class="member-note">${esc(m.note)}</div>`:''}
+    </div>${open?memberPanel(a,m):''}`;
   }).join('')+`</div>`;
   return h;
 }
+const memberTracks=(a,m)=>db.tracks.filter(t=>(t.standoutMembers||[]).includes(m.id)&&trackAlbum(t)?.artistId===a.id).sort((x,y)=>(parseFloat(y.score)||0)-(parseFloat(x.score)||0));
+const memberReleases=(a,m)=>db.albums.filter(x=>x.artistId===a.id&&(x.standoutMembers||[]).includes(m.id)).sort((x,y)=>x.year-y.year);
+const memberPhotoHtml=(a,m,cls='')=>`<div class="member-photo ph-edit ${cls}" title="${m.image?'Adjust photo':'Add a photo'}" onclick="event.stopPropagation();memberPhoto('${a.id}','${m.id}')">${m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:`<i class="ti ti-user"></i>`}</div>`;
 
-function viewMember(id){ state.memberId=id; renderArtistView(); }
+// Opens a member below their row, closes the one that was open. The clicked card
+// stays where it is on screen, even when a panel above it closes.
+function viewMember(id){
+  const a=getArtist(state.artistId), was=state.memberId, m=(a.members||[]).find(x=>x.id===id&&x.id!==was);
+  const card=document.querySelector(`.member-card[data-member="${id}"]`); if(!card) return;
+  const top=card.getBoundingClientRect().top;
+  state.memberId=m?id:null;
+  renderArtistView();
+  const now=document.querySelector(`.member-card[data-member="${id}"]`);
+  window.scrollBy(0,now.getBoundingClientRect().top-top); now.focus({preventScroll:true});
+  const p=document.querySelector('.member-panel'); if(!p) return;
+  p.classList.add('opening');
+  // once it is open: scroll just far enough to show it, but never past its card
+  setTimeout(()=>{ if(!p.isConnected) return;
+    const over=p.getBoundingClientRect().bottom+24-window.innerHeight, room=now.getBoundingClientRect().top-60;
+    if(over>0&&room>0) window.scrollBy({top:Math.min(over,room),behavior:'smooth'});
+  },220);
+}
 
-function renderMemberDetail(a,m){
-  const tracks=db.tracks.filter(t=>{ const al=trackAlbum(t); return al&&al.artistId===a.id&&(t.standoutMembers||[]).includes(m.id); })
-    .sort((x,y)=>(parseFloat(y.score)||0)-(parseFloat(x.score)||0));
-  const albums=db.albums.filter(x=>x.artistId===a.id&&(x.standoutMembers||[]).includes(m.id)).sort((x,y)=>x.year-y.year);
-  const photo=m.image?`<img src="${esc(m.image)}" alt="${esc(m.name)}" loading="lazy" onerror="this.style.display='none'">`:`<i class="ti ti-user"></i>`;
-
-  let h=`<div style="display:flex;gap:16px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin-bottom:1.5rem;">
-    <div class="member-photo" style="margin:0;width:72px;height:72px;">${photo}</div>
-    <div style="flex:1;">
-      <div style="font-size:18px;font-weight:400;margin-bottom:4px;">${m.favorite?'<span style="color:var(--accent);">★</span> ':''}${esc(m.name)}</div>
-      ${m.realName?`<div class="member-real" style="text-align:left;margin-bottom:6px;">${esc(m.realName)}</div>`:''}
-      <div class="member-roles" style="justify-content:flex-start;">${(m.roles||[]).map(r=>`<span class="role-chip">${esc(r)}</span>`).join('')}</div>
-      ${m.note?`<div style="font-size:13px;color:var(--text2);font-style:italic;margin-top:10px;line-height:1.5;">${esc(m.note)}</div>`:''}
+// The panel spans the row under the open card; the grid is dense, so the cards after it move up beside it
+function memberPanel(a,m){
+  const tracks=memberTracks(a,m), albums=memberReleases(a,m);
+  const row=(al,title,sub,score)=>`<div class="standout-row rc-click" onclick="goAlbum('${al.id}')"><div class="standout-info"><div class="standout-title">${esc(title)}</div><div class="standout-sub">${esc(sub)}</div></div><div class="standout-score">${fmtScore(score)}</div></div>`;
+  return `<div class="member-panel"><div class="member-panel-in">
+    <div class="mp-who">${memberPhotoHtml(a,m,'lg')}
+      <div class="mp-name">${m.favorite?'<span class="bias-star">★</span> ':''}${esc(m.name)}</div>
+      ${m.note?`<div class="mp-note">${esc(m.note)}</div>`:''}
+      <button class="btn btn-sm btn-ghost" onclick="openModal('member','${m.id}','${a.id}')"><i class="ti ti-edit"></i> Edit</button>
     </div>
-    <button class="btn btn-sm btn-ghost" onclick="state.memberId=null;renderArtistView()"><i class="ti ti-x"></i></button>
-  </div>`;
-
-  h+=`<div class="section-label">Standout tracks (${tracks.length})</div>`;
-  h+= tracks.length ? tracks.map(t=>{
-    const al=trackAlbum(t);
-    const sp=t.spotifyUri?`<a href="${esc(t.spotifyUri)}" class="spotify-link"><i class="ti ti-brand-spotify"></i></a>`:'';
-    return `<div class="standout-row"><div class="standout-info">
-      <div class="standout-title">${esc(t.title)}</div>
-      <div class="standout-sub">${esc(al?.title)} · ${esc(al?.year)}</div>
-    </div>${sp}<div class="standout-score">${fmtScore(t.score)}</div></div>`;
-  }).join('') : `<div class="empty-state" style="padding:1.5rem;"><p>None tagged yet.</p></div>`;
-
-  if(albums.length){
-    h+=`<div class="section-label" style="margin-top:1.5rem;">Standout on releases (${albums.length})</div>`;
-    h+=albums.map(x=>`<div class="standout-row" style="cursor:pointer;" onclick="goAlbum('${x.id}')">
-      <div class="standout-info"><div class="standout-title">${esc(x.title)}</div>
-      <div class="standout-sub">${esc(x.year)} · ${esc(typeLabel(x.type))}</div></div>
-      <div class="standout-score">${fmtScore(x.score)}</div></div>`).join('');
-  }
-  return h;
+    <div class="mp-col"><div class="section-label">Standout tracks · ${tracks.length}</div>
+      ${tracks.map(t=>{ const al=trackAlbum(t); return row(al,t.title,`${al.title} · ${al.year}`,t.score); }).join('')||'<div class="rc-dim mp-none">None yet. Pick standout members when you edit a track.</div>'}</div>
+    ${albums.length?`<div class="mp-col"><div class="section-label">Standout on releases · ${albums.length}</div>${albums.map(x=>row(x,x.title,`${x.year} · ${typeLabel(x.type)}`,x.score)).join('')}</div>`:''}
+    <button class="icon-btn mp-close" title="Close" onclick="viewMember('${m.id}')"><i class="ti ti-x"></i></button>
+  </div></div>`;
 }
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────

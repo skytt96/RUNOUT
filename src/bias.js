@@ -58,7 +58,7 @@ function wdRenderReview() {
       const former = r.status === 'former';
       return `<div class="wd-row${former ? ' former' : ''}${r.include ? '' : ' off'}">
         <label class="wd-inc" title="${former ? 'Former members are left out by default' : 'Include'}"><input type="checkbox" ${r.include ? 'checked' : ''} onchange="wdSet(${i},'include',this.checked)"></label>
-        <div class="wd-photo" title="Click or drop an image to change" onclick="wdPickPhoto(${i})" ondragover="event.preventDefault()" ondrop="wdDropPhoto(event,${i})">${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : '<i class="ti ti-user"></i>'}</div>
+        <div class="wd-photo ph-edit" title="Click to adjust, or drop another photo" onclick="wdPickPhoto(${i})" ondragover="event.preventDefault()" ondrop="wdDropPhoto(event,${i})">${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : '<i class="ti ti-user"></i>'}</div>
         <input type="text" class="wd-name" value="${esc(r.name)}" oninput="wdSet(${i},'name',this.value)" placeholder="Stage name">
         <input type="text" class="wd-real" value="${esc(r.realName || '')}" oninput="wdSet(${i},'realName',this.value)" placeholder="Real name">
         <div class="wd-status">${statusChip(r)}${former && r.match && r.match.active !== false ? `<label class="check-row wd-inactive"><input type="checkbox" ${r.markInactive ? 'checked' : ''} onchange="wdSet(${i},'markInactive',this.checked)"> Mark inactive</label>` : ''}</div>
@@ -73,41 +73,23 @@ function wdSet(i, k, v) {
   if (k === 'name') r.nameEdited = true;
   if (k === 'include' || k === 'markInactive') wdRenderReview();
 }
-function wdPickPhoto(i) {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-  inp.onchange = () => inp.files[0] && wdReadPhoto(inp.files[0], url => { _bias.fill.rows[i].pick = url; wdRenderReview(); });
-  inp.click();
+// r.pick is the cropped photo shown and used; r.edit is what the editor returned
+function wdPickPhoto(i, file) {
+  const r = _bias.fill.rows[i], ex = r.match && getMember(_bias.fill.artistId, r.match.id);
+  const from = file ? { file } : r.edit ? { src: r.edit.full || photoOf(ex).src, crop: r.edit.crop, kept: !r.edit.full } : ex?.image ? photoOf(ex) : { src: r.image };
+  photoEdit({ title: r.name, ...from, onSave: res => { r.edit = res; r.pick = res.thumb; wdRenderReview(); } });
 }
-function wdDropPhoto(e, i) {
-  e.preventDefault(); const f = e.dataTransfer.files[0]; if (!f || !/^image\//.test(f.type)) return;
-  wdReadPhoto(f, url => { _bias.fill.rows[i].pick = url; wdRenderReview(); });
-}
-// Any image file → 400 px square JPEG data URL, cropped from the top (faces)
-function wdReadPhoto(file, cb) {
-  const fr = new FileReader();
-  fr.onload = () => { const img = new Image(); img.onload = () => {
-    const S = 400, c = document.createElement('canvas'); c.width = c.height = S;
-    const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = img.height > img.width ? Math.min((img.height - s) * 0.15, img.height - s) : 0;
-    c.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, S, S);
-    cb(c.toDataURL('image/jpeg', 0.88));
-  }; img.src = fr.result; };
-  fr.readAsDataURL(file);
-}
-async function wdSavePick(dataUrl) {
-  const fileId = uid();
-  const r = await window.api.membersSaveImage(fileId, dataUrl);
-  return r.ok ? { image: r.url, imageFile: r.file } : null;
-}
+function wdDropPhoto(e, i) { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) wdPickPhoto(i, f); }
 async function wdApply() {
   const F = _bias.fill; if (!F) return;
   const a = getArtist(F.artistId);
-  for (const r of F.rows) if (r.pick && (r.include || r.match)) { const s = await wdSavePick(r.pick); if (s) { r.image = s.image; r.imageFile = s.imageFile; } }
+  for (const r of F.rows) if (r.edit && (r.include || r.match)) { r.saved = await photoStore(r.edit, r.match && getMember(a.id, r.match.id)); if (r.saved) r.image = r.saved.image; }
   const before = new Set((a.members || []).map(m => m.id));
   a.members = MC.apply(a.members || [], F.rows.map(r => ({ ...r, found: { ...r.found, image: r.image } })), uid);
   // photos you picked always win over Wikidata's, for matches too
-  for (const r of F.rows) if (r.imageFile) {
+  for (const r of F.rows) if (r.saved) {
     const m = r.match ? a.members.find(x => x.id === r.match.id) : a.members.find(x => !before.has(x.id) && x.wikidataId === r.found.wikidataId);
-    if (m) { m.image = r.image; m.imageFile = r.imageFile; }
+    if (m) Object.assign(m, r.saved);
   }
   await saveDb();
   const added = a.members.length - before.size;
@@ -123,28 +105,6 @@ function wdFillAll() {
   const ids = biasData().groups.map(getArtist).filter(a => a && !biasCurrent(a).length).map(a => a.id);
   if (!ids.length) { toast('Every group in the duel already has members'); return; }
   _bias.queue = ids.slice(1); wdFill(ids[0]);
-}
-
-// Member editor: pick or drop a photo file
-function memberPickPhoto() {
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-  inp.onchange = () => inp.files[0] && memberSetPhotoFile(inp.files[0]);
-  inp.click();
-}
-function memberDropPhoto(e) { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) memberSetPhotoFile(f); }
-function memberSetPhotoFile(file) {
-  wdReadPhoto(file, async url => {
-    const s = await wdSavePick(url); if (!s) { toast('Couldn\'t save the photo'); return; }
-    const inp = document.getElementById('f-mimage'); if (!inp) return;
-    inp.value = s.image; inp.dataset.file = s.imageFile; inp.dataset.url = s.image;
-    const pv = document.getElementById('f-mphoto-pv'); if (pv) pv.innerHTML = `<img src="${esc(s.image)}" alt="">`;
-  });
-}
-// saveMember helper: the local file stays linked only while the URL field is untouched
-function memberImageFile(m) {
-  const inp = document.getElementById('f-mimage'); if (!inp) return m?.imageFile || '';
-  if (inp.dataset.file && inp.value.trim() === inp.dataset.url) return inp.dataset.file;
-  return m && m.imageFile && inp.value.trim() === m.image ? m.imageFile : '';
 }
 
 // ─── Bias Duel view ──────────────────────────────────────────────────────────
@@ -196,7 +156,7 @@ function renderBiasView() {
       const m = getMember(s.artistId, s.memberId), tier = tiers.byId.get(s.id);
       return `<div class="bias-row${s.duels < DC.TIER_FINAL_AT ? ' unsettled' : ''}" onclick="goArtist('${s.artistId}')">
         <span class="bias-rank">${rankOf.get(s.id)}</span>
-        <span class="bias-photo">${s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy" onerror="this.remove()">` : '<i class="ti ti-user"></i>'}</span>
+        <span class="bias-photo ph-edit" title="Adjust photo" onclick="event.stopPropagation();memberPhoto('${s.artistId}','${s.memberId}')">${s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy" onerror="this.remove()">` : '<i class="ti ti-user"></i>'}</span>
         <div class="bias-info"><div class="bias-name">${m?.favorite ? '<span class="bias-star">★</span> ' : ''}${esc(s.title)}</div><div class="bias-group">${esc(s.releaseTitle)}</div></div>
         <span class="bias-wl" title="Wins · draws · losses">${s.wins}–${s.draws}–${s.losses}</span>
         ${tier && showTiers ? tierBadge(tier, tiers.state === 'provisional') : ''}

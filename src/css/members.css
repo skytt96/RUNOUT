@@ -1,0 +1,41 @@
+/* RUNOUT — members: the open member's panel and the photo editor */
+.member-card.is-open { background:var(--bg3); border-color:var(--border2); }
+.member-card.is-open::after { content:''; position:absolute; left:50%; bottom:-13px; width:16px; height:16px; margin-left:-8px; background:var(--bg3); border:1px solid var(--border2); border-width:1px 0 0 1px; transform:rotate(45deg) translate(6px,6px); z-index:1; }
+.member-card:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.member-panel { grid-column:1/-1; display:grid; grid-template-rows:1fr; }
+.member-panel.opening { animation:mp-open .2s ease-out; }
+@keyframes mp-open { from { grid-template-rows:0fr; opacity:0; } }
+.member-panel-in { position:relative; min-height:0; overflow:hidden; display:flex; flex-wrap:wrap; gap:20px 32px; background:var(--bg3); border:1px solid var(--border2); border-radius:var(--rl); padding:20px 52px 20px 20px; }
+.mp-who { width:180px; text-align:center; }
+.mp-name { font-size:18px; font-weight:500; margin-bottom:4px; } .mp-name .bias-star { color:var(--accent); font-size:14px; }
+.mp-note { font-size:12px; color:var(--text2); line-height:1.5; margin:6px 0 8px; overflow-wrap:anywhere; }
+.mp-col { flex:1 1 260px; min-width:0; }
+.mp-col .section-label { margin-bottom:8px; } .mp-none { font-size:12px; }
+.mp-close { position:absolute; top:10px; right:10px; }
+
+/* Photos that open the editor */
+.ph-edit { position:relative; cursor:pointer; }
+.ph-edit::after { content:'\ea85'; font-family:'tabler-icons'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:18px; background:#0009; border-radius:inherit; opacity:0; transition:opacity .12s; }
+.ph-edit:hover::after { opacity:1; }
+.member-photo.lg { width:128px; height:128px; border-radius:var(--rl); font-size:44px; } .member-photo.lg.ph-edit::after { font-size:26px; }
+
+/* Editor */
+.pe-back { z-index:1100; }
+.modal.pe { max-width:560px; width:min(560px,calc(100vw - 32px)); }
+.pe-body { display:flex; gap:28px; align-items:center; justify-content:center; }
+.pe-stage { position:relative; width:340px; height:340px; flex-shrink:0; overflow:hidden; border-radius:var(--rl); background:var(--well); cursor:grab; touch-action:none; user-select:none; }
+.pe-stage.drag { cursor:grabbing; } .pe-stage:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.pe-stage .search-loading { height:100%; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; line-height:1.6; }
+.pe-stage img, .pe-view img { position:absolute; left:0; top:0; max-width:none; transform-origin:0 0; }
+.pe-ring { position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 200px #0000008c; outline:1px solid #ffffffb3; outline-offset:-1px; pointer-events:none; }
+.pe-side { display:flex; flex-direction:column; gap:20px; align-items:center; }
+.pe-prev { text-align:center; font-size:11px; color:var(--text3); } .pe-prev span { display:block; margin-top:6px; }
+.pe-view { position:relative; width:132px; height:132px; margin:0 auto; overflow:hidden; border-radius:var(--rl); background:var(--bg4); }
+.pe-view.round { width:92px; height:92px; border-radius:50%; }
+.pe-zoom { display:flex; align-items:center; gap:10px; margin:16px 0 6px; color:var(--text3); } .pe-zoom input { flex:1; accent-color:var(--accent); }
+.pe .form-hint { min-height:32px; }
+
+/* Bias Duel photos stay square in low windows, so what you framed is what you see */
+.duel-overlay.bias .duel-cover { max-width:46vh; margin:0 auto; }
+@media (max-height:620px) { .pe-back { align-items:flex-start; overflow-y:auto; } }
+@media (prefers-reduced-motion:reduce) { .member-panel.opening { animation:none; } }

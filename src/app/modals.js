@@ -61,7 +61,7 @@ function openModal(type,id='',parentId=''){
     const artistId=parentId;
     const a=getArtist(artistId);
     const m=id?a.members.find(x=>x.id===id):null;
-    _pickedRoles=[...(m?.roles||[])];
+    _pickedRoles=[...(m?.roles||[])]; _mPhoto=null;
     inner=`<div class="modal-title">${m?'Edit':'Add'} member</div>
       <div class="form-row"><label class="form-label">Name *</label><input type="text" id="f-mname" value="${esc(m?.name||'')}" placeholder="Stage name"></div>
       <div class="form-row"><label class="form-label">Real name</label><input type="text" id="f-mreal" value="${esc(m?.realName||'')}"></div>
@@ -70,10 +70,10 @@ function openModal(type,id='',parentId=''){
         <input type="text" id="f-role-input" placeholder="Custom role, press Enter" style="margin-top:8px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addRoleFromInput()}">
       </div>
       <div class="form-row"><label class="form-label">Photo</label>
-        <div class="mphoto-row" ondragover="event.preventDefault()" ondrop="memberDropPhoto(event)">
-          <div class="mphoto-pv" id="f-mphoto-pv" onclick="memberPickPhoto()" title="Choose or drop an image">${m?.image?`<img src="${esc(m.image)}" alt="" onerror="this.remove()">`:'<i class="ti ti-user"></i>'}</div>
+        <div class="mphoto-row" ondragover="event.preventDefault()" ondrop="event.preventDefault();const f=event.dataTransfer.files[0];if(f&&/^image\//.test(f.type))memberFormPhoto(getMember('${artistId}','${id}'),f)">
+          <div class="mphoto-pv ph-edit" id="f-mphoto-pv" onclick="memberFormPhoto(getMember('${artistId}','${id}'))" title="Adjust, or choose a photo">${m?.image?`<img src="${esc(m.image)}" alt="" onerror="this.remove()">`:'<i class="ti ti-user"></i>'}</div>
           <input type="url" id="f-mimage" value="${esc(m?.image||'')}" placeholder="Image URL, or choose / drop a file">
-          <button class="btn btn-sm" type="button" onclick="memberPickPhoto()"><i class="ti ti-photo"></i> Choose image…</button>
+          <button class="btn btn-sm" type="button" onclick="photoPick(f=>memberFormPhoto(getMember('${artistId}','${id}'),f))"><i class="ti ti-photo"></i> Choose photo…</button>
         </div></div>
       <div class="form-row"><label class="form-label">Notes</label><textarea id="f-mnote" placeholder="Anything worth remembering...">${esc(m?.note||'')}</textarea></div>
       <div class="form-row"><label class="check-row"><input type="checkbox" id="f-mfav" ${m?.favorite?'checked':''}> Bias <span style="color:var(--accent);">★</span></label></div>

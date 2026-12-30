@@ -118,6 +118,20 @@
     return list;
   }
 
+  // ── Photo crops ────────────────────────────────────────────────────────────
+  // A crop is { x, y, z }: the middle of a square as fractions of the photo, and the
+  // zoom (1 = the largest square that fits). Boxes are in photo pixels.
+  const MAX_ZOOM = 6, clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  function cropBox(w, h, crop) {
+    const s = Math.min(w, h) / clamp(crop.z || 1, 1, MAX_ZOOM);
+    return { s, sx: clamp(crop.x * w - s / 2, 0, w - s), sy: clamp(crop.y * h - s / 2, 0, h - s) };
+  }
+  function cropAt(w, h, sx, sy, s, z) {
+    return { x: (clamp(sx, 0, w - s) + s / 2) / w, y: (clamp(sy, 0, h - s) + s / 2) / h, z };
+  }
+  // Faces are near the top of a portrait
+  const defaultCrop = (w, h) => { const s = Math.min(w, h); return cropAt(w, h, (w - s) / 2, (h - s) * 0.15, s, 1); };
+
   // ── Bias Duel contenders ───────────────────────────────────────────────────
   const contenderId = (artistId, memberId) => `${artistId}:${memberId}`;
   // Sync the pool's contenders with the library: every current member of an
@@ -144,5 +158,5 @@
     return pool;
   }
 
-  return { isKpop, stageName, filePathUrl, fromWikidata, matchExisting, reviewRows, apply, contenderId, syncPool, norm };
+  return { isKpop, stageName, filePathUrl, fromWikidata, matchExisting, reviewRows, apply, contenderId, syncPool, norm, MAX_ZOOM, cropBox, cropAt, defaultCrop };
 });

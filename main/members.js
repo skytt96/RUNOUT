@@ -28,8 +28,8 @@ async function membersLookup({ spotifyId, name, fresh }) {
   cache.save();
   return data;
 }
-// A member photo you picked: the window sends a 400 px square JPEG; it's kept
-// in <data>/member-images so backups of the data folder include it.
+// A member photo you picked: the window sends the square JPEG shown in the app and
+// the original it was cut from. Both are kept in <data>/member-images, next to the library.
 function saveImage({ memberId, dataUrl }) {
   try {
     const m = /^data:image\/(?:jpeg|png|webp);base64,(.+)$/.exec(dataUrl || '');

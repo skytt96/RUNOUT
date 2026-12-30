@@ -57,12 +57,12 @@ async function saveArtistNote(id){
 async function saveMember(id,artistId){
   const a=getArtist(artistId); if(!a) return;
   const name=document.getElementById('f-mname').value.trim(); if(!name) return;
+  const photo=await memberPhotoFields(id?a.members.find(x=>x.id===id):null); if(!photo) return;
   const data={
     name,
     realName:document.getElementById('f-mreal').value.trim(),
     roles:[..._pickedRoles],
-    image:document.getElementById('f-mimage').value.trim(),
-    imageFile:memberImageFile(id?a.members.find(x=>x.id===id):null),
+    ...photo,
     note:document.getElementById('f-mnote').value.trim(),
     favorite:document.getElementById('f-mfav').checked,
     active:document.getElementById('f-mactive').checked
