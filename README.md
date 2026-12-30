@@ -2,6 +2,8 @@
 
 **A private desktop app for tracking, scoring and ranking the music you listen to.**
 
+**[⬇ Install](#download)** · **[Set up](#first-time-setup)** · [What it does](#what-it-does) · [Privacy](#privacy)
+
 RUNOUT is named after the blank groove at the end of a vinyl record, where mastering
 engineers etch private messages. Your library lives in one JSON file on your own PC.
 There's no account, no server and no cloud. RUNOUT goes online to look up music and for
@@ -160,4 +162,9 @@ RUNOUT isn't affiliated with Spotify, Deezer, Last.fm, Discord or any other serv
 
 ## License
 
-Not decided yet. All rights reserved until a license is added.
+Copyright (C) 2026 skytt96. RUNOUT is free software under the [GNU General Public License v3.0](LICENSE):
+use it, change it and share it. If you share a changed version, its source code has to be open under
+the same licence. It comes without any warranty.
+
+The bundled fonts (SIL Open Font License) and Tabler icons (MIT) keep their own licences, which are
+next to their files.

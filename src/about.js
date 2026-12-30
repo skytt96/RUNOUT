@@ -26,7 +26,7 @@ function aboutSettingsHtml() {
           <div class="theme-switch-group"><button class="theme-switch-btn ${on ? 'on' : ''}" onclick="setUpdateCheck(true)">On</button><button class="theme-switch-btn ${on ? '' : 'on'}" onclick="setUpdateCheck(false)">Off</button></div></div></div>
       <div class="settings-row"><div>
           <div class="settings-row-label">Source and problems</div>
-          <div class="settings-row-hint">RUNOUT is free and open source. Music data: Deezer, Spotify and Last.fm. Members: Wikidata and Wikimedia Commons. Lyrics: LRCLIB. Icons: Tabler. RUNOUT isn't affiliated with any of them.</div></div>
+          <div class="settings-row-hint">RUNOUT is free and open source (GPL-3.0). Music data: Deezer, Spotify and Last.fm. Members: Wikidata and Wikimedia Commons. Lyrics: LRCLIB. Icons: Tabler. RUNOUT isn't affiliated with any of them.</div></div>
         <div style="display:flex;gap:8px;"><button class="btn btn-sm btn-ghost" onclick="window.api.openExternal('${repo}')"><i class="ti ti-brand-github"></i> GitHub</button><button class="btn btn-sm btn-ghost" onclick="window.api.openExternal('${repo}/issues')"><i class="ti ti-bug"></i> Report</button></div></div>
     </div>`;
 }
