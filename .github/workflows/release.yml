@@ -36,6 +36,19 @@ jobs:
         shell: bash
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npx electron-builder --win --x64 --publish never
+      - name: Install it and check that RUNOUT starts
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist/RUNOUT-Setup-*.exe)[0].FullName
+          Start-Process $setup -ArgumentList '/S', "/D=$env:RUNNER_TEMP\RUNOUT" -Wait
+          $app = Start-Process "$env:RUNNER_TEMP\RUNOUT\RUNOUT.exe" -PassThru
+          Start-Sleep 20
+          if ($app.HasExited) { throw "RUNOUT closed by itself (exit code $($app.ExitCode))" }
+          $library = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'RUNOUT\runout.json'
+          if (-not (Test-Path $library)) { throw "No library file at $library" }
+          Get-Content $library | ConvertFrom-Json | Select-Object schemaVersion
+          (Get-ChildItem "$env:RUNNER_TEMP\RUNOUT\resources\app" -Recurse -File).Count
+          Get-Process RUNOUT | Stop-Process -Force
       - name: Checksum
         shell: bash
         run: cd dist && sha256sum RUNOUT-Setup-*.exe | tee SHA256.txt
