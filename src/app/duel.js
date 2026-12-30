@@ -21,11 +21,12 @@ function duelNext(){
 
 function duelCard(s,side){
   const img=s.coverLg||s.cover;
-  return `<div class="duel-card" onclick="duelPick('${side}')">
+  return `<div class="duel-card" onclick="duelPick('${side}')"${_duel.bias?` oncontextmenu="event.preventDefault();duelPhoto('${side}')"`:''}>
     <div class="duel-cover">${img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:`<i class="ti ti-${_duel&&_duel.bias?'user':'music'}"></i>`}</div>
     <div class="duel-title">${esc(s.title)}</div>
     <div class="duel-sub">${esc(s.releaseTitle||'')}${s.releaseYear?' · '+esc(s.releaseYear):''}</div>
     ${s.spotifyUri?`<button class="duel-play" title="Open in Spotify" onclick="event.stopPropagation();window.api.openExternal('${esc(s.spotifyUri)}')"><i class="ti ti-brand-spotify"></i></button>`:''}
+    ${_duel.bias?`<button class="duel-play duel-photo" title="Change photo (or right-click)" aria-label="Change photo of ${esc(s.title)}" onclick="event.stopPropagation();duelPhoto('${side}')"><i class="ti ti-crop"></i></button>`:''}
     <div class="duel-key">${side==='a'?'←':'→'}</div>
   </div>`;
 }
@@ -49,12 +50,25 @@ function renderDuel(){
       <div class="duel-vs">vs</div>
       ${duelCard(R,'b')}
     </div>
+    ${_duel.bias?'<div class="duel-tip">Right-click a photo to change it</div>':''}
     <div class="duel-controls">
       <button class="btn btn-sm btn-ghost" onclick="duelUndo()" ${pr.duels?'':'disabled'}><i class="ti ti-arrow-back-up"></i> Undo <span class="duel-kbd">Ctrl+Z</span></button>
       <button class="btn btn-sm" onclick="duelPick('draw')"><i class="ti ti-equal"></i> Can't decide <span class="duel-kbd">↓</span></button>
       <button class="btn btn-sm btn-ghost" onclick="duelSkip()"><i class="ti ti-player-skip-forward"></i> Skip <span class="duel-kbd">Space</span></button>
     </div>
   </div>`;
+}
+
+// Bias Duel: change a photo without leaving the duel; the same two stay up
+function duelPhoto(side){
+  if(!_duel||_duel.busy||!_duel.pair) return;
+  const s=_duel.pair[side==='a'?0:1];
+  memberPhoto(s.artistId,s.memberId,null,()=>{
+    if(!_duel?.bias) return;
+    const songs=biasPool().songs;
+    _duel.pair=_duel.pair.map(x=>songs.find(y=>y.id===x.id)||x);
+    renderDuel();
+  });
 }
 
 async function duelPick(side){
@@ -96,7 +110,7 @@ async function duelUndo(){
 
 function duelKeys(e){
   if(!_duel) return;
-  if(document.getElementById('modal-root').innerHTML) return;
+  if(document.getElementById('modal-root').innerHTML||document.getElementById('photo-root')) return;
   const k=e.key;
   if(k==='ArrowLeft'){ e.preventDefault(); duelPick('a'); }
   else if(k==='ArrowRight'){ e.preventDefault(); duelPick('b'); }

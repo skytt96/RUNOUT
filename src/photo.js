@@ -10,7 +10,8 @@ let _pe = null;   // { img, w, h, crop, full, note, onSave, tok }
 const peLarger = url => bigPhoto(url).replace(/(commons\.wikimedia\.org\/wiki\/Special:FilePath\/[^?]+)\?width=\d+/, '$1?width=1280');
 const peFileUrl = file => file ? `${_bias.imgDir}/${file}?v=${Date.now()}` : '';
 
-// opts: { title, src, file, crop, kept, image, note, onSave(result) }
+// opts: { title, src, file, crop, kept, image, note, duel, onSave(result) }; duel shows the
+// square undimmed, since the stage is as large as a photo in the Bias Duel
 // result: { thumb, full, crop } as JPEG data URLs; full is null when the kept original is unchanged
 function photoEdit(opts) {
   if (!opts.src && !opts.file) return photoPick(f => photoEdit({ ...opts, file: f }));
@@ -20,7 +21,7 @@ function photoEdit(opts) {
   root.innerHTML = `<div class="modal-backdrop pe-back"><div class="modal pe" role="dialog" aria-label="Adjust photo">
     <div class="modal-title">${esc(opts.title || 'Adjust photo')}</div>
     <div class="pe-body">
-      <div class="pe-stage" id="pe-stage" tabindex="0" aria-label="Drag to move the photo, scroll to zoom"><div class="search-loading">Loading photo…</div></div>
+      <div class="pe-stage${opts.duel ? ' as-duel' : ''}" id="pe-stage" tabindex="0" aria-label="Drag to move the photo, scroll to zoom"><div class="search-loading">Loading photo…</div></div>
       <div class="pe-side">
         <div class="pe-prev"><div class="pe-view round" data-size="92"></div><span>Thumbnail</span></div>
         <div class="pe-prev"><div class="pe-view" data-size="132"></div><span>Bias Duel</span></div>
@@ -28,6 +29,7 @@ function photoEdit(opts) {
     </div>
     <div class="pe-zoom"><i class="ti ti-zoom-out"></i><input type="range" id="pe-zoom" min="0" max="100" value="0" aria-label="Zoom" oninput="peZoom(peFromSlider(this.value))"><i class="ti ti-zoom-in"></i>
       <button class="btn btn-sm btn-ghost" onclick="peReset()">Reset</button></div>
+    <div class="pe-res" id="pe-res" aria-live="polite"></div>
     <div class="form-hint" id="pe-hint">Drag to move, scroll to zoom.</div>
     <div class="form-actions"><button class="btn" style="margin-right:auto" onclick="photoPick(peFile)"><i class="ti ti-photo"></i> Choose another photo</button>
       <button class="btn" onclick="photoClose()">Cancel</button><button class="btn btn-accent" id="pe-save" onclick="peSave()" disabled>Save</button></div>
@@ -108,7 +110,11 @@ function peRender() {
   place(document.querySelector('#pe-stage img'), PE_STAGE);
   document.querySelectorAll('.pe-view').forEach(v => place(v.firstElementChild, +v.dataset.size));
   document.getElementById('pe-zoom').value = peToSlider(P.crop.z);
-  document.getElementById('pe-hint').textContent = P.note || (b.s < 220 ? 'Drag to move, scroll to zoom. This close, the photo will look soft in the Bias Duel.' : 'Drag to move, scroll to zoom.');
+  document.getElementById('pe-hint').textContent = P.note || 'Drag to move, scroll to zoom.';
+  // Pixels in the square against what a duel photo needs on this screen
+  const px = Math.round(b.s), need = Math.round(PE_STAGE * (window.devicePixelRatio || 1)), q = px >= need ? 'good' : px >= need * .65 ? 'ok' : 'low';
+  const res = document.getElementById('pe-res'); res.className = 'pe-res ' + q;
+  res.innerHTML = `<b>${px} × ${px} px</b> ${{ good: 'enough pixels for the Bias Duel', ok: 'slightly soft in the Bias Duel', low: 'blurry in the Bias Duel' }[q]}${q === 'good' ? '' : `, which needs about ${need}`}`;
 }
 async function peSave() {
   const P = _pe; if (!P?.img || P.saving) return;
@@ -144,11 +150,11 @@ async function photoStore(res, m) {
   return { ...out, image: r.url, imageFile: r.file };
 }
 // From a photo on the artist page or in the Bias Duel list: saved straight away
-function memberPhoto(artistId, memberId, file) {
+function memberPhoto(artistId, memberId, file, after) {
   const m = getMember(artistId, memberId); if (!m) return;
-  photoEdit({ title: m.name, ...(file ? { file } : photoOf(m)), onSave: async res => {
+  photoEdit({ title: m.name, duel: !!after, ...(file ? { file } : photoOf(m)), onSave: async res => {
     const p = await photoStore(res, m); if (!p) { toast('Couldn\'t save the photo'); return false; }
-    Object.assign(m, p); await saveDb(); render();
+    Object.assign(m, p); await saveDb(); render(); after?.();
   } });
 }
 // In the Edit member dialog: written when the dialog is saved
