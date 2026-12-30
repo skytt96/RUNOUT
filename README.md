@@ -36,9 +36,10 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 
 | Area | What you get |
 |---|---|
-| **Library** | Artists, releases and tracks with decimal scores (1–10), standout tracks, members and tags |
+| **Library** | Artists, releases and tracks with decimal scores (1–10), standout tracks and tags |
 | **Catalogue** | Artist search, cover art and discography sync from Deezer, or from Spotify if you add a key |
 | **Now Playing** | Rate what's playing on Spotify |
+| **K-pop features** | Off until you turn them on in Settings. They add members and biases, comebacks, the Bias Duel and a K-pop recap |
 | **Comebacks** | K-pop releases scored as a whole: release, MV, pre-releases and performance, with weights you set. Concepts, album versions and merch are optional extras |
 | **Year Recap** | Awards limited to the year's music, plus a K-pop tab with its own awards and a month-by-month calendar. Shareable year cards |
 | **Bias Duel** | Rank members across the K-pop groups you choose, with members filled in from Wikidata |

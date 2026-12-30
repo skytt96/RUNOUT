@@ -65,6 +65,8 @@ function render(){
   renderBreadcrumbs();
   document.getElementById('content')?.classList.toggle('wide', !!state.festivalId && !state.artistId && state.festTab==='planner');
   document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards'||state.tab==='stats') && !state.artistId && !state.albumId && !state.festivalId && !state.gigId);
+  document.getElementById('content')?.classList.toggle('artist', !!state.artistId && !state.albumId);
+  if(!state.artistId || state.albumId) document.getElementById('content')?.classList.remove('ah-col');
   if(state.albumId) return renderAlbumView();
   if(state.artistId) return renderArtistView();
   if(state.festivalId) return renderFestivalView();
