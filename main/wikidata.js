@@ -4,7 +4,7 @@
    public Wikidata API: no key, at most one request per second. */
 'use strict';
 const https = require('https');
-const MembersCore = require('./src/members-core.js');
+const MembersCore = require('../src/members-core.js');
 
 const API = 'https://www.wikidata.org/w/api.php';
 let last = 0, UA = 'RUNOUT/1.0 (personal music app; https://github.com/skytt96/RUNOUT)';

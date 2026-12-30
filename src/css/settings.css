@@ -1,0 +1,30 @@
+/* Sidebar header + theme toggle */
+.sidebar-logo-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.theme-toggle-btn { font-size:16px; flex-shrink:0; }
+
+/* Settings */
+.settings-section { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rl); padding:1.25rem; margin-bottom:1rem; max-width:560px; }
+.settings-section-title { font-size:11px; font-family:var(--mono); font-weight:500; text-transform:uppercase; letter-spacing:.14em; color:var(--text3); margin-bottom:1rem; }
+.settings-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--border); }
+.settings-row:last-child { border-bottom:none; }
+.settings-row-label { font-size:13px; font-weight:500; }
+.settings-row-hint { font-size:12px; color:var(--text3); margin-top:2px; line-height:1.5; }
+.theme-switch-group { display:flex; gap:4px; background:var(--bg3); border-radius:var(--r); padding:3px; }
+.theme-switch-btn { display:flex; align-items:center; gap:5px; padding:5px 12px; border-radius:var(--r); border:none; background:transparent; color:var(--text3); font-size:12px; font-family:var(--font); cursor:pointer; transition:background .15s,color .15s; }
+.theme-switch-btn.on { background:var(--accent); color:var(--on-accent); }
+
+/* Light theme: chips/pills below were tuned for pale-on-near-black; on a white
+   surface the same pale tones lose contrast, so deepen and desaturate for legibility. */
+
+/* Share card */
+.share-preview-wrap { display:flex; align-items:flex-start; justify-content:center; background:var(--bg3); border-radius:var(--r); overflow-y:auto; margin-bottom:1rem; min-height:280px; max-height:60vh; }
+.share-preview-img { width:100%; display:block; }
+
+/* Sync discography */
+.sync-list { display:flex; flex-direction:column; gap:4px; }
+.sync-row { display:flex; align-items:center; gap:10px; padding:7px 10px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; transition:border-color .15s,background .15s; }
+.sync-row:hover { border-color:var(--border2); }
+.sync-row.on { border-color:var(--accent); background:var(--accent-wash); }
+.sync-row.sync-existing { opacity:.45; cursor:default; }
+.sync-row input[type=checkbox] { flex-shrink:0; }
+.sync-badge { font-size:10px; font-family:var(--mono); color:var(--text3); background:var(--bg4); border-radius:var(--r); padding:2px 6px; flex-shrink:0; }

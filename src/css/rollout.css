@@ -1,0 +1,41 @@
+/* Rollouts: pre-releases + promo schedule under a project */
+.ro-block { margin:0 0 4px 134px; padding:8px 0 10px 14px; border-left:1px solid var(--border2); border-bottom:1px solid var(--border); }
+.rel-ready + .ro-block { margin-left:58px; }
+.ro-items { display:flex; flex-direction:column; }
+.ro-item { position:relative; display:flex; align-items:center; gap:12px; padding:6px 0; min-height:40px; }
+.ro-dot { position:absolute; left:-19px; top:50%; width:9px; height:9px; margin-top:-5px; border-radius:50%; background:var(--bg); border:1.5px solid var(--border2); }
+.ro-up .ro-dot { border-color:var(--text3); }
+.ro-out .ro-dot { border-color:var(--accent); }
+.ro-yt .ro-dot { background:var(--peak); border-color:var(--peak); }
+.ro-ready .ro-dot { background:var(--accent); border-color:var(--accent); }
+.ro-done .ro-dot { background:var(--led); border-color:var(--led); }
+.ro-project .ro-dot { width:11px; height:11px; margin-top:-6px; left:-20px; border-radius:2px; border-color:var(--text2); }
+.ro-project { opacity:.75; }
+.ro-when { width:110px; flex-shrink:0; font-family:var(--mono); font-size:12px; color:var(--text); }
+.ro-sub { font-size:11px; color:var(--text3); margin-top:1px; }
+.ro-main { flex:1; min-width:0; }
+.ro-title { font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ro-thumb { width:36px; height:20px; object-fit:cover; border-radius:2px; flex-shrink:0; }
+.ro-meta { font-family:var(--mono); font-size:11px; color:var(--text3); margin-top:2px; }
+.ro-meta a { color:var(--text2); }
+.ro-out .ro-meta { color:var(--accent); } .ro-yt .ro-meta { color:var(--text2); }
+.ro-item .icon-btn.ro-yt i { color:var(--peak); }
+.ro-promo { margin-top:8px; }
+.ro-promo-hd { font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--text3); margin-bottom:4px; }
+.ro-promo-hd a { color:var(--text2); text-transform:none; letter-spacing:0; }
+.ro-promo-row { display:grid; grid-template-columns:96px 72px 1fr 28px 28px 28px; align-items:center; gap:6px; min-height:28px; font-size:13px; border-bottom:1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.ro-promo-date { font-family:var(--mono); font-size:11px; color:var(--text2); }
+.ro-promo-time { font-family:var(--mono); font-size:11px; color:var(--text3); }
+.ro-promo-label { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ro-promo-row.is-today .ro-promo-date, .ro-promo-row.is-today .ro-promo-label { color:var(--accent); }
+.ro-promo-row.is-seen .ro-promo-label, .ro-promo-row.is-seen .ro-promo-date { color:var(--text3); text-decoration:line-through; text-decoration-color:var(--border2); }
+.ro-promo-row.is-seen .ro-seen i { color:var(--led); }
+.ro-promo-row .ro-del { opacity:0; } .ro-promo-row:hover .ro-del { opacity:1; }
+.ro-foot { display:flex; gap:6px; margin-top:8px; }
+.ro-choose { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+.ro-choice { display:flex; gap:12px; align-items:flex-start; text-align:left; padding:12px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); color:var(--text); font:inherit; cursor:pointer; }
+.ro-choice:hover { border-color:var(--accent); }
+.ro-choice i { font-size:20px; color:var(--accent); margin-top:2px; }
+.ro-choice b { display:block; font-weight:500; font-size:14px; margin-bottom:2px; }
+.ro-choice span { font-size:12px; color:var(--text3); line-height:1.45; }
+#qa-partof { max-width:220px; }

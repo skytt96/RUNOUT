@@ -1,0 +1,46 @@
+/* Album review (X) */
+#arv-root .arv-backdrop { z-index:1050; }
+.arv-modal { max-width:1180px; width:min(1180px,calc(100vw - 48px)); max-height:calc(100vh - var(--tb-h) - 48px); display:flex; flex-direction:column; padding:0; overflow:hidden; }
+.arv-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:18px 22px 14px; border-bottom:1px solid var(--border); }
+.arv-eyebrow { font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--text3); }
+.arv-title { font-family:var(--display); font-size:20px; font-weight:500; margin-top:4px; }
+.arv-draft { display:flex; align-items:center; gap:10px; margin:12px 22px 0; padding:8px 12px; border:1px solid var(--accent); background:var(--accent-wash); border-radius:var(--r); font-size:13px; }
+.arv-draft i { color:var(--accent); }
+.arv-body { display:grid; grid-template-columns:minmax(0,1fr) 440px; gap:24px; padding:16px 22px; overflow:auto; flex:1; min-height:0; }
+.arv-form { display:flex; flex-direction:column; gap:16px; }
+.arv-field { display:flex; flex-direction:column; gap:4px; }
+.arv-label { display:flex; align-items:baseline; gap:8px; font-size:13px; font-weight:500; }
+.arv-label span { font-family:var(--mono); font-size:10px; font-weight:400; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); }
+.arv-label em { margin-left:auto; font-style:normal; font-family:var(--mono); font-size:11px; color:var(--text3); }
+.arv-label em.over { color:var(--accent); }
+.arv-hint { font-size:12px; color:var(--text3); margin-bottom:2px; }
+.arv-input { width:100%; resize:vertical; font-family:var(--font); font-size:14px; line-height:1.5; }
+textarea.arv-input { min-height:52px; }
+.arv-picker { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; }
+.arv-picker > span { font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); margin-right:2px; }
+.arv-chip { display:inline-flex; gap:6px; align-items:baseline; padding:3px 8px; border:1px solid var(--border2); border-radius:var(--r); background:var(--bg3); color:var(--text); font:inherit; font-size:12px; cursor:pointer; }
+.arv-chip:hover { border-color:var(--accent); }
+.arv-chip b { font-family:var(--mono); font-weight:500; font-size:11px; }
+.arv-picker select { width:auto; font-size:12px; padding:3px 6px; height:auto; }
+.arv-noscore { padding:8px 12px; border:1px dashed var(--border2); border-radius:var(--r); font-size:13px; color:var(--text2); display:flex; align-items:center; gap:10px; }
+/* the preview always looks like X's dark mode */
+.arv-side { display:flex; flex-direction:column; gap:8px; }
+.arv-post { background:#000; border:1px solid #2F3336; border-radius:16px; padding:14px 16px 16px; color:#E7E9EA; font-family:'Segoe UI',system-ui,sans-serif; }
+.arv-post-hd { display:flex; align-items:center; gap:8px; font-size:15px; margin-bottom:6px; }
+.arv-avatar { width:32px; height:32px; border-radius:50%; background:#2F3336; display:inline-flex; align-items:center; justify-content:center; color:#71767B; }
+.arv-post-meta { color:#71767B; font-size:14px; }
+.arv-post-text { white-space:pre-wrap; word-wrap:break-word; font-size:15px; line-height:1.35; min-height:40px; }
+.arv-tag { color:#1D9BF0; }
+.arv-fold { display:inline-block; margin:0 4px; padding:0 6px; border-radius:4px; background:#1D9BF0; color:#fff; font-size:11px; font-weight:600; vertical-align:1px; }
+.arv-after { color:#71767B; }
+.arv-after .arv-tag { color:#1D9BF0; opacity:.6; }
+.arv-post-card { margin-top:12px; border:1px solid #2F3336; border-radius:16px; overflow:hidden; background:#16181C; }
+.arv-post-card img { width:100%; display:block; }
+.arv-count { font-family:var(--mono); font-size:11px; color:var(--text3); }
+.arv-warn { color:#1D9BF0; }
+.arv-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 22px; border-top:1px solid var(--border); }
+.arv-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.btn.arv-x { background:#1D9BF0; border-color:#1D9BF0; color:#fff; }
+.btn.arv-x:hover { background:#1A8CD8; border-color:#1A8CD8; }
+.arv-mark { display:inline-flex; align-items:center; gap:4px; font-family:var(--mono); font-size:11px; color:#1D9BF0; cursor:pointer; }
+@media (max-width:1100px) { .arv-body { grid-template-columns:1fr; } }

@@ -6,6 +6,7 @@
   "author": "You",
   "scripts": {
     "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
     "dist": "electron-builder"
   },
   "devDependencies": {
@@ -16,12 +17,14 @@
     "appId": "com.runout.app",
     "productName": "RUNOUT",
     "asar": false,
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
       "main.js",
       "preload.js",
-      "backup-core.js",
       "quickrate-preload.js",
+      "main/**/*",
       "src/**/*",
       "build/icon.ico"
     ],

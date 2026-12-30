@@ -1,0 +1,12 @@
+/* Library safety */
+.safety-banner { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; margin:0 0 1.25rem; background:var(--accent-wash); border:1px solid var(--accent); border-radius:var(--r); font-size:13px; line-height:1.5; color:var(--text); }
+.safety-banner > i { font-size:18px; color:var(--accent); margin-top:1px; }
+.safety-banner > div { flex:1; }
+.safety-banner.danger { background:transparent; border-color:var(--danger); } .safety-banner.danger > i { color:var(--danger); }
+.safety-banner .mono { font-family:var(--mono); font-size:12px; }
+.bk-list { margin-top:4px; }
+.bk-row { display:grid; grid-template-columns:minmax(150px,1.2fr) 2fr 60px auto; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.bk-when { font-family:var(--mono); font-size:12px; color:var(--text); }
+.bk-counts { color:var(--text2); font-size:12px; }
+.bk-size { font-family:var(--mono); font-size:11px; color:var(--text3); text-align:right; }
+.bk-tag { font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-left:6px; }

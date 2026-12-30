@@ -1,0 +1,82 @@
+/* ── Song Duels: ranking tab ── */
+.rank-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:1rem; flex-wrap:wrap; }
+.rank-progress { flex:1; min-width:220px; }
+.rank-progress-text { font-size:12px; font-family:var(--mono); color:var(--text3); margin-bottom:6px; }
+.rank-progress-text b { color:var(--text); font-weight:500; }
+.rank-bar { height:4px; background:var(--bg3); border-radius:var(--r); overflow:hidden; }
+.rank-bar-fill { height:100%; background:var(--accent); border-radius:var(--r); transition:width .3s; }
+.rank-hint { font-size:12px; color:var(--text2); background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:10px 12px; margin-bottom:1rem; }
+.rank-list { display:flex; flex-direction:column; }
+.rank-row { display:flex; align-items:center; gap:12px; padding:8px 6px; margin:0 -6px; border-radius:var(--r); border-bottom:1px solid var(--border); transition:background .12s; }
+.rank-row:last-child { border-bottom:none; }
+.rank-row:hover { background:var(--bg2); }
+.rank-num { width:28px; text-align:right; font-family:var(--mono); font-size:14px; color:var(--text3); flex-shrink:0; }
+.rank-row:first-child .rank-num { color:var(--accent); font-weight:500; }
+.rank-thumb { width:38px; height:38px; border-radius:4px; background:var(--bg4); flex-shrink:0; overflow:hidden; display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:14px; }
+.rank-thumb img { width:100%; height:100%; object-fit:cover; }
+.rank-info { flex:1; min-width:0; }
+.rank-title { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:6px; }
+.rank-sub { font-size:11px; font-family:var(--mono); color:var(--text3); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rank-col { flex-shrink:0; font-family:var(--mono); text-align:right; }
+.rank-duels { width:64px; font-size:12px; color:var(--text2); }
+.rank-duels span { color:var(--text3); font-size:10px; }
+.rank-manual { width:62px; font-size:12px; color:var(--text2); }
+.rank-rating { width:52px; font-size:15px; color:var(--text); font-variant-numeric:tabular-nums; }
+.rank-diverge { color:var(--gold); }
+.unsettled-dot { width:6px; height:6px; border-radius:50%; border:1px solid var(--gold); display:inline-block; flex-shrink:0; }
+.rank-legend { font-size:11px; font-family:var(--mono); color:var(--text3); margin-top:14px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.pb-row.on { border-color:var(--border); background:var(--bg3); }
+.pb-row:not(.on) { opacity:.5; }
+.pb-row:not(.on):hover { opacity:.85; }
+html.duel-open, html.duel-open body { overflow:hidden; }
+.pb-rep { width:auto !important; padding:2px 6px !important; font-size:11px !important; font-family:var(--mono) !important; margin-left:4px; }
+
+/* ── Song Duels: duel screen ── */
+.duel-overlay { position:fixed; inset:var(--tb-h) 0 0 0; background:var(--bg); z-index:900; display:flex; flex-direction:column; padding:1.5rem 2.5rem 2rem; }
+.duel-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.duel-artist { font-family:var(--display); font-size:22px; font-weight:500; letter-spacing:-.01em; }
+.duel-counter { font-size:12px; font-family:var(--mono); color:var(--text3); margin-top:4px; }
+.duel-bar { height:3px; background:var(--bg3); border-radius:var(--r); overflow:hidden; margin:14px 0 0; }
+.duel-arena { flex:1; display:flex; align-items:center; justify-content:center; gap:28px; min-height:0; transition:opacity .15s; }
+.duel-arena.leaving { opacity:0; }
+.duel-card { position:relative; width:min(38vw,380px); background:var(--bg2); border:1px solid var(--border); border-radius:var(--rl); padding:18px; cursor:pointer; transition:border-color .12s, transform .12s; }
+.duel-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+.duel-card.won { border-color:var(--accent); background:var(--accent-wash); }
+.duel-cover { width:100%; aspect-ratio:1; border-radius:var(--rl); background:var(--bg4); overflow:hidden; display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:48px; max-height:46vh; }
+.duel-cover img { width:100%; height:100%; object-fit:cover; }
+.duel-title { font-family:var(--display); font-size:24px; font-weight:500; letter-spacing:-.015em; margin-top:16px; line-height:1.25; overflow-wrap:anywhere; }
+.duel-sub { font-size:12px; font-family:var(--mono); color:var(--text3); margin-top:6px; }
+.duel-play { position:absolute; top:26px; right:26px; width:36px; height:36px; border-radius:50%; border:none; background:rgba(0,0,0,.6); color:#fff; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .12s; }
+.duel-play:hover { background:#1DB954; color:#000; }
+.duel-key { position:absolute; bottom:18px; right:18px; font-family:var(--mono); font-size:13px; color:var(--text3); border:1px solid var(--border2); border-radius:4px; padding:1px 7px; }
+.duel-vs { font-family:var(--mono); font-size:13px; color:var(--text3); text-transform:uppercase; letter-spacing:.12em; }
+.duel-controls { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; }
+.duel-kbd { font-family:var(--mono); font-size:10px; color:var(--text3); border:1px solid var(--border2); border-radius:var(--r); padding:0 4px; margin-left:4px; }
+
+/* ── Power Ranking tiers ── */
+.seg { display:inline-flex; background:transparent; border:1px solid var(--border); border-radius:var(--r); padding:2px; gap:2px; }
+.seg-btn { border:none; background:transparent; color:var(--text3); font-size:12px; font-family:var(--font); padding:4px 12px; border-radius:var(--r); cursor:pointer; transition:background .12s,color .12s; }
+.seg-btn:hover:not(:disabled) { color:var(--text); }
+.seg-btn.on { background:var(--accent-wash); color:var(--text); box-shadow:inset 0 0 0 1px var(--accent); }
+.seg-btn:disabled { opacity:.4; cursor:default; }
+.rank-tier-status { font-size:11px; font-family:var(--mono); color:var(--text3); margin-top:6px; }
+.rank-tier-status.tier-state-final { color:var(--text2); }
+.rank-title-text { overflow:hidden; text-overflow:ellipsis; }
+.tier-badge { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:var(--r); font-family:var(--mono); font-size:11px; font-weight:500; border:1px solid currentColor; flex-shrink:0; }
+.tier-badge.prov { opacity:.5; border-style:dashed; }
+.tier-S { color:var(--aurora); background:color-mix(in srgb, var(--aurora) 12%, transparent); }
+.tier-A { color:var(--accent); background:var(--accent-wash); }
+.tier-B { color:var(--glacier); background:color-mix(in srgb, var(--glacier) 10%, transparent); }
+.tier-C { color:var(--text2); background:var(--bg3); }
+.tier-D { color:var(--text3); background:transparent; }
+.tier-board { display:flex; flex-direction:column; gap:6px; }
+.tier-row { display:flex; gap:8px; min-height:58px; }
+.tier-label { width:52px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:24px; font-weight:500; font-weight:500; border-radius:var(--r); border:1px solid currentColor; }
+.tier-label.prov { opacity:.6; }
+.tier-songs { flex:1; display:flex; flex-wrap:wrap; gap:6px; padding:8px; align-content:center; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); }
+.tier-chip { display:inline-flex; align-items:center; gap:6px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); padding:3px 10px 3px 3px; max-width:240px; }
+.tier-chip.unsettled { opacity:.55; }
+.tier-chip-cover { width:24px; height:24px; border-radius:var(--r); background:var(--bg4); overflow:hidden; flex-shrink:0; }
+.tier-chip-cover img { width:100%; height:100%; object-fit:cover; }
+.tier-chip-title { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tier-empty { color:var(--text3); font-size:12px; padding-left:4px; }
