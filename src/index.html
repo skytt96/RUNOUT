@@ -317,6 +317,26 @@ input.stats-score-input:focus { border-color:var(--accent); outline:none; }
 .bias-photo img { width:100%; height:100%; object-fit:cover; }
 
 .award-empty { font-size:13px; color:var(--text3); font-style:italic; }
+/* Plays vs score */
+.ps-wrap { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; }
+.ps-chart-box { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rl); padding:12px; }
+.ps-chart { width:100%; height:auto; display:block; }
+.ps-grid { stroke:var(--border); stroke-width:1; }
+.ps-tick { fill:var(--text3); font-family:var(--mono); font-size:11px; }
+.ps-axis { fill:var(--text2); font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+.ps-zone.loved { fill:color-mix(in srgb, var(--score-top) 9%, transparent); }
+.ps-zone.heavy { fill:color-mix(in srgb, var(--score-low) 10%, transparent); }
+.ps-zone-l { fill:var(--text3); font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; }
+.ps-dot { opacity:.85; cursor:pointer; stroke:var(--bg); stroke-width:1; } .ps-dot:hover { opacity:1; r:7; }
+.ps-foot { font-family:var(--mono); font-size:10px; color:var(--text3); margin-top:6px; }
+.ps-hint { font-size:11px; color:var(--text3); margin:-4px 0 8px; }
+.ps-list { display:flex; flex-direction:column; gap:3px; }
+.ps-row { display:flex; align-items:center; gap:10px; padding:6px 10px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; }
+.ps-row:hover { border-color:var(--border2); }
+.ps-info { flex:1; min-width:0; } .ps-title, .ps-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ps-title { font-size:13px; font-weight:500; } .ps-sub { font-size:11px; color:var(--text3); }
+.ps-plays { font-family:var(--mono); font-size:11px; color:var(--text2); }
+@media (max-width:1200px){ .ps-wrap { grid-template-columns:1fr; } }
 /* Members from Wikidata + Bias Duel */
 .mphoto-row { display:flex; gap:8px; align-items:center; }
 .mphoto-row input { flex:1; min-width:0; }
@@ -1201,6 +1221,8 @@ body.run-on.lyr-on .toast, body.run-on.lyr-on #action-toast { right:calc(var(--l
 <script src="lastfm.js"></script>
 <script src="recap-core.js"></script>
 <script src="recap.js"></script>
+<script src="yearcard.js"></script>
+<script src="playscore.js"></script>
 <script src="presence-core.js"></script>
 <script src="presence.js"></script>
 <script src="members-core.js"></script>
@@ -1400,7 +1422,7 @@ function render(){
   updateTitlebar();
   renderBreadcrumbs();
   document.getElementById('content')?.classList.toggle('wide', !!state.festivalId && !state.artistId && state.festTab==='planner');
-  document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards') && !state.artistId && !state.albumId && !state.festivalId);
+  document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards'||state.tab==='stats') && !state.artistId && !state.albumId && !state.festivalId);
   if(state.albumId) return renderAlbumView();
   if(state.artistId) return renderArtistView();
   if(state.festivalId) return renderFestivalView();
@@ -2025,7 +2047,7 @@ function statsScope(){
 
   return {artists,albums,tracks,backlog};
 }
-const STATS_TABS=[['top','Top'],['releases','All releases'],['todo','To do'],['artists','Artists'],['years','Years'],['dist','Distribution']];
+const STATS_TABS=[['top','Top'],['releases','All releases'],['todo','To do'],['plays','Plays vs score'],['artists','Artists'],['years','Years'],['dist','Distribution']];
 function statsOpenAlbum(id){ const al=db.albums.find(a=>a.id===id); if(!al) return; goArtist(al.artistId); goAlbum(al.id); }
 function renderStatsResults(){
   const el=document.getElementById('stats-results'); if(!el) return;
@@ -2033,7 +2055,7 @@ function renderStatsResults(){
   if(tabs){
     const {albums,tracks,backlog}=statsScope();
     const todoN=backlog.length+albums.filter(a=>a.listened&&a.score==null).length;
-    const n={top:'',releases:albums.length,todo:todoN,artists:'',years:'',dist:''};
+    const n={top:'',releases:albums.length,todo:todoN,artists:'',years:'',dist:'',plays:''};
     tabs.innerHTML=STATS_TABS.map(([k,l])=>`<button class="seg-btn ${statsFilter.tab===k?'on':''}" onclick="statsFilter.tab='${k}';renderStatsResults()">${l}${n[k]!==''?` <span class="seg-n">${n[k]}</span>`:''}</button>`).join('');
   }
   if(statsFilter.tab==='releases') return renderStatsReleases(el);
@@ -2041,6 +2063,7 @@ function renderStatsResults(){
   if(statsFilter.tab==='artists') return renderStatsArtists(el);
   if(statsFilter.tab==='years') return renderStatsYears(el);
   if(statsFilter.tab==='dist') return renderStatsDist(el);
+  if(statsFilter.tab==='plays') return renderStatsPlays(el);
   return renderStatsTop(el);
 }
 function relScoreInput(a){

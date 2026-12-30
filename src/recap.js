@@ -83,6 +83,7 @@ function renderAwardsView() {
       </div>${status}</div>
     <div class="page-actions">
       <button class="btn btn-sm btn-ghost" onclick="rcCategories()"><i class="ti ti-adjustments-horizontal"></i> Categories</button>
+      <button class="btn btn-sm btn-ghost" onclick="ycOpen(${y})" ${y > now ? 'disabled' : ''}><i class="ti ti-photo-share"></i> Year card</button>
       ${fin ? `<button class="btn btn-sm" onclick="rcFinalise(false)"><i class="ti ti-lock-open"></i> Reopen</button>`
         : `<button class="btn btn-sm" onclick="rcFinalise(true)" ${y > now ? 'disabled' : ''}><i class="ti ti-lock"></i> Finalise ${y}</button>`}
     </div></div>`;
