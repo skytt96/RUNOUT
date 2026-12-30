@@ -2,6 +2,13 @@
 @font-face { font-family:'Space Grotesk'; font-style:normal; font-weight:500; font-display:block; src:url('../fonts/space-grotesk-latin-500-normal.woff2') format('woff2'); }
 @font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:400; font-display:block; src:url('../fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family:'JetBrains Mono'; font-style:normal; font-weight:500; font-display:block; src:url('../fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+/* Share images only (drawn on a canvas, see loadShareFonts) */
+@font-face { font-family:'Schibsted Grotesk'; font-style:normal; font-weight:500; font-display:block; src:url('../fonts/schibsted-grotesk-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family:'Schibsted Grotesk'; font-style:normal; font-weight:600; font-display:block; src:url('../fonts/schibsted-grotesk-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family:'Schibsted Grotesk'; font-style:normal; font-weight:700; font-display:block; src:url('../fonts/schibsted-grotesk-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:400; font-display:block; src:url('../fonts/instrument-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:500; font-display:block; src:url('../fonts/instrument-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family:'Instrument Sans'; font-style:normal; font-weight:600; font-display:block; src:url('../fonts/instrument-sans-latin-600-normal.woff2') format('woff2'); }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html[data-theme="dark"] {
   --bg:#111315; --bg2:#1A1C1E; --bg3:#232629; --bg4:#2B2F33;

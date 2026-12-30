@@ -2,13 +2,14 @@
    year, suggestions, the year's rating summary and the awards migration.
    window.RecapCore in the renderer, require() in main.js and Node tests. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.RecapCore = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comeback-core.js'), require('./members-core.js'));
+  else root.RecapCore = factory(root.ComebackCore, root.MembersCore);
+})(typeof self !== 'undefined' ? self : this, function (CB, MC) {
   'use strict';
 
   // kind: what a pick's id points at. anyYear: no release-year rule.
-  // suggest: 'score' = top-scored candidate, 'plays' = most played that year, null = never suggested.
+  // suggest: 'score' = top-scored candidate, 'plays' = most played that year,
+  // 'order' = first in the list, null = never suggested. scope 'kpop' = the K-pop tab.
   const CATS = [
     { key: 'release', label: 'Release of the year', kind: 'album', suggest: 'score' },
     { key: 'album', label: 'Album of the year', kind: 'album', suggest: 'score' },
@@ -18,19 +19,34 @@
     { key: 'liveSet', label: 'Live set of the year', kind: 'setReview', suggest: 'score' },
     { key: 'letdown', label: 'Disappointment of the year', kind: 'album', suggest: null },
     { key: 'soundtrack', label: 'Soundtrack of the year', kind: 'track', suggest: 'plays', anyYear: true },
-    { key: 'anticipated', label: 'Most anticipated', kind: 'tracked', suggest: null, anyYear: true }
+    { key: 'anticipated', label: 'Most anticipated', kind: 'tracked', suggest: null, anyYear: true },
+    { key: 'kComeback', scope: 'kpop', label: 'Comeback of the year', kind: 'comeback', suggest: 'score' },
+    { key: 'kTitle', scope: 'kpop', label: 'Title track of the year', kind: 'track', suggest: 'score' },
+    { key: 'kBside', scope: 'kpop', label: 'B-side of the year', kind: 'track', suggest: 'score' },
+    { key: 'kMv', scope: 'kpop', label: 'MV of the year', kind: 'mv', suggest: 'score' },
+    { key: 'kPerf', scope: 'kpop', label: 'Performance of the year', kind: 'perf', suggest: 'score' },
+    { key: 'kRookie', scope: 'kpop', label: 'Rookie group of the year', kind: 'artist', suggest: 'score' },
+    { key: 'kBias', scope: 'kpop', label: 'Bias of the year', kind: 'member', suggest: 'order', anyYear: true }
   ];
+  const catsFor = scope => CATS.filter(c => (c.scope || 'all') === (scope || 'all'));
   const CAT = Object.fromEntries(CATS.map(c => [c.key, c]));
   const RULE = {
     release: y => `Any release from ${y}`,
     album: y => `Full-length albums from ${y}`,
-    song: y => `Any track on a ${y} release`,
+    song: y => `Any track on a release from ${y}`,
     artist: y => `Artists with a release in ${y}`,
     rookie: y => `Artists whose first release is from ${y}`,
-    liveSet: y => `Sets you reviewed at ${y} festivals`,
+    liveSet: y => `Sets you reviewed at festivals in ${y}`,
     letdown: y => `Any release from ${y}`,
     soundtrack: y => `Any track, any era — the one that defined ${y}`,
-    anticipated: () => 'Upcoming releases you\'re tracking'
+    anticipated: () => 'Upcoming releases you\'re tracking',
+    kComeback: y => `Your comebacks from ${y}. Fully rated ones are suggested`,
+    kTitle: y => `Title tracks of your comebacks from ${y}`,
+    kBside: y => `Other tracks on K-pop releases from ${y}`,
+    kMv: y => `MVs of your comebacks from ${y}`,
+    kPerf: y => `Stages and performances of your comebacks from ${y}`,
+    kRookie: y => `K-pop artists who debuted in ${y}`,
+    kBias: () => 'Current members of your K-pop groups, in Bias Duel order'
   };
 
   const num = v => { const f = parseFloat(v); return isNaN(f) ? null : f; };
@@ -57,7 +73,10 @@
     }
     const tracksByAlbum = new Map();
     for (const t of lib.tracks || []) { if (!tracksByAlbum.has(t.albumId)) tracksByAlbum.set(t.albumId, []); tracksByAlbum.get(t.albumId).push(t); }
-    return { lib, artistsById, albumsById, tracksById, firstYear, byYear, tracksByAlbum };
+    const comebacksById = new Map((lib.comebacks || []).map(c => [c.id, c]));
+    const kpop = new Set((lib.artists || []).filter(MC.isKpop).map(a => a.id));
+    let cb = null;   // comeback scores need their own index: only built when asked for
+    return { lib, artistsById, albumsById, tracksById, firstYear, byYear, tracksByAlbum, comebacksById, kpop, get cb() { return cb || (cb = CB.index(lib)); } };
   }
   const I = x => (x && x.albumsById ? x : index(x));
 
@@ -89,6 +108,24 @@
     if (kind === 'tracked') {
       const r = (L.trackedReleases || []).find(x => x.id === id); if (!r) return null;
       return { id, title: r.title, sub: [r.artistName, r.date].filter(Boolean).join(' · '), score: null, cover: r.cover || r.artistImage || '', type: r.type || '' };
+    }
+    if (kind === 'comeback' || kind === 'perf') {
+      const c = X.comebacksById.get(id), d = c && describe('album', c.releaseId, X); if (!d) return null;
+      if (kind === 'perf') return { ...d, id, score: num(c.perf?.score), url: c.perf?.url || '' };
+      const s = CB.score(c, X.cb);
+      return { ...d, id, score: s.score, done: s.done, total: s.total, partial: !s.complete, parts: s.parts, date: X.albumsById.get(c.releaseId).releaseDate || '' };
+    }
+    if (kind === 'mv') {
+      for (const c of L.comebacks || []) {
+        const m = (c.mvs || []).find(x => x.id === id); if (!m) continue;
+        const d = describe('album', c.releaseId, X); if (!d) return null;
+        return { ...d, id, title: m.title || d.title, sub: [d.sub, m.title && !m.title.toLowerCase().includes(d.title.toLowerCase()) ? d.title : ''].filter(Boolean).join(' · '), score: num(m.score), cover: m.thumb || d.cover, wide: !!m.thumb, type: '', url: m.url || '' };
+      }
+      return null;
+    }
+    if (kind === 'member') {   // id: "<artistId>:<memberId>"
+      const [aid, mid] = String(id).split(':'), a = X.artistsById.get(aid), m = a && (a.members || []).find(x => x.id === mid);
+      return m ? { id, title: m.name, sub: a.name, score: null, cover: m.image || '', artistId: aid } : null;
     }
     return null;
   }
@@ -126,6 +163,23 @@
         .sort((a, b) => String(a.sub).localeCompare(String(b.sub)));
       return out;
     }
+    else if (key[0] === 'k') {
+      const mine = yearReleases(X, y).filter(al => X.kpop.has(al.artistId)), ids = new Set(mine.map(a => a.id));
+      const cbs = (L.comebacks || []).filter(c => ids.has(c.releaseId));
+      const titles = new Set(cbs.flatMap(c => c.titleTrackIds || []));
+      if (key === 'kComeback') out = cbs.map(c => describe('comeback', c.id, X));
+      else if (key === 'kTitle') out = [...titles].map(id => describe('track', id, X));
+      else if (key === 'kBside') {
+        const pre = new Set(cbs.flatMap(c => c.preTrackIds || []));
+        out = mine.filter(al => al.type !== 'single').flatMap(al => (X.tracksByAlbum.get(al.id) || [])
+          .filter(t => !titles.has(t.id) && !pre.has(t.id) && CB.norm(t.title) !== CB.norm(al.title)).map(t => describe('track', t.id, X)));
+      } else if (key === 'kMv') out = cbs.flatMap(c => (c.mvs || []).map(m => describe('mv', m.id, X)));
+      else if (key === 'kPerf') out = cbs.filter(c => !c.noPerf && num(c.perf?.score) != null).map(c => describe('perf', c.id, X));
+      else if (key === 'kRookie') {
+        out = [...new Set(mine.map(a => a.artistId))].filter(id => (parseInt(X.artistsById.get(id).debut, 10) || X.firstYear.get(id)) === y)
+          .map(id => ({ ...describe('artist', id, X), score: artistYearScore(X, id, y, 'max') }));
+      } else if (key === 'kBias') return (o.biasOrder || []).map(id => describe('member', id, X)).filter(Boolean);
+    }
     out = out.filter(Boolean);
     if (key === 'soundtrack' && o.plays) {
       out.forEach(d => { d.plays = o.plays(d) || 0; });
@@ -146,6 +200,10 @@
     const X = I(libOrIdx), c = CAT[key]; if (!c || c.anyYear) return null;
     const d = describe(c.kind, id, X); if (!d) return null; // gone: handled as "removed"
     if (eligible(key, id, y, X)) return null;
+    if (key === 'kRookie') { const f = parseInt(d && X.artistsById.get(id)?.debut, 10) || X.firstYear.get(id); return f ? `Debuted in ${f} — not a ${y} rookie` : `No release in ${y}`; }
+    if (key === 'kTitle' && d.year === y) return 'Not marked as a title track any more';
+    if (key === 'kBside' && d.year === y) return 'A title track or pre-release, not a B-side';
+    if (key === 'kPerf' && d.year === y) return 'No performance score any more';
     if (key === 'rookie') { const f = X.firstYear.get(id); return f != null ? `First release is from ${f} — not a ${y} rookie` : `No release in ${y}`; }
     if (c.kind === 'artist') return `No release in ${y}`;
     if (key === 'liveSet') return d.year ? `Festival was in ${d.year}, not ${y}` : 'Festival has no dates';
@@ -158,7 +216,8 @@
     const c = CAT[key]; if (!c || !c.suggest) return null;
     const list = candidates(key, y, libOrIdx, opts);
     if (c.suggest === 'plays') return list.find(d => d.plays > 0) || null;
-    return list.find(d => d.score != null) || null;
+    if (c.suggest === 'order') return (opts && opts.biasRanked && list[0]) || null;
+    return list.find(d => d.score != null && !d.partial) || null;
   }
 
   // ── The year's ratings (releases from that year) ───────────────────────────
@@ -190,6 +249,16 @@
     return [...s].filter(y => y <= now + 1).sort((a, b) => b - a);
   }
 
+  // ── The K-pop year: comebacks by score and by month ────────────────────────
+  function kpopYear(y, libOrIdx) {
+    const X = I(libOrIdx), list = candidates('kComeback', y, X), rated = list.filter(d => d.score != null);
+    const months = Array.from({ length: 12 }, () => []), undated = [];
+    for (const d of list) { const m = /^\d{4}-(\d{2})/.exec(d.date); (m && +d.date.slice(0, 4) === y ? months[+m[1] - 1] : undated).push(d); }
+    months.forEach(l => l.sort((a, b) => a.date.localeCompare(b.date)));
+    return { list, months, undated, complete: list.filter(d => !d.partial).length, avg: rated.length ? rated.reduce((s, d) => s + d.score, 0) / rated.length : null,
+      groups: new Set(list.map(d => d.artistId)).size, missing: CB.candidates(X.cb, al => X.kpop.has(al.artistId) && relYear(al) === y) };
+  }
+
   // ── Stored awards ──────────────────────────────────────────────────────────
   // Old: { year, aoty, soty } → new: { year, picks: { release, song }, finalizedAt }
   function migrateAward(a) {
@@ -208,5 +277,5 @@
     return { id, note: String(note || '').slice(0, 140), label: d ? { title: d.title, sub: d.sub } : null };
   }
 
-  return { CATS, CAT, RULE, relYear, festYear, index, describe, candidates, eligible, whyIneligible, suggestion, ratings, years, migrateAward, migrateAwards, makePick, band };
+  return { CATS, CAT, catsFor, kpopYear, RULE, relYear, festYear, index, describe, candidates, eligible, whyIneligible, suggestion, ratings, years, migrateAward, migrateAwards, makePick, band };
 });

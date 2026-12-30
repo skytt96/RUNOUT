@@ -3,14 +3,15 @@
    calendar year. Loaded before the inline script: no page globals at load time. */
 
 const RCP = window.RecapCore;
-const _rc = { year: null, lf: {}, lfFrom: null, lfInfoAsked: false, unratedAll: false, pick: null, keyH: null, progOff: null };
+const _rc = { scope: 'all', dates: {}, year: null, lf: {}, lfFrom: null, lfInfoAsked: false, unratedAll: false, pick: null, keyH: null, progOff: null };
 
 const rcNow = () => new Date().getFullYear();
 const rcIdx = () => RCP.index(db);
 // Categories you switched off (new categories show up on their own). Older
 // settings stored the switched-on list instead; categories added since count as on.
-const RC_ADDED_LATER = ['album'];
-function rcEnabled() {
+const RC_ADDED_LATER = ['album', ...RCP.catsFor('kpop').map(c => c.key)];
+const rcEnabled = scope => rcEnabledAll().filter(c => (c.scope || 'all') === (scope || _rc.scope));
+function rcEnabledAll() {
   const off = settings && Array.isArray(settings.recapCategoriesOff) ? settings.recapCategoriesOff : null;
   if (off) return RCP.CATS.filter(c => !off.includes(c.key));
   const on = settings && Array.isArray(settings.recapCategories) ? settings.recapCategories : null;
@@ -23,6 +24,7 @@ function rcAward(y, create) {
   return a || null;
 }
 const rcCover = (src, round) => `<span class="rc-cover${round ? ' round' : ''}">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : '<i class="ti ti-disc"></i>'}</span>`;
+const RC_ROUND = new Set(['artist', 'member']);
 const rcScore = s => s == null ? `<span class="rc-noscore">unrated</span>` : `${meterHTML(s)}<span class="top-score">${fmtScore(s)}</span>`;
 function rcOpen(d) {
   if (!d) return;
@@ -78,6 +80,7 @@ function renderAwardsView() {
   const y = _rc.year, aw = rcAward(y), fin = !!aw?.finalizedAt;
   const i = years.indexOf(y);
   const dayOf = Math.floor((Date.now() - new Date(y, 0, 1)) / 864e5) + 1, daysIn = (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365;
+  const hasKpop = X.kpop.size > 0, kpop = hasKpop && _rc.scope === 'kpop'; if (!kpop) _rc.scope = 'all';
   const status = fin ? `<span class="rc-status fin"><i class="ti ti-lock"></i> Final · finalised ${esc(new Date(aw.finalizedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}</span>`
     : y === now ? `<span class="rc-status live"><i></i> In progress · day ${dayOf} of ${daysIn}</span>`
     : y > now ? `<span class="rc-status">Not started</span>` : `<span class="rc-status">Open — not finalised</span>`;
@@ -88,20 +91,21 @@ function renderAwardsView() {
         <button class="icon-btn" title="Older" ${i >= years.length - 1 ? 'disabled' : ''} onclick="rcGo(${years[i + 1] || y})"><i class="ti ti-chevron-left"></i></button>
         <select class="rc-year" onchange="rcGo(+this.value)">${years.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select>
         <button class="icon-btn" title="Newer" ${i <= 0 ? 'disabled' : ''} onclick="rcGo(${years[i - 1] || y})"><i class="ti ti-chevron-right"></i></button>
+        ${hasKpop ? `<div class="seg rc-scope"><button class="seg-btn ${kpop ? '' : 'on'}" onclick="rcScope('all')">All music</button><button class="seg-btn ${kpop ? 'on' : ''}" onclick="rcScope('kpop')">K-pop</button></div>` : ''}
       </div>${status}</div>
     <div class="page-actions">
       <button class="btn btn-sm btn-ghost" onclick="rcCategories()"><i class="ti ti-adjustments-horizontal"></i> Categories</button>
-      <button class="btn btn-sm btn-ghost" onclick="ycOpen(${y})" ${y > now ? 'disabled' : ''}><i class="ti ti-photo-share"></i> Year card</button>
+      <button class="btn btn-sm btn-ghost" onclick="ycOpen(${y},'${_rc.scope}')" ${y > now ? 'disabled' : ''}><i class="ti ti-photo-share"></i> Year card</button>
       ${fin ? `<button class="btn btn-sm" onclick="rcFinalise(false)"><i class="ti ti-lock-open"></i> Reopen</button>`
         : `<button class="btn btn-sm" onclick="rcFinalise(true)" ${y > now ? 'disabled' : ''}><i class="ti ti-lock"></i> Finalise ${y}</button>`}
     </div></div>`;
 
   // Awards
-  const R = RCP.ratings(y, X);
   h += `<div class="section-label">Awards</div><div class="rc-awards">${rcEnabled().map(c => rcAwardCard(c, y, aw, X, fin)).join('') || '<div class="award-empty">All categories are switched off — turn some on under Categories.</div>'}</div>`;
+  if (kpop) { root.innerHTML = h + rcKpopHtml(y, X); rcKpopDates(y); return; }
 
   // Ratings
-  const b = R.bands, nb = R.rated || 1;
+  const R = RCP.ratings(y, X), b = R.bands, nb = R.rated || 1;
   h += `<div class="rc-sec"><div class="section-label">Ratings · releases from ${y}</div>
     <div class="stat-grid rc-stats">
       <div class="stat-card"><div class="stat-label">Releases rated</div><div class="stat-value">${R.rated}<span class="rc-of"> / ${R.total}</span></div></div>
@@ -133,6 +137,46 @@ function renderAwardsView() {
   root.innerHTML = h;
   rcEnsureYear(y);
 }
+function rcScope(s) { _rc.scope = s; renderAwardsView(); }
+// Everything a category may need to find and order its candidates
+function rcOpts(y) {
+  const pool = typeof biasPool === 'function' ? biasPool() : { songs: [], history: [] }, ranked = DC.ranked(pool).map(s => `${s.artistId}:${s.memberId}`);
+  const rest = kpopArtists().flatMap(a => biasCurrent(a).map(m => `${a.id}:${m.id}`)).filter(id => !ranked.includes(id));
+  return { plays: d => rcPlays(y, d), biasOrder: [...ranked, ...rest], biasRanked: (pool.history || []).length > 0 };
+}
+
+// ─── K-pop tab: comebacks by score and by month ──────────────────────────────
+const RC_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function rcKpopHtml(y, X) {
+  const K = RCP.kpopYear(y, X), now = new Date();
+  const rated = K.list.filter(d => d.score != null), full = rated.filter(d => !d.partial), open = rated.filter(d => d.partial), none = K.list.filter(d => d.score == null);
+  const add = K.missing.length ? `<button class="btn btn-sm ${K.list.length ? '' : 'btn-accent'}" onclick="cbAddMany({year:${y}})"><i class="ti ti-plus"></i> Add comebacks · ${K.missing.length}</button>` : '';
+  let h = `<div class="rc-sec"><div class="cb-hd" style="align-items:center"><div class="section-label" style="margin:0">Comebacks from ${y}</div><div class="page-actions"><button class="btn btn-sm btn-ghost" onclick="cbWeights()"><i class="ti ti-adjustments-horizontal"></i> Weights</button>${add}</div></div>`;
+  if (!K.list.length) return h + `<div class="empty-state"><i class="ti ti-sparkles"></i><p>${K.missing.length ? `You've caught ${K.missing.length} K-pop release${K.missing.length === 1 ? '' : 's'} from ${y}. Add them as comebacks to rate and compare them.` : `No K-pop releases from ${y} that you've listened to or rated yet.`}</p></div></div>`;
+  h += `<div class="stat-grid rc-stats">
+      <div class="stat-card"><div class="stat-label">Comebacks</div><div class="stat-value">${K.list.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Artists</div><div class="stat-value">${K.groups}</div></div>
+      <div class="stat-card"><div class="stat-label">Fully rated</div><div class="stat-value">${K.complete}<span class="rc-of"> / ${K.list.length}</span></div></div>
+      <div class="stat-card"><div class="stat-label">Average</div><div class="stat-value">${K.avg == null ? '—' : `<span class="st-big rc-big">${K.avg.toFixed(2)}</span>`}</div></div></div>
+    ${full.length ? `<div class="rc-sub">Ranking</div><div class="top-list">${full.map((d, i) => cbRow(d, i + 1)).join('')}</div>` : ''}
+    ${open.length + none.length ? `<div class="rc-sub" style="margin-top:${full.length ? 18 : 0}px">Still missing a part · provisional scores</div><div class="top-list">${[...open, ...none].map(d => cbRow(d)).join('')}</div>` : ''}</div>`;
+  const ev = d => `<div class="cb-ev" onclick='rcOpen(${esc(JSON.stringify({ albumId: d.albumId, artistId: d.artistId }))})' title="${esc(`${d.sub} — ${d.title}`)}"><span class="cb-day">${d.date.length > 7 ? +d.date.slice(8, 10) : ''}</span>${rcCover(d.cover)}<div class="top-info"><div class="top-title">${esc(d.title)}</div><div class="top-sub">${esc(d.sub)}</div></div><b class="cb-num${d.partial ? ' partial' : ''}">${fmtScore1(d.score)}</b></div>`;
+  const last = y < now.getFullYear() ? 11 : now.getMonth(), upto = Math.max(last, ...K.months.map((l, i) => l.length ? i : 0));
+  h += `<div class="rc-sec"><div class="section-label">Month by month</div><div class="cb-cal">${K.months.slice(0, upto + 1).map((l, i) => `<div class="cb-mon${l.length ? '' : ' blank'}${y === now.getFullYear() && i === now.getMonth() ? ' now' : ''}"><div class="cb-mon-hd"><span>${RC_MONTHS[i]}</span><span>${l.length || ''}</span></div>${l.map(ev).join('')}</div>`).join('')}</div>
+    ${K.undated.length ? `<div class="rc-sub" style="margin-top:16px">No exact date</div><div class="cb-cal">${K.undated.map(d => `<div class="cb-mon">${ev(d)}</div>`).join('')}</div>` : ''}
+    <div class="rc-foot" id="rc-dates">${_rc.dates[y] === 'busy' ? 'Looking up release dates…' : ''}</div></div>`;
+  return h;
+}
+// Older imports have no full release date: look them up once per session and year
+async function rcKpopDates(y) {
+  if (_rc.dates[y]) return;
+  const need = db.albums.filter(a => !a.releaseDate && a.spotifyId && RCP.relYear(a) === y && MC.isKpop(getArtist(a.artistId))); if (!need.length) return;
+  _rc.dates[y] = 'busy'; const el = document.getElementById('rc-dates'); if (el) el.textContent = 'Looking up release dates…';
+  let changed = false; try { changed = await cbEnsureDates(need); } catch {}
+  _rc.dates[y] = 'done';
+  if (state.tab !== 'awards' || state.artistId || _rc.year !== y || _rc.scope !== 'kpop' || _rc.pick) return;
+  if (changed) renderAwardsView(); else { const e2 = document.getElementById('rc-dates'); if (e2) e2.textContent = ''; }
+}
 function rcGo(y) { _rc.year = y; _rc.unratedAll = false; renderAwardsView(); }
 
 function rcTopList(list, empty) {
@@ -149,8 +193,8 @@ function rcAwardCard(c, y, aw, X, fin) {
     const d = RCP.describe(c.kind, p.id, X);
     const why = d ? RCP.whyIneligible(c.key, p.id, y, X) : null;
     const plays = c.key === 'soundtrack' ? rcPlays(y, d) : null;
-    body = d ? `<div class="rc-aw-pick rc-click" onclick='rcOpen(${esc(JSON.stringify({ albumId: d.albumId, artistId: d.artistId, festivalId: d.festivalId }))})'>${rcCover(d.cover, c.kind === 'artist')}
-        <div class="top-info"><div class="rc-aw-title">${esc(d.title)}${d.standout ? ' <i class="ti ti-star-filled rc-star"></i>' : ''}</div><div class="top-sub">${esc(d.sub)}${c.anyYear && d.year ? ` · ${d.year}` : ''}${plays ? ` · ${lfN(plays)} plays in ${y}` : ''}</div></div>
+    body = d ? `<div class="rc-aw-pick rc-click" onclick='rcOpen(${esc(JSON.stringify({ albumId: d.albumId, artistId: d.artistId, festivalId: d.festivalId }))})'>${rcCover(d.cover, RC_ROUND.has(c.kind))}
+        <div class="top-info"><div class="rc-aw-title">${esc(d.title)}${d.standout ? ' <i class="ti ti-star-filled rc-star"></i>' : ''}</div><div class="top-sub">${esc(d.sub)}${c.anyYear && d.year ? ` · ${d.year}` : ''}${plays ? ` · ${lfN(plays)} plays in ${y}` : ''}${d.partial ? ` · ${d.done} of ${d.total} parts rated` : ''}</div></div>
         ${d.score != null ? `<span class="rc-sc">${rcScore(d.score)}</span>` : ''}</div>`
       : `<div class="rc-aw-pick gone">${rcCover('')}<div class="top-info"><div class="rc-aw-title">${esc(p.label?.title || 'Unknown')}</div><div class="top-sub">${esc(p.label?.sub || '')}</div></div></div>`;
     if (p.note) body += `<div class="rc-aw-note">“${esc(p.note)}”</div>`;
@@ -159,8 +203,8 @@ function rcAwardCard(c, y, aw, X, fin) {
     body += fin ? '' : `<div class="rc-aw-actions"><button class="btn btn-sm btn-ghost" onclick="rcPicker('${c.key}')"><i class="ti ti-pencil"></i> Change</button><button class="btn btn-sm btn-ghost" onclick="rcClear('${c.key}')"><i class="ti ti-x"></i> Clear</button></div>`;
     return `<div class="rc-aw${!d || why ? ' warn' : ''}"><div class="rc-aw-hd"><span>${esc(c.label)}</span><i class="ti ti-trophy"></i></div>${body}</div>`;
   }
-  const s = RCP.suggestion(c.key, y, X, { plays: d => rcPlays(y, d) });
-  body = s ? `<div class="rc-aw-pick sugg">${rcCover(s.cover, c.kind === 'artist')}<div class="top-info"><div class="rc-sugg-lbl">Suggested</div><div class="rc-aw-title">${esc(s.title)}</div><div class="top-sub">${esc(s.sub)}${s.plays ? ` · ${lfN(s.plays)} plays in ${y}` : ''}</div></div>${s.score != null ? `<span class="rc-sc">${rcScore(s.score)}</span>` : ''}</div>`
+  const s = RCP.suggestion(c.key, y, X, rcOpts(y));
+  body = s ? `<div class="rc-aw-pick sugg">${rcCover(s.cover, RC_ROUND.has(c.kind))}<div class="top-info"><div class="rc-sugg-lbl">Suggested</div><div class="rc-aw-title">${esc(s.title)}</div><div class="top-sub">${esc(s.sub)}${s.plays ? ` · ${lfN(s.plays)} plays in ${y}` : ''}</div></div>${s.score != null ? `<span class="rc-sc">${rcScore(s.score)}</span>` : ''}</div>`
     : `<div class="rc-aw-none">${esc(RCP.RULE[c.key](y))}</div>`;
   return `<div class="rc-aw empty"><div class="rc-aw-hd"><span>${esc(c.label)}</span><i class="ti ti-trophy"></i></div>${body}
     <div class="rc-aw-actions">${fin ? '<span class="rc-dim">Not picked</span>' : `<button class="btn btn-sm${s ? '' : ' btn-accent'}" onclick="rcPicker('${c.key}')"><i class="ti ti-hand-finger"></i> Pick</button>${s ? `<button class="btn btn-sm btn-accent" onclick="rcPickNow('${c.key}','${s.id}')"><i class="ti ti-check"></i> Use suggestion</button>` : ''}`}</div></div>`;
@@ -226,16 +270,17 @@ async function rcFinalise(on) {
 
 // ─── Categories ──────────────────────────────────────────────────────────────
 function rcCategories() {
-  const on = new Set(rcEnabled().map(c => c.key));
+  const on = new Set(rcEnabled().map(c => c.key)), cats = RCP.catsFor(_rc.scope);
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">
-    <div class="modal-title">Award categories</div>
+    <div class="modal-title">${_rc.scope === 'kpop' ? 'K-pop award' : 'Award'} categories</div>
     <div class="rc-dim" style="margin:-8px 0 14px;font-size:12px;">Applies to every year. Switching one off hides it — picks stay saved.</div>
-    <div class="rc-cats">${RCP.CATS.map(c => `<label class="rc-cat"><input type="checkbox" value="${c.key}" ${on.has(c.key) ? 'checked' : ''}><span><b>${esc(c.label)}</b><em>${esc(RCP.RULE[c.key]('the year'))}</em></span></label>`).join('')}</div>
+    <div class="rc-cats">${cats.map(c => `<label class="rc-cat"><input type="checkbox" value="${c.key}" ${on.has(c.key) ? 'checked' : ''}><span><b>${esc(c.label)}</b><em>${esc(RCP.RULE[c.key]('the year'))}</em></span></label>`).join('')}</div>
     <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" onclick="rcSaveCategories()">Save</button></div></div></div>`;
 }
 async function rcSaveCategories() {
   const keys = [...document.querySelectorAll('.rc-cat input:checked')].map(i => i.value);
-  settings.recapCategoriesOff = RCP.CATS.map(c => c.key).filter(k => !keys.includes(k));
+  const here = new Set(RCP.catsFor(_rc.scope).map(c => c.key)), wasOn = new Set(rcEnabledAll().map(c => c.key));   // the other tab's choices stay
+  settings.recapCategoriesOff = RCP.CATS.map(c => c.key).filter(k => here.has(k) ? !keys.includes(k) : !wasOn.has(k));
   settings.recapCategories = null;
   try { await window.api.settingsWrite(settings); } catch {}
   closeModal(); renderAwardsView();
@@ -273,17 +318,18 @@ function rcPicker(key) {
 function rcPickerList() {
   const P = _rc.pick, el = document.getElementById('rc-pk-list'); if (!P || !el) return;
   const c = RCP.CAT[P.key], y = _rc.year;
-  let list = RCP.candidates(P.key, y, db, { plays: d => rcPlays(y, d) });
+  let list = RCP.candidates(P.key, y, db, rcOpts(y));
   const q = (P.q || '').trim().toLowerCase();
   if (q) list = list.filter(d => `${d.title} ${d.sub}`.toLowerCase().includes(q));
   const total = list.length, shown = list.slice(0, 200);
   const lfNote = P.key === 'soundtrack' && rcLfShown(y) && !_rc.lf[y]?.data ? `<div class="search-loading">Loading ${y} plays from Last.fm…</div>` : '';
   el.innerHTML = lfNote + (shown.length ? shown.map(d => `<div class="rc-pk-row${d.id === P.sel ? ' on' : ''}" onclick="rcPickerSel('${d.id}')">
-      <span class="rc-radio"></span>${rcCover(d.cover, c.kind === 'artist')}
+      <span class="rc-radio"></span>${rcCover(d.cover, RC_ROUND.has(c.kind))}
       <div class="top-info"><div class="top-title">${esc(d.title)}${d.standout ? ' <i class="ti ti-star-filled rc-star" title="Standout"></i>' : ''}</div><div class="top-sub">${esc(d.sub)}${c.anyYear && d.year ? ` · ${d.year}` : ''}</div></div>
       ${d.type ? `<span class="type-pill tp-${esc(d.type)}">${esc(d.type)}</span>` : ''}
+      ${d.partial ? `<span class="rc-noscore">${d.done} of ${d.total} parts</span>` : ''}
       ${d.plays ? `<span class="rc-plays" title="Plays in ${y}">${lfN(d.plays)}×</span>` : ''}
-      ${c.kind === 'tracked' ? '' : `<span class="rc-sc">${rcScore(d.score)}</span>`}</div>`).join('')
+      ${c.kind === 'tracked' || c.kind === 'member' ? '' : `<span class="rc-sc">${rcScore(d.score)}</span>`}</div>`).join('')
     : `<div class="rc-dim rc-empty">${q ? 'No matches' : `Nothing eligible for ${y} yet`}</div>`)
     + (total > shown.length ? `<div class="rc-dim rc-empty">Showing ${shown.length} of ${total} — search to narrow</div>` : '');
 }

@@ -5,7 +5,8 @@
 RUNOUT is named after the blank groove at the end of a vinyl record, where mastering
 engineers etch private messages. Your library lives in one JSON file on your own PC.
 There's no account, no server and no cloud. RUNOUT only goes online to talk to
-Spotify, Last.fm and LRCLIB on your behalf.
+Spotify or Deezer, Last.fm, LRCLIB, Wikidata, YouTube (video titles) and Discord on your
+behalf, and only for the features you use.
 
 Windows only for now. Built with Electron.
 
@@ -16,11 +17,16 @@ Windows only for now. Built with Electron.
 | Area | What you get |
 |---|---|
 | **Library** | Artists, releases and tracks with decimal scores (1–10), standout tracks, members and tags |
-| **Spotify** | Artist search, cover art, discography sync, and a Now Playing bar where you rate what's playing |
+| **Catalogue** | Artist search, cover art and discography sync from Deezer, or from Spotify if you add a key |
+| **Now Playing** | Rate what's playing on Spotify |
+| **Comebacks** | K-pop releases scored as a whole: release, MV, pre-releases and performance, with weights you set. Concepts, album versions and merch are optional extras |
+| **Year Recap** | Awards limited to the year's music, plus a K-pop tab with its own awards and a month-by-month calendar. Shareable year cards |
+| **Bias Duel** | Rank members across the K-pop groups you choose, with members filled in from Wikidata |
+| **Discord** | Show the song, its score or your Album Run as your status |
 | **Power Ranking** | Rank an artist's songs in head-to-head duels (Elo), with S–D tier lists |
 | **Album Run** | Guided listen-and-rate of a release, with a wrap-up at the end |
 | **Quick rate** | `Ctrl+Alt+R` rates the current Spotify track from anywhere in Windows |
-| **Releases** | Track upcoming singles, EPs, albums and rollouts. RUNOUT picks them up when they land on Spotify |
+| **Releases** | Track upcoming singles, EPs, albums and rollouts. RUNOUT picks them up when they land on Spotify or Deezer |
 | **Festivals** | Plan multi-stage schedules, export to calendar or Spotify, review sets afterwards |
 | **Last.fm** | Read-only scrobble stats and play counts next to your scores |
 | **Lyrics** | Side panel for the playing song, with Korean romanization |
@@ -48,9 +54,11 @@ from source without installing, use `npm start`.
 
 ## First-time setup
 
-Everything below is optional. Without it RUNOUT works with manual entry only.
+Everything below is optional. Without any keys RUNOUT looks music up on Deezer, which needs no account.
 
 ### Spotify
+
+Needed for Now Playing, Album Run, Quick rate and playlists. With a key, lookups use Spotify instead of Deezer.
 
 1. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard).
 2. Add this exact Redirect URI: `http://127.0.0.1:43117/callback`
@@ -73,7 +81,9 @@ Everything lives in `Documents\RUNOUT\`. **Settings → Open folder** takes you 
 | `runout.json` | Your library |
 | `settings.json` | API keys and preferences. Keep this one private |
 | `backups\` | Rolling backups: the last 7 days plus 4 weekly copies. Restore from **Settings** |
-| `lastfm-cache.json`, `lyrics-cache.json` | Caches. Safe to delete |
+| `runout.pre-v*.json` | A copy of your library from just before an update changed its format |
+| `member-images\` | Member photos you picked yourself |
+| `lastfm-cache.json`, `lyrics-cache.json`, `wikidata-cache.json` | Caches. Safe to delete |
 
 App updates never touch this folder.
 
@@ -91,12 +101,20 @@ App updates never touch this folder.
 ## Development
 
 ```
-main.js          Electron main process: data, Spotify/Last.fm calls, backups, hotkeys
+main.js          Window, tray, start-up and shutdown
+main/            Everything else in the main process: library file and backups (store),
+                 what the window can ask for (ipc), and one file per service
 preload.js       Bridge between main process and UI
-src/index.html   App shell and core UI
-src/*.js         Feature modules (*-core.js = logic, the rest = UI)
+src/index.html   Page shell: the list of styles and scripts, in load order
+src/app/         The app itself (core.js first, boot.js last)
+src/*.js         Feature modules (*-core.js = logic without UI, the rest = UI)
+src/css/         Styles, one file per area
+src/vendor/      Bundled icon font
+test/            npm test
 build/           App icon
 ```
+
+Scripts are plain `<script>` files that share globals, so a new file must be added to `src/index.html`.
 
 **Pinned versions — don't change without testing:**
 

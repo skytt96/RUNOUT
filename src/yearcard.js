@@ -3,15 +3,15 @@
    (scrobbles, top artists and tracks of the calendar year). No app branding.
    Loaded before the inline script: no page globals at load time. */
 
-async function ycOpen(y) {
+async function ycOpen(y, scope) {
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal" style="max-width:620px;">
-    <div class="share-preview-wrap" id="yc-wrap"><div class="search-loading">Building your ${y} card…</div></div>
+    <div class="share-preview-wrap" id="yc-wrap"><div class="search-loading">Building your ${y} ${scope === 'kpop' ? 'K-pop ' : ''}card…</div></div>
     <div class="form-actions"><button class="btn" onclick="closeModal()">Close</button>
-      <button class="btn btn-sm btn-ghost" id="yc-save" onclick="ycSave(${y})" disabled><i class="ti ti-device-floppy"></i> Save</button>
+      <button class="btn btn-sm btn-ghost" id="yc-save" onclick="ycSave(${y},'${scope || 'all'}')" disabled><i class="ti ti-device-floppy"></i> Save</button>
       <button class="btn btn-accent btn-sm" id="yc-copy" onclick="copyShareCard()" disabled><i class="ti ti-copy"></i> Copy</button></div></div></div>`;
   try {
-    if (rcLfShown(y) && !_rc.lf[y]?.data) await rcEnsureYear(y);
-    const url = await ycDraw(y);
+    if (scope !== 'kpop' && rcLfShown(y) && !_rc.lf[y]?.data) await rcEnsureYear(y);
+    const url = await ycDraw(y, scope === 'kpop' ? ycKpopData(y) : ycData(y));
     _shareCardDataUrl = url;
     const w = document.getElementById('yc-wrap'); if (!w) return;
     w.innerHTML = `<img src="${url}" alt="" style="width:100%;display:block;">`;
@@ -20,7 +20,7 @@ async function ycOpen(y) {
     const w = document.getElementById('yc-wrap'); if (w) w.innerHTML = `<p class="todo-empty">Couldn't build the card: ${esc(e.message)}</p>`;
   }
 }
-async function ycSave(y) { if (!_shareCardDataUrl) return; const r = await window.api.saveImage(_shareCardDataUrl, `${y}-year-in-music.png`); if (r.ok) toast('Saved'); }
+async function ycSave(y, scope) { if (!_shareCardDataUrl) return; const r = await window.api.saveImage(_shareCardDataUrl, `${y}-year-in-${scope === 'kpop' ? 'kpop' : 'music'}.png`); if (r.ok) toast('Saved'); }
 
 function ycData(y) {
   const X = RCP.index(db), R = RCP.ratings(y, X), aw = rcAward(y);
@@ -42,20 +42,36 @@ function ycData(y) {
   if (L && L.total) stats.push(`${lfN(L.total)} scrobbles`);
   if (R.rated) stats.push(`${R.rated} release${R.rated === 1 ? '' : 's'} rated`);
   if (R.avg != null) stats.push(`avg ${fmtScore1(R.avg)}`);
-  return { release, releaseLabel, album, song, artist, left, right, stats };
+  const minis = [album && { label: 'ALBUM OF THE YEAR', d: album }, song && { label: 'SONG OF THE YEAR', d: song }, artist && { label: 'ARTIST OF THE YEAR', d: artist, round: true }].filter(Boolean);
+  return { eyebrow: 'MY YEAR IN MUSIC', release, releaseLabel, minis, left, right, stats };
+}
+// The K-pop tab's version: comeback of the year, the other K-pop picks, top comebacks and tracks
+function ycKpopData(y) {
+  const X = RCP.index(db), K = RCP.kpopYear(y, X), aw = rcAward(y), full = K.list.filter(d => !d.partial && d.score != null);
+  const pick = key => { const p = aw?.picks?.[key]; return p ? RCP.describe(RCP.CAT[key].kind, p.id, X) : null; };
+  const mine = pick('kComeback'), release = mine || full[0] || null;
+  const minis = [['kTitle', 'TITLE TRACK'], ['kBside', 'B-SIDE'], ['kMv', 'MUSIC VIDEO'], ['kPerf', 'PERFORMANCE'], ['kRookie', 'ROOKIE GROUP'], ['kBias', 'BIAS']]
+    .map(([k, label]) => { const d = pick(k); return d && { label: label + ' OF THE YEAR', d, round: RC_ROUND.has(RCP.CAT[k].kind) }; }).filter(Boolean);
+  const tracks = (X.byYear.get(y) || []).filter(al => X.kpop.has(al.artistId)).flatMap(al => X.tracksByAlbum.get(al.id) || []).filter(t => t.score != null)
+    .map(t => RCP.describe('track', t.id, X)).sort((a, b) => b.score - a.score);
+  const stats = [`${K.list.length} comeback${K.list.length === 1 ? '' : 's'}`, `${K.groups} artist${K.groups === 1 ? '' : 's'}`]; if (K.avg != null) stats.push(`avg ${fmtScore1(K.avg)}`);
+  return { eyebrow: 'MY YEAR IN K-POP', release, releaseLabel: mine ? 'COMEBACK OF THE YEAR' : 'TOP RATED COMEBACK', minis, stats,
+    left: { label: 'TOP COMEBACKS', rows: full.slice(0, 5).map(d => ({ title: d.title, sub: d.sub, meta: fmtScore1(d.score), img: d.cover })) },
+    right: { label: 'TOP TRACKS', rows: tracks.filter((d, i) => tracks.findIndex(x => x.artistId === d.artistId && CB.norm(x.title) === CB.norm(d.title)) === i).slice(0, 5).map(d => ({ title: d.title, sub: d.artistName, meta: fmtScore1(d.score), img: d.cover })) } };
 }
 
-async function ycDraw(y) {
+async function ycDraw(y, D) {
   await loadShareFonts();
-  const D = ycData(y), C = SHARE_C, W = 1080, PAD = 72;
+  const C = SHARE_C, W = 1080, PAD = 72;
   const css = getComputedStyle(document.documentElement);
   const bandC = s => { const k = s >= 8 ? '--score-top' : s > 5.5 ? '--score-mid' : s > 2 ? '--score-low' : '--score-bad'; return css.getPropertyValue(k).trim() || C.accent; };
   const img = u => shareImg(u);
-  const [relImg, albImg, songImg, artImg, ...listImgs] = await Promise.all([img(D.release?.cover), img(D.album?.cover), img(D.song?.cover), img(D.artist?.cover),
+  const nm = D.minis.length;
+  const [relImg, ...rest] = await Promise.all([img(D.release?.cover), ...D.minis.map(m => img(m.d.cover)),
     ...D.left.rows.map(r => img(r.img)), ...D.right.rows.map(r => img(r.img))]);
+  const minis = D.minis.map((m, i) => ({ ...m, im: rest[i] })), listImgs = rest.slice(nm);
   const leftImgs = listImgs.slice(0, D.left.rows.length), rightImgs = listImgs.slice(D.left.rows.length);
 
-  const minis = [D.album && { label: 'ALBUM OF THE YEAR', d: D.album, im: albImg }, D.song && { label: 'SONG OF THE YEAR', d: D.song, im: songImg }, D.artist && { label: 'ARTIST OF THE YEAR', d: D.artist, im: artImg, round: true }].filter(Boolean);
   const rows = Math.max(D.left.rows.length, D.right.rows.length);
   const H = PAD + 290 + (D.release ? 360 : 0) + Math.ceil(minis.length / 2) * 150 + (rows ? 70 + rows * 92 : 0) + PAD - 10;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -71,7 +87,7 @@ async function ycDraw(y) {
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   // Header: eyebrow, the year, a stats line
   ctx.textAlign = 'left'; ctx.fillStyle = C.text2; ctx.font = '400 22px "JetBrains Mono", monospace';
-  ctx.fillText('MY YEAR IN MUSIC', PAD, PAD + 26);
+  ctx.fillText(D.eyebrow, PAD, PAD + 26);
   ctx.fillStyle = C.accent; ctx.font = '700 168px "Schibsted Grotesk", sans-serif'; ctx.fillText(String(y), PAD - 6, PAD + 190);
   ctx.fillStyle = C.text2; ctx.font = '400 26px "JetBrains Mono", monospace'; ctx.fillText(D.stats.join('  ·  '), PAD, PAD + 240);
   let yy = PAD + 272;

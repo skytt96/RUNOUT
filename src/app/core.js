@@ -3,7 +3,7 @@ const ALBUM_TYPES = ['album','mini','ep','single','repackage','compilation','liv
 const ARTIST_KINDS = ['group','solo','band','duo','collective'];
 const COMMON_ROLES = ['leader','vocal','main vocal','rap','dance','visual','maknae','guitar','bass','drums','keys','production','songwriting'];
 
-let db = { schemaVersion:6, artists:[], albums:[], tracks:[], awards:[], artistNotes:{}, duelPools:[], festivals:[], festivalActs:[], festivalSlots:[], festivalBlocks:[], setReviews:[], trackedReleases:[], watchedArtists:[], spottedReleases:[] };
+let db = { schemaVersion:7, artists:[], albums:[], tracks:[], awards:[], artistNotes:{}, duelPools:[], festivals:[], festivalActs:[], festivalSlots:[], festivalBlocks:[], setReviews:[], trackedReleases:[], watchedArtists:[], spottedReleases:[], comebacks:[] };
 let settings = { spotifyClientId:'', spotifyClientSecret:'', spotifyMarket:'US', theme:'dark' };
 let state = { tab:'artists', artistId:null, albumId:null, artistSubTab:'disc', memberId:null, festivalId:null, festTab:'lineup', festDay:null };
 
@@ -24,8 +24,8 @@ function scoreBand(f){ return f>=8?'g':f>5.5?'y':f>2?'o':'r'; }
 function meterHTML(n,size){ const f=n==null||n===''?NaN:parseFloat(n); const band=isNaN(f)?'':scoreBand(f); let h=''; for(let i=1;i<=10;i++){ const lit=!isNaN(f)&&(i===10?f>=9.5:f>=i-0.25); h+='<i'+(lit?' class="'+band+'"':'')+'></i>'; } return '<span class="meter'+(size==='lg'?' meter-lg':'')+'" role="img" aria-label="'+(isNaN(f)?'Not rated':'Score '+f.toFixed(2)+' of 10')+'">'+h+'</span>'; }
 function liveMeter(inp){ const host=inp.closest('.track-row, .album-score-row'); const m=host&&host.querySelector('.meter'); if(!m) return; const v=inp.value===''?null:inp.value; m.outerHTML=meterHTML(v, m.classList.contains('meter-lg')?'lg':''); }
 // Paint every score number (text or input) in its meter band colour.
-const SCORE_NUM_SEL='.artist-avg > span, .album-score-main, .standout-score, .top-score, .st-big, .live-score, .rv-sl-score, .fest-card-avg, .lineup-score, .ss-score, .rank-manual';
-const SCORE_INPUT_SEL='.track-score-input, .album-score-input, .stats-score-input, .ss-input';
+const SCORE_NUM_SEL='.artist-avg > span, .album-score-main, .standout-score, .top-score, .st-big, .live-score, .rv-sl-score, .fest-card-avg, .lineup-score, .ss-score, .rank-manual, .cb-num';
+const SCORE_INPUT_SEL='.track-score-input, .album-score-input, .stats-score-input, .ss-input, .cb-in';
 function bandFor(raw){ const f=parseFloat(String(raw==null?'':raw).replace(',','.')); return isNaN(f)||f<0||f>10?null:scoreBand(f); }
 function paintScore(el){ const v=el.matches(SCORE_INPUT_SEL)?el.value:(el.firstChild&&el.firstChild.nodeType===3?el.firstChild.nodeValue:el.textContent); const b=bandFor(v)||(el.matches(SCORE_INPUT_SEL)?null:'n'); if(b){ if(el.dataset.band!==b) el.dataset.band=b; } else if(el.dataset.band) delete el.dataset.band; }
 function paintScores(root){ (root||document).querySelectorAll(SCORE_NUM_SEL+','+SCORE_INPUT_SEL).forEach(paintScore); }
@@ -109,7 +109,7 @@ async function loadDb(){
   try{
     db = await window.api.dbRead();
     db.artists=db.artists||[]; db.albums=db.albums||[]; db.tracks=db.tracks||[]; db.awards=RecapCore.migrateAwards(db.awards||[]); db.artistNotes=db.artistNotes||{}; db.duelPools=db.duelPools||[];
-    ['festivals','festivalActs','festivalSlots','festivalBlocks','setReviews','trackedReleases','watchedArtists','spottedReleases'].forEach(k=>{ db[k]=db[k]||[]; });
+    ['festivals','festivalActs','festivalSlots','festivalBlocks','setReviews','trackedReleases','watchedArtists','spottedReleases','comebacks'].forEach(k=>{ db[k]=db[k]||[]; });
   }catch{ toast('Could not read your library file.'); }
   try{ rdSnapshot(); }catch{}
 }

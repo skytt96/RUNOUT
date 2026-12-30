@@ -41,6 +41,7 @@ async function deleteArtist(id){
   (db.trackedReleases||[]).forEach(r=>{ if(r.artistId===id){ r.artistId=null; if(r.status==='added') r.albumId=null; } });
   (db.watchedArtists||[]).forEach(w=>{ if(w.artistId===id) w.artistId=null; });
   delete db.artistNotes[id];
+  ComebackCore.prune(db);
   if(state.artistId===id){ state.artistId=null; state.albumId=null; state.tab='artists'; }
   await saveDb(); render();
 }
@@ -131,6 +132,7 @@ async function deleteAlbum(id){
   if(!confirm('Delete this release and all its tracks?')) return;
   db.albums=db.albums.filter(x=>x.id!==id);
   db.tracks=db.tracks.filter(t=>t.albumId!==id);
+  ComebackCore.prune(db);
   state.albumId=null;
   await saveDb(); closeModal();
   document.getElementById('artist-tab-content')?.remove();
@@ -156,6 +158,7 @@ async function saveTrack(id,albumId){
 async function deleteTrack(id){
   if(!confirm('Delete this track?')) return;
   db.tracks=db.tracks.filter(x=>x.id!==id);
+  ComebackCore.prune(db);
   await saveDb(); render();
 }
 

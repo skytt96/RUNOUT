@@ -60,6 +60,7 @@ function renderAlbumViewInner(){
       ${al.note?`<div class="album-header-note">${esc(al.note)}</div>`:''}
     </div>
   </div>
+  ${cbCardHtml(al)}
   ${listenNudgeHtml(al)}
   <div class="section-label" id="tracks-label">Tracks</div>`;
 
@@ -134,7 +135,7 @@ function albumAvgHtml(al){
 }
 function updateAlbumAvgUi(albumId){
   const al=db.albums.find(x=>x.id===albumId), el=document.querySelector('.album-avg-wrap');
-  if(al&&el&&state.albumId===albumId) el.innerHTML=albumAvgHtml(al);
+  if(al&&el&&state.albumId===albumId){ el.innerHTML=albumAvgHtml(al); cbRefreshCard(); }
 }
 async function inlineScoreAlbum(id,raw){
   const al=db.albums.find(x=>x.id===id); if(!al) return;

@@ -6,6 +6,7 @@ function renderArtistViewInner(){
   const a=getArtist(state.artistId);
   const note=db.artistNotes?.[a.id];
   const hasMembers=(a.members||[]).length>0;
+  if(state.artistSubTab==='comebacks'&&!MC.isKpop(a)) state.artistSubTab='disc';
   const tab=state.artistSubTab||'disc';
 
   if(!document.getElementById('artist-tab-content')){
@@ -38,13 +39,14 @@ function renderArtistViewInner(){
       <div class="sub-tab" id="st-standouts" onclick="setArtistTab('standouts')">Standouts</div>
       <div class="sub-tab" id="st-ranking" onclick="setArtistTab('ranking')">Power Ranking</div>
       <div class="sub-tab" id="st-members" onclick="setArtistTab('members')">Members${hasMembers?` <span style="color:var(--text3);font-size:11px;">${a.members.length}</span>`:''}</div>
+      ${MC.isKpop(a)?`<div class="sub-tab" id="st-comebacks" onclick="setArtistTab('comebacks')">Comebacks</div>`:''}
       <div class="sub-tab" id="st-timeline" onclick="setArtistTab('timeline')">Timeline</div>
       ${liveSetsForArtist(a.id).length?`<div class="sub-tab" id="st-live" onclick="setArtistTab('live')">Live <span style="color:var(--text3);font-size:11px;">${liveSetsForArtist(a.id).length}</span></div>`:''}
     </div><div id="artist-tab-content"></div>`;
     root.innerHTML=h;
   }
 
-  ['disc','standouts','ranking','members','timeline','live'].forEach(t=>document.getElementById(`st-${t}`)?.classList.toggle('active',t===tab));
+  ['disc','standouts','ranking','members','comebacks','timeline','live'].forEach(t=>document.getElementById(`st-${t}`)?.classList.toggle('active',t===tab));
 
   const c=document.getElementById('artist-tab-content');
   if(tab==='disc') c.innerHTML=renderDiscography(a);
@@ -52,6 +54,7 @@ function renderArtistViewInner(){
   else if(tab==='members') c.innerHTML=renderMembers(a);
   else if(tab==='ranking') c.innerHTML=renderRanking(a);
   else if(tab==='live') c.innerHTML=renderLiveTab(a);
+  else if(tab==='comebacks'&&MC.isKpop(a)) c.innerHTML=renderComebacksTab(a);
   else c.innerHTML=renderTimeline(a);
 }
 function setArtistTab(t){ state.artistSubTab=t; state.memberId=null; renderArtistView(); }
