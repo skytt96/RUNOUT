@@ -28,6 +28,7 @@ function ycData(y) {
   let release = pick('release', 'album'), releaseLabel = 'RELEASE OF THE YEAR';
   if (!release && R.topReleases[0]) { release = R.topReleases[0]; releaseLabel = 'TOP RATED RELEASE'; }
   const song = pick('song', 'track'), artist = pick('artist', 'artist');
+  const albumPick = pick('album', 'album'), album = albumPick && albumPick.id !== release?.id ? albumPick : null;
   const L = _rc.lf[y]?.data || null, lib = L ? lfLib() : null;
   let left = null, right = null;
   if (L && L.total) {
@@ -41,7 +42,7 @@ function ycData(y) {
   if (L && L.total) stats.push(`${lfN(L.total)} scrobbles`);
   if (R.rated) stats.push(`${R.rated} release${R.rated === 1 ? '' : 's'} rated`);
   if (R.avg != null) stats.push(`avg ${fmtScore1(R.avg)}`);
-  return { release, releaseLabel, song, artist, left, right, stats };
+  return { release, releaseLabel, album, song, artist, left, right, stats };
 }
 
 async function ycDraw(y) {
@@ -50,13 +51,13 @@ async function ycDraw(y) {
   const css = getComputedStyle(document.documentElement);
   const bandC = s => { const k = s >= 8 ? '--score-top' : s > 5.5 ? '--score-mid' : s > 2 ? '--score-low' : '--score-bad'; return css.getPropertyValue(k).trim() || C.accent; };
   const img = u => shareImg(u);
-  const [relImg, songImg, artImg, ...listImgs] = await Promise.all([img(D.release?.cover), img(D.song?.cover), img(D.artist?.cover),
+  const [relImg, albImg, songImg, artImg, ...listImgs] = await Promise.all([img(D.release?.cover), img(D.album?.cover), img(D.song?.cover), img(D.artist?.cover),
     ...D.left.rows.map(r => img(r.img)), ...D.right.rows.map(r => img(r.img))]);
   const leftImgs = listImgs.slice(0, D.left.rows.length), rightImgs = listImgs.slice(D.left.rows.length);
 
-  const minis = [D.song && { label: 'SONG OF THE YEAR', d: D.song, im: songImg }, D.artist && { label: 'ARTIST OF THE YEAR', d: D.artist, im: artImg, round: true }].filter(Boolean);
+  const minis = [D.album && { label: 'ALBUM OF THE YEAR', d: D.album, im: albImg }, D.song && { label: 'SONG OF THE YEAR', d: D.song, im: songImg }, D.artist && { label: 'ARTIST OF THE YEAR', d: D.artist, im: artImg, round: true }].filter(Boolean);
   const rows = Math.max(D.left.rows.length, D.right.rows.length);
-  const H = PAD + 290 + (D.release ? 360 : 0) + (minis.length ? 150 : 0) + (rows ? 70 + rows * 92 : 0) + PAD - 10;
+  const H = PAD + 290 + (D.release ? 360 : 0) + Math.ceil(minis.length / 2) * 150 + (rows ? 70 + rows * 92 : 0) + PAD - 10;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   const square = (im, x, yy, s, round, r = 6) => {
@@ -92,14 +93,14 @@ async function ycDraw(y) {
   if (minis.length) {
     const colW = (W - PAD * 2 - 40) / 2;
     minis.forEach((m, i) => {
-      const x = PAD + i * (colW + 40), S = 96;
-      square(m.im, x, yy, S, m.round);
-      ctx.fillStyle = C.text3; ctx.font = '400 18px "JetBrains Mono", monospace'; ctx.fillText(m.label, x + S + 22, yy + 26);
-      ctx.fillStyle = C.text; ctx.font = '600 32px "Schibsted Grotesk", sans-serif'; ctx.fillText(fit(m.d.title, colW - S - 22), x + S + 22, yy + 64);
+      const x = PAD + (i % 2) * (colW + 40), S = 96, my = yy + Math.floor(i / 2) * 150;
+      square(m.im, x, my, S, m.round);
+      ctx.fillStyle = C.text3; ctx.font = '400 18px "JetBrains Mono", monospace'; ctx.fillText(m.label, x + S + 22, my + 26);
+      ctx.fillStyle = C.text; ctx.font = '600 32px "Schibsted Grotesk", sans-serif'; ctx.fillText(fit(m.d.title, colW - S - 22), x + S + 22, my + 64);
       const sub = m.d.sub ? m.d.sub.split(' · ')[0] : '';
-      if (sub) { ctx.fillStyle = C.text2; ctx.font = '400 22px "Instrument Sans", sans-serif'; ctx.fillText(fit(sub, colW - S - 22), x + S + 22, yy + 92); }
+      if (sub) { ctx.fillStyle = C.text2; ctx.font = '400 22px "Instrument Sans", sans-serif'; ctx.fillText(fit(sub, colW - S - 22), x + S + 22, my + 92); }
     });
-    yy += 150;
+    yy += Math.ceil(minis.length / 2) * 150;
   }
   // Two lists: Last.fm top artists / tracks (or top-rated releases / tracks without Last.fm)
   if (rows) {

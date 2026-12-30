@@ -7,7 +7,15 @@ const _rc = { year: null, lf: {}, lfFrom: null, lfInfoAsked: false, unratedAll: 
 
 const rcNow = () => new Date().getFullYear();
 const rcIdx = () => RCP.index(db);
-function rcEnabled() { const on = settings && Array.isArray(settings.recapCategories) ? settings.recapCategories : null; return RCP.CATS.filter(c => !on || on.includes(c.key)); }
+// Categories you switched off (new categories show up on their own). Older
+// settings stored the switched-on list instead; categories added since count as on.
+const RC_ADDED_LATER = ['album'];
+function rcEnabled() {
+  const off = settings && Array.isArray(settings.recapCategoriesOff) ? settings.recapCategoriesOff : null;
+  if (off) return RCP.CATS.filter(c => !off.includes(c.key));
+  const on = settings && Array.isArray(settings.recapCategories) ? settings.recapCategories : null;
+  return RCP.CATS.filter(c => !on || on.includes(c.key) || RC_ADDED_LATER.includes(c.key));
+}
 function rcAward(y, create) {
   let a = (db.awards || []).find(x => +x.year === +y);
   if (a && !a.picks) { const m = RCP.migrateAward(a); Object.keys(a).forEach(k => delete a[k]); Object.assign(a, m); }
@@ -227,7 +235,8 @@ function rcCategories() {
 }
 async function rcSaveCategories() {
   const keys = [...document.querySelectorAll('.rc-cat input:checked')].map(i => i.value);
-  settings.recapCategories = keys.length === RCP.CATS.length ? null : keys;
+  settings.recapCategoriesOff = RCP.CATS.map(c => c.key).filter(k => !keys.includes(k));
+  settings.recapCategories = null;
   try { await window.api.settingsWrite(settings); } catch {}
   closeModal(); renderAwardsView();
 }

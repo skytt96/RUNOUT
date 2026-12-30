@@ -11,6 +11,7 @@
   // suggest: 'score' = top-scored candidate, 'plays' = most played that year, null = never suggested.
   const CATS = [
     { key: 'release', label: 'Release of the year', kind: 'album', suggest: 'score' },
+    { key: 'album', label: 'Album of the year', kind: 'album', suggest: 'score' },
     { key: 'song', label: 'Song of the year', kind: 'track', suggest: 'score' },
     { key: 'artist', label: 'Artist of the year', kind: 'artist', suggest: 'score' },
     { key: 'rookie', label: 'Rookie of the year', kind: 'artist', suggest: 'score' },
@@ -22,6 +23,7 @@
   const CAT = Object.fromEntries(CATS.map(c => [c.key, c]));
   const RULE = {
     release: y => `Any release from ${y}`,
+    album: y => `Full-length albums from ${y}`,
     song: y => `Any track on a ${y} release`,
     artist: y => `Artists with a release in ${y}`,
     rookie: y => `Artists whose first release is from ${y}`,
@@ -109,6 +111,7 @@
     const X = I(libOrIdx), L = X.lib, o = opts || {};
     let out = [];
     if (key === 'release' || key === 'letdown') out = yearReleases(X, y).map(al => describe('album', al.id, X));
+    else if (key === 'album') out = yearReleases(X, y).filter(al => (al.type || 'album') === 'album').map(al => describe('album', al.id, X));
     else if (key === 'song') out = yearReleases(X, y).flatMap(al => (X.tracksByAlbum.get(al.id) || []).map(t => describe('track', t.id, X)));
     else if (key === 'artist' || key === 'rookie') {
       const ids = [...new Set(yearReleases(X, y).map(a => a.artistId))].filter(id => X.artistsById.has(id));
@@ -146,6 +149,7 @@
     if (key === 'rookie') { const f = X.firstYear.get(id); return f != null ? `First release is from ${f} — not a ${y} rookie` : `No release in ${y}`; }
     if (c.kind === 'artist') return `No release in ${y}`;
     if (key === 'liveSet') return d.year ? `Festival was in ${d.year}, not ${y}` : 'Festival has no dates';
+    if (key === 'album' && d.year === y) return `Not a full-length album (${d.type || 'no type'})`;
     return d.year ? `Released ${d.year}, not eligible for ${y}` : `No release date, not eligible for ${y}`;
   }
 
