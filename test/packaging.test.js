@@ -14,6 +14,7 @@ test('every required file exists and ships', () => {
   while (todo.length) {
     const f = todo.pop(); if (seen.has(f)) continue; seen.add(f);
     assert.ok(fs.existsSync(f), `${rel(f)} is missing`);
+    if (rel(f) === 'package.json') continue;   // always shipped by electron-builder
     assert.ok(covered(rel(f)), `${rel(f)} is not in build.files`);
     for (const [, r] of fs.readFileSync(f, 'utf8').matchAll(/require\('(\.[^']+)'\)/g)) todo.push(path.resolve(path.dirname(f), r));
   }

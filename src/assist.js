@@ -9,8 +9,7 @@ function unlinkedArtists() { return db.artists.filter(a => !a.spotifyId).sort((a
 
 async function openBulkLink() {
   const list = unlinkedArtists();
-  if (!list.length) { toast('All your artists are linked to Spotify'); return; }
-  if (!settings.spotifyClientId) { toast('Add your Spotify Client ID in Settings first'); return; }
+  if (!list.length) { toast('All your artists are linked'); return; }
   const token = {};
   _link = { token, rows: list.map(a => ({ artistId: a.id, cands: [], pick: '', on: false, status: 'pending' })), done: 0, total: list.length };
   renderBulkLink();
@@ -50,7 +49,7 @@ function bulkLinkRowHtml(row, i) {
     ambiguous: '<span class="bl-st warn">Several artists share this name — check</span>',
     loose: '<span class="bl-st warn">Not an exact name match — check</span>',
     taken: '<span class="bl-st warn">Already linked to another artist</span>',
-    none: '<span class="bl-st">No results on Spotify</span>',
+    none: '<span class="bl-st">No results on '+catName()+'</span>',
     error: `<span class="bl-st warn">${esc(row.error || 'Search failed')}</span>`
   };
   const select = row.cands.length ? `<select onchange="bulkLinkPick(${i},this.value)">
@@ -73,9 +72,9 @@ function renderBulkLink() {
   const keep = mr.querySelector('.bl-list')?.scrollTop || 0;
   const nOn = L.rows.filter(r => r.on && r.pick).length;
   mr.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeBulkLink()"><div class="modal modal-wide">
-    <div class="modal-title">Link artists to Spotify</div>
+    <div class="modal-title">Link artists to ${catName()}</div>
     <div class="form-hint" style="margin-bottom:12px">Linking lets RUNOUT watch for new releases, sync discographies and match Now Playing exactly. Exact name matches are ticked for you; check the rest. Your names, images and scores are not changed${L.rows.some(r => !getArtist(r.artistId)?.image) ? ' (artists without an image get Spotify\'s)' : ''}.</div>
-    <div class="bl-progress">${L.done < L.total ? `Searching Spotify… ${L.done} / ${L.total}` : `${L.total} unlinked artist${L.total === 1 ? '' : 's'} checked`}</div>
+    <div class="bl-progress">${L.done < L.total ? `Searching ${catName()}… ${L.done} / ${L.total}` : `${L.total} unlinked artist${L.total === 1 ? '' : 's'} checked`}</div>
     <div class="bl-list">${L.rows.map(bulkLinkRowHtml).join('')}</div>
     <div class="form-actions"><button class="btn" onclick="closeBulkLink()">Cancel</button>
       <button class="btn btn-accent" ${nOn ? '' : 'disabled'} onclick="applyBulkLink()"><i class="ti ti-link"></i> Link ${nOn} artist${nOn === 1 ? '' : 's'}</button></div>
@@ -86,12 +85,12 @@ function bulkLinkPick(i, id) {
   const row = _link.rows[i]; row.pick = id;
   const taken = db.artists.some(a => a.spotifyId === id) || _link.rows.some((r, j) => j !== i && r.on && r.pick === id);
   row.on = !!id && !taken;
-  if (taken) toast('That Spotify artist is already linked to another artist');
+  if (taken) toast('That '+catName()+' artist is already linked to another artist');
   renderBulkLink();
 }
 function bulkLinkToggle(i, on) {
   const row = _link.rows[i];
-  if (on && _link.rows.some((r, j) => j !== i && r.on && r.pick === row.pick)) { toast('Another row already links to that Spotify artist'); renderBulkLink(); return; }
+  if (on && _link.rows.some((r, j) => j !== i && r.on && r.pick === row.pick)) { toast('Another row already links to that '+catName()+' artist'); renderBulkLink(); return; }
   row.on = on && !!row.pick; renderBulkLink();
 }
 function closeBulkLink() { _link = null; closeModal(); }
@@ -108,7 +107,7 @@ async function applyBulkLink() {
   }
   await saveDb(); closeBulkLink();
   render();
-  toast(n ? `Linked ${n} artist${n === 1 ? '' : 's'} to Spotify` : 'Nothing linked');
+  toast(n ? `Linked ${n} artist${n === 1 ? '' : 's'} to ${catName()}` : 'Nothing linked');
 }
 
 // ─── 3. Paste a festival lineup ──────────────────────────────────────────────
@@ -130,7 +129,7 @@ function openLineupPaste(festId) {
   _lp = { festId, stage: 'paste' };
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeLineupPaste()"><div class="modal modal-wide">
     <div class="modal-title">Paste lineup</div>
-    <div class="form-hint" style="margin-bottom:10px">One act per line, or a comma-separated list straight from the announcement. Each name is matched to your library and Spotify, and you review the matches before anything is added.</div>
+    <div class="form-hint" style="margin-bottom:10px">One act per line, or a comma-separated list straight from the announcement. Each name is matched to your library and ${catName()}, and you review the matches before anything is added.</div>
     <div class="form-row"><textarea id="lp-text" rows="10" placeholder="LE SSERAFIM&#10;aespa&#10;Fred again..&#10;…"></textarea></div>
     <div class="form-actions"><button class="btn" onclick="closeLineupPaste()">Cancel</button>
       <button class="btn btn-accent" onclick="lineupPasteMatch()"><i class="ti ti-search"></i> Match acts</button></div>
@@ -153,11 +152,9 @@ async function lineupPasteMatch() {
   });
   L.total = L.rows.filter(r => r.status === 'pending').length; L.done = 0;
   renderLineupPaste();
-  const canSearch = !!settings.spotifyClientId;
   for (const row of L.rows) {
     if (row.status !== 'pending') continue;
     if (!_lp || _lp.token !== token) return;
-    if (!canSearch) { row.status = 'plain'; row.pick = 'plain'; L.done++; continue; }
     let res; try { res = await window.api.spotifySearchArtist(row.name); } catch (e) { res = { ok: false }; }
     if (!_lp || _lp.token !== token) return;
     const rk = res.ok ? NpCore.rankArtistCandidates(row.name, res.data) : { ordered: [], exact: false };
@@ -173,19 +170,19 @@ function lineupRowHtml(row, i) {
   const ST = {
     pending: '<span class="bl-st">Searching…</span>',
     lib: '<span class="bl-st ok">In your library</span>',
-    exact: '<span class="bl-st ok">Found on Spotify</span>',
-    ambiguous: '<span class="bl-st warn">Several Spotify artists share this name — check</span>',
+    exact: '<span class="bl-st ok">Found on '+catName()+'</span>',
+    ambiguous: '<span class="bl-st warn">Several '+catName()+' artists share this name — check</span>',
     loose: '<span class="bl-st warn">No exact match — added as a plain name unless you pick one</span>',
-    none: '<span class="bl-st">Not found on Spotify — added as a plain name</span>',
+    none: '<span class="bl-st">Not found on '+catName()+' — added as a plain name</span>',
     plain: '<span class="bl-st">Added as a plain name</span>',
-    error: '<span class="bl-st warn">Spotify search failed — added as a plain name</span>',
+    error: '<span class="bl-st warn">'+catName()+' search failed — added as a plain name</span>',
     dup: '<span class="bl-st">Already in the lineup</span>'
   };
   const c = row.cands.find(x => x.spotifyId === row.pick);
   const img = row.pick === 'lib' && row.lib?.image ? row.lib.image : (c?.imageMd || c?.image || '');
   const opts = [
     row.lib ? `<option value="lib" ${row.pick === 'lib' ? 'selected' : ''}>${esc(row.lib.name)} · your library</option>` : '',
-    ...row.cands.map(x => `<option value="${x.spotifyId}" ${x.spotifyId === row.pick ? 'selected' : ''}>${esc(x.name)} · Spotify${x.followers ? ` · ${Number(x.followers).toLocaleString('da-DK')} followers` : ''}${(x.genres || []).length ? ` · ${esc(x.genres.slice(0, 2).join(', '))}` : ''}</option>`),
+    ...row.cands.map(x => `<option value="${x.spotifyId}" ${x.spotifyId === row.pick ? 'selected' : ''}>${esc(x.name)} · ${catName()}${x.followers ? ` · ${Number(x.followers).toLocaleString('da-DK')} followers` : ''}${(x.genres || []).length ? ` · ${esc(x.genres.slice(0, 2).join(', '))}` : ''}</option>`),
     `<option value="plain" ${row.pick === 'plain' ? 'selected' : ''}>“${esc(row.name)}” as a plain name</option>`
   ].join('');
   return `<div class="bl-row ${row.on ? 'on' : ''}">
@@ -204,7 +201,7 @@ function renderLineupPaste() {
   const busy = L.done < L.total;
   mr.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeLineupPaste()"><div class="modal modal-wide">
     <div class="modal-title">Paste lineup — review</div>
-    <div class="bl-progress">${busy ? `Searching Spotify… ${L.done} / ${L.total}` : `${L.rows.length} act${L.rows.length === 1 ? '' : 's'} found in your text`}</div>
+    <div class="bl-progress">${busy ? `Searching ${catName()}… ${L.done} / ${L.total}` : `${L.rows.length} act${L.rows.length === 1 ? '' : 's'} found in your text`}</div>
     <div class="bl-list">${L.rows.map(lineupRowHtml).join('')}</div>
     <div class="form-actions"><button class="btn" onclick="openLineupPaste('${L.festId}')">Back</button><button class="btn" onclick="closeLineupPaste()">Cancel</button>
       <button class="btn btn-accent" ${n && !busy ? '' : 'disabled'} onclick="applyLineupPaste()"><i class="ti ti-plus"></i> Add ${n} act${n === 1 ? '' : 's'}</button></div>
@@ -272,7 +269,7 @@ function renderTagSync() {
   const keep = mr.querySelector('.bl-list')?.scrollTop || 0;
   const busy = T.done < T.total;
   const nOn = T.rows.filter(r => r.on && r.picked.size).length;
-  const ST = { pending: 'Checking Spotify…', have: 'Already has all of Spotify\'s genres', none: 'Spotify lists no genres for this artist', error: 'Spotify didn\'t answer' };
+  const ST = { pending: 'Checking '+catName()+'…', have: 'Already has all of '+catName()+'\'s genres', none: catName()+' lists no genres for this artist', error: catName()+' didn\'t answer' };
   const rows = T.rows.map((r, i) => {
     const a = getArtist(r.artistId);
     const cur = (a.tags || []).map(t => `<span class="tag-chip plain">${esc(t)}</span>`).join('') || '<span class="bl-st" style="display:inline">no tags</span>';
@@ -286,11 +283,11 @@ function renderTagSync() {
     </div>`;
   }).join('');
   mr.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeTagSync()"><div class="modal modal-wide">
-    <div class="modal-title">Genre tags from Spotify</div>
+    <div class="modal-title">Genre tags from ${catName()}</div>
     ${tagVariantGroups().length ? `<div class="listen-nudge" style="margin:0 0 12px"><i class="ti ti-wand"></i><span>${tagVariantGroups().length} of your tags exist in several spellings (e.g. ${esc(tagVariantGroups()[0].variants.map(v => v.tag).join(' / '))}).</span><button class="btn btn-sm btn-accent" onclick="closeTagSync();openTagCleanup()">Clean up</button></div>` : ''}
-    <div class="form-hint" style="margin-bottom:10px">Adds Spotify's genres as tags. Nothing is removed or renamed, and a genre you already have in another spelling (k-pop / kpop) is skipped. Click a genre to leave it out.</div>
+    <div class="form-hint" style="margin-bottom:10px">Adds ${catName()}'s genres as tags. Nothing is removed or renamed, and a genre you already have in another spelling (k-pop / kpop) is skipped. Click a genre to leave it out.</div>
     <div class="np-recent-hd" style="margin-bottom:8px">
-      <div class="bl-progress" style="margin:0">${busy ? `Checking Spotify… ${T.done} / ${T.total}` : `${T.total} artist${T.total === 1 ? '' : 's'} checked`}${T.unlinked ? ` · ${T.unlinked} not linked to Spotify — <span class="np-link" onclick="closeTagSync();openBulkLink()">link them first</span>` : ''}</div>
+      <div class="bl-progress" style="margin:0">${busy ? `Checking ${catName()}… ${T.done} / ${T.total}` : `${T.total} artist${T.total === 1 ? '' : 's'} checked`}${T.unlinked ? ` · ${T.unlinked} not linked to ${catName()} — <span class="np-link" onclick="closeTagSync();openBulkLink()">link them first</span>` : ''}</div>
       <div class="theme-switch-group">
         <button class="theme-switch-btn ${T.scope === 'untagged' ? 'on' : ''}" onclick="openTagSync('untagged')">Untagged · ${T.nUntagged}</button>
         <button class="theme-switch-btn ${T.scope === 'all' ? 'on' : ''}" onclick="openTagSync('all')">All linked · ${T.nLinked}</button>

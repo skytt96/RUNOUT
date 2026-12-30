@@ -13,7 +13,7 @@ function openModal(type,id='',parentId=''){
     _pickedTags=[...(a?.tags||[])];
     inner=`<div class="modal-title">${a?'Edit':'Add'} artist</div>
       <div class="form-row">
-        <label class="form-label">Search Spotify for image</label>
+        <label class="form-label">Search ${catName()} for image</label>
         <div style="display:flex;gap:8px;"><input type="search" id="f-artist-q" placeholder="${esc(a?.name||'Artist name...')}" oninput="artistSearchAsYouType(false)"><button class="btn btn-sm" onclick="searchArtist()"><i class="ti ti-search"></i></button></div>
         <div id="artist-results"></div>
       </div>
@@ -41,7 +41,7 @@ function openModal(type,id='',parentId=''){
   } else if(type==='linkArtist'){
     const a=getArtist(id);
     _pickedTags=[...(a.tags||[])];
-    inner=`<div class="modal-title">Link artist to Spotify</div>
+    inner=`<div class="modal-title">Link artist to ${catName()}</div>
       <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">Links ${esc(a.name)} so you can sync their full discography. Existing releases and scores are untouched.</div>
       <div class="form-row">
         <div style="display:flex;gap:8px;"><input type="search" id="f-artist-q" value="${esc(a.name)}"><button class="btn btn-sm" onclick="searchArtist()"><i class="ti ti-search"></i></button></div>
@@ -89,7 +89,7 @@ function openModal(type,id='',parentId=''){
     const a=getArtist(artistId);
     inner=`<div class="modal-title">${al?'Edit':'Add'} release</div>
       <div class="form-row">
-        <label class="form-label">Search Spotify</label>
+        <label class="form-label">Search ${catName()}</label>
         <div style="display:flex;gap:8px;"><input type="search" id="f-spotify-q" placeholder="${esc(a?.name||'Artist')} release name..."><button class="btn btn-sm" onclick="searchSpotify()"><i class="ti ti-search"></i></button></div>
         <div id="spotify-results"></div>
       </div>
@@ -143,7 +143,7 @@ function openModal(type,id='',parentId=''){
 
   } else if(type==='linkSpotify'){
     const al=db.albums.find(x=>x.id===id);
-    inner=`<div class="modal-title">Link to Spotify</div>
+    inner=`<div class="modal-title">Link to ${catName()}</div>
       <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">Attaches cover art, links and track URIs. Scores, notes and standout flags are untouched.</div>
       <div class="form-row">
         <div style="display:flex;gap:8px;"><input type="search" id="f-spotify-q" placeholder="${esc(al?.title||'Release name...')}"><button class="btn btn-sm" onclick="searchSpotify()"><i class="ti ti-search"></i></button></div>

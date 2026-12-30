@@ -36,7 +36,7 @@ function prInput(np, now) {
       const playing = np && np.playing ? runMapSp(np.track) : null;
       const scored = order.filter(id => runScoreOf(id) != null).length;
       const n = playing ? order.indexOf(playing) + 1 : Math.min(scored + 1, order.length);
-      run = { title: al.title, cover: al.cover || '', url: al.spotifyId ? `https://open.spotify.com/album/${al.spotifyId}` : null,
+      run = { title: al.title, cover: al.cover || '', url: al.spotifyId && !isDz(al.spotifyId) ? `https://open.spotify.com/album/${al.spotifyId}` : null,
         n, total: order.length, avg: RUNC.suggest(order.map(runScoreOf)), startedAt: _run.s.started || null };
     }
   }

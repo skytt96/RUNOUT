@@ -22,12 +22,13 @@ function renderSettingsView(){
     <div class="settings-section">
       <div class="settings-section-title">Spotify</div>
       <div class="settings-row-hint" style="margin-bottom:14px;">
-        Used to search releases, pull cover art, sync discographies, and generate app links.
+        Optional. Without a key, RUNOUT looks up artists, releases and new music on Deezer, which needs no account.
+        With one it uses Spotify instead, and you can log in for Now Playing, Album Run and playlists.
         Create a free app at <a href="https://developer.spotify.com/dashboard" style="color:var(--accent);">developer.spotify.com/dashboard</a>.
-        Add <b style="font-family:var(--mono);">http://127.0.0.1:43117/callback</b> as a Redirect URI — it's only used when you log in to create festival playlists.
+        Add <b style="font-family:var(--mono);">http://127.0.0.1:43117/callback</b> as a Redirect URI — it's only used when you log in.
       </div>
       <div class="form-row"><label class="form-label">Client ID</label><input type="text" id="s-client-id" value="${esc(settings.spotifyClientId)}" autocomplete="off"></div>
-      <div class="form-row"><label class="form-label">Client Secret</label><input type="password" id="s-client-secret" value="${esc(settings.spotifyClientSecret)}" autocomplete="off"></div>
+      <div class="form-row"><label class="form-label">Client Secret <span style="color:var(--text3)">(can stay empty if you log in below)</span></label><input type="password" id="s-client-secret" value="${esc(settings.spotifyClientSecret)}" autocomplete="off"></div>
       <div class="form-row"><label class="form-label">Market</label><input type="text" id="s-market" value="${esc(settings.spotifyMarket)}" placeholder="US, DK, KR..." style="max-width:120px;"></div>
       <div class="form-actions" style="justify-content:flex-start;">
         <button class="btn btn-accent" onclick="saveSpotifySettings()">Save</button>
@@ -37,7 +38,7 @@ function renderSettingsView(){
       <div class="settings-row" style="margin-top:14px;border-top:1px solid var(--border);">
         <div>
           <div class="settings-row-label">Spotify account</div>
-          <div class="settings-row-hint" id="sp-account-hint">${settings.spotifyLoggedIn?`Logged in as ${esc(settings.spotifyUserName||'you')}. Used for festival prep playlists and Now Playing.${settings.spotifyPlaybackOk?'':' <b>Log in again once</b> to allow Now Playing to see what you play.'}`:'Not logged in. Log in to let RUNOUT create festival prep playlists in your account.'}</div>
+          <div class="settings-row-hint" id="sp-account-hint">${settings.spotifyLoggedIn?`Logged in as ${esc(settings.spotifyUserName||'you')}. Used for Now Playing, Album Run and playlists.${settings.spotifyPlaybackOk?'':' <b>Log in again once</b> to allow Now Playing to see what you play.'}`:'Not logged in. Log in to see what you play and create playlists.'}</div>
         </div>
         ${settings.spotifyLoggedIn
           ?`<button class="btn btn-sm btn-ghost" onclick="spotifyLogoutSettings()"><i class="ti ti-logout"></i> Log out</button>`
@@ -143,7 +144,7 @@ async function spotifyLoginSettings(){
   const r=await window.api.spotifyLogin();
   settings=await window.api.settingsRead();
   if(r.ok) toast(`Logged in as ${r.name}`); else toast(r.error||'Login failed',5000);
-  renderSettingsView(); npPoll();
+  renderSettingsView(); npPoll(); checkSpotify();
 }
 async function spotifyLogoutSettings(){
   await window.api.spotifyLogout(); settings=await window.api.settingsRead(); renderSettingsView(); npPoll(); toast('Logged out of Spotify');
@@ -154,7 +155,7 @@ async function testSpotifySettings(){
   const el=document.getElementById('settings-spotify-status');
   el.textContent='Testing…'; el.style.color='var(--text3)';
   const r=await window.api.spotifyHealth();
-  if(r.ok){ el.textContent='Connected ✓'; el.style.color='var(--green)'; }
+  if(r.ok){ el.textContent=r.data?.source==='deezer'?'No key set — using Deezer ✓':'Connected ✓'; el.style.color='var(--green)'; }
   else { el.textContent=r.error||'Connection failed'; el.style.color='var(--accent)'; }
 }
 

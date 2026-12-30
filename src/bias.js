@@ -33,7 +33,7 @@ async function wdFill(artistId, fresh) {
   if (!document.querySelector('#modal-root .modal')) return;   // closed meanwhile
   if (!r.ok || !r.data.groupId) {
     mr.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)wdFillDone()"><div class="modal"><div class="modal-title">Members of ${esc(a.name)}</div>
-      <p style="font-size:13px;color:var(--text2);">${r.ok ? `${esc(a.name)} isn't on Wikidata yet, or isn't linked to its Spotify page there.` : esc(r.error)}</p>
+      <p style="font-size:13px;color:var(--text2);">${r.ok ? `${esc(a.name)} isn't on Wikidata yet, or isn't linked to its artist page there.` : esc(r.error)}</p>
       <p style="font-size:12px;color:var(--text3);">You can still add members by hand.</p>
       <div class="form-actions"><button class="btn" onclick="wdFillDone()">Close</button>${r.ok ? '' : `<button class="btn" onclick="wdFill('${a.id}',true)">Try again</button>`}
         <button class="btn btn-accent" onclick="closeModal();openModal('member','','${a.id}')"><i class="ti ti-plus"></i> Add member</button></div></div></div>`;
@@ -63,7 +63,7 @@ function wdRenderReview() {
         <input type="text" class="wd-real" value="${esc(r.realName || '')}" oninput="wdSet(${i},'realName',this.value)" placeholder="Real name">
         <div class="wd-status">${statusChip(r)}${former && r.match && r.match.active !== false ? `<label class="check-row wd-inactive"><input type="checkbox" ${r.markInactive ? 'checked' : ''} onchange="wdSet(${i},'markInactive',this.checked)"> Mark inactive</label>` : ''}</div>
       </div>`; }).join('')}</div>
-    <div class="wd-credit">Member data: Wikidata · photos: Wikimedia Commons${F.rows.some(r => r.found.imageFrom === 'spotify') ? ' and Spotify' : ''}${F.cached ? ` · <a href="#" onclick="event.preventDefault();wdFill('${a.id}',true)">look up again</a>` : ''}</div>
+    <div class="wd-credit">Member data: Wikidata · photos: Wikimedia Commons${F.rows.some(r => r.found.imageFrom === 'spotify') ? ' and Spotify' : F.rows.some(r => r.found.imageFrom === 'deezer') ? ' and Deezer' : ''}${F.cached ? ` · <a href="#" onclick="event.preventDefault();wdFill('${a.id}',true)">look up again</a>` : ''}</div>
     <div class="form-actions"><button class="btn" onclick="wdFillDone()">Cancel</button>
       <button class="btn btn-accent" onclick="wdApply()">${n ? `Add ${n} member${n === 1 ? '' : 's'}` : 'Save'}</button></div>
   </div></div>`;

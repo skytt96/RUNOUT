@@ -74,7 +74,7 @@
         items.push({
           spotifyId: t.spotifyId,
           title: t.title,
-          uri: t.uri || (t.spotifyId ? 'spotify:track:' + t.spotifyId : null),
+          uri: t.uri || (t.spotifyId && !/^dz:/.test(t.spotifyId) ? 'spotify:track:' + t.spotifyId : null),
           durationMs: t.durationMs || 0,
           num: t.num || 0,
           disc: t.disc || 1,

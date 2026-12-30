@@ -264,7 +264,7 @@ function renderLineup(f) {
     : (FC.PRI_RANK[x.priority || 'unset'] - FC.PRI_RANK[y.priority || 'unset']) || ((sc(y) ?? -1) - (sc(x) ?? -1)) || x.name.localeCompare(y.name));
   const chip = (k, l) => `<button class="seg-btn ${lineupFilter.pri === k ? 'on' : ''}" onclick="lineupFilter.pri='${k}';rerenderFest()">${l} <span class="seg-n">${counts[k] || 0}</span></button>`;
   let h = `<div class="lineup-add">
-      <input type="search" id="la-q" placeholder="Add an act — search Spotify or your library" onkeydown="if(event.key==='Enter')lineupSearch()" oninput="lineupLocalHints()">
+      <input type="search" id="la-q" placeholder="Add an act — search ${catName()} or your library" onkeydown="if(event.key==='Enter')lineupSearch()" oninput="lineupLocalHints()">
       <button class="btn btn-accent" onclick="lineupSearch()"><i class="ti ti-search"></i> Search</button>
       <button class="btn" onclick="openLineupPaste('${f.id}')" title="Paste a whole lineup announcement"><i class="ti ti-clipboard-text"></i> Paste lineup</button>
     </div>
@@ -296,7 +296,7 @@ function lineupRow(f, a) {
     <div class="lineup-score" title="Your album average">${score != null ? fmtScore(score) : ''}</div>
     <div class="seg pri-seg">${FEST_PRI.map(p => `<button class="seg-btn pri-btn-${p} ${pri === p ? 'on' : ''}" onclick="setActPriority('${a.id}','${p}')">${FC.PRI_LABEL[p]}</button>`).join('')}</div>
     <div class="lineup-actions">
-      ${sp ? `<button class="icon-btn" title="Open in Spotify" onclick="window.api.openExternal('spotify:artist:${esc(sp)}')"><i class="ti ti-brand-spotify"></i></button>` : ''}
+      ${sp ? srcOpenBtn('artist', sp) : ''}
       <button class="icon-btn" title="Edit" onclick="openActModal('${a.id}')"><i class="ti ti-edit"></i></button>
     </div>
   </div>`;
@@ -322,12 +322,9 @@ async function lineupSearch() {
   const el = document.getElementById('la-results');
   const lib = db.artists.filter(a => a.name.toLowerCase().includes(q)).slice(0, 5);
   el.innerHTML = lineupResultsHtml(f, lib, 'loading', raw);
-  let sp = [];
-  if (settings.spotifyClientId) {
-    const r = await window.api.spotifySearchArtist(raw);
-    sp = r.ok ? r.data : [];
-    if (!r.ok) toast(r.error || 'Spotify search failed');
-  }
+  const r = await window.api.spotifySearchArtist(raw);
+  const sp = r.ok ? r.data : [];
+  if (!r.ok) toast(r.error || catName()+' search failed');
   window._laSpotify = sp;
   el.innerHTML = lineupResultsHtml(f, lib, sp, raw);
 }
@@ -340,15 +337,15 @@ function lineupResultsHtml(f, lib, sp, raw) {
       <div class="sr-info"><div class="sr-title">${esc(a.name)}</div><div class="sr-meta">In your library${artistAvg(a.id) != null ? ' · ' + fmtScore(artistAvg(a.id)) + ' avg' : ''}${dup ? ' · already in lineup' : ''}</div></div>
       ${dup ? '' : '<i class="ti ti-plus sr-add"></i>'}</div>`;
   }).join('');
-  const spRows = sp === 'loading' ? `<div class="search-loading">Searching Spotify…</div>` : (sp || []).map((x, i) => {
+  const spRows = sp === 'loading' ? `<div class="search-loading">Searching ${catName()}…</div>` : (sp || []).map((x, i) => {
     const dup = have.some(a => actSpotifyId(a) === x.spotifyId);
     return `<div class="spotify-result ${dup ? 'is-dup' : ''}" onclick="${dup ? '' : `addActFromSpotify(${i})`}">
       <div class="sr-thumb round">${x.imageMd ? `<img src="${esc(x.imageMd)}" alt="">` : '<i class="ti ti-user"></i>'}</div>
-      <div class="sr-info"><div class="sr-title">${esc(x.name)}</div><div class="sr-meta">Spotify${(x.genres || []).length ? ' · ' + esc(x.genres.slice(0, 2).join(', ')) : ''}${dup ? ' · already in lineup' : ''}</div></div>
+      <div class="sr-info"><div class="sr-title">${esc(x.name)}</div><div class="sr-meta">${catName()}${(x.genres || []).length ? ' · ' + esc(x.genres.slice(0, 2).join(', ')) : ''}${dup ? ' · already in lineup' : ''}</div></div>
       ${dup ? '' : '<i class="ti ti-plus sr-add"></i>'}</div>`;
   }).join('');
   const plain = `<div class="spotify-result" onclick="addActPlain()"><div class="sr-thumb"><i class="ti ti-letter-case"></i></div>
-    <div class="sr-info"><div class="sr-title">Add "${esc(raw)}" as a plain name</div><div class="sr-meta">No Spotify link — you can link it later</div></div><i class="ti ti-plus sr-add"></i></div>`;
+    <div class="sr-info"><div class="sr-title">Add "${esc(raw)}" as a plain name</div><div class="sr-meta">No ${catName()} link — you can link it later</div></div><i class="ti ti-plus sr-add"></i></div>`;
   return `<div class="spotify-results la-results">${libRows}${spRows}${plain}</div>`;
 }
 function newAct(f, fields) {
@@ -1222,7 +1219,7 @@ function playlistActs(f) {
 }
 async function tracksForAct(a, n) {
   const art = actArtist(a);
-  const uriOf = t => t.spotifyUri || (t.spotifyId ? `spotify:track:${t.spotifyId}` : null);
+  const uriOf = t => t.spotifyUri || (t.spotifyId && !isDz(t.spotifyId) ? `spotify:track:${t.spotifyId}` : null);
   if (art) {
     const pool = getPool(art.id);
     if (pool && (pool.history || []).length) {

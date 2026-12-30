@@ -66,18 +66,16 @@ function renderReleasesView() {
   const spotted = (db.spottedReleases || []).filter(s => s.status === 'new').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const upFlat = upcoming.filter(flat);
   const nUp = upcoming.length;
-  const hasSp = !!settings.spotifyClientId;
 
   let h = `<div class="page-header"><div>
       <div class="fest-eyebrow">${nUp} upcoming · ${out.length} out · ${ready.length + suggest.length + spotted.length} ready to add</div>
       <div class="page-title">Releases</div></div>
     <div class="page-actions">
       <button class="btn btn-sm btn-ghost" onclick="openRelPaste()"><i class="ti ti-clipboard-text"></i> Paste</button>
-      <button class="btn btn-sm" onclick="checkReleases(true)" ${_rel.checking || !hasSp ? 'disabled' : ''}><i class="ti ti-refresh"></i> ${_rel.checking ? 'Checking…' : 'Check now'}</button>
+      <button class="btn btn-sm" onclick="checkReleases(true)" ${_rel.checking ? 'disabled' : ''}><i class="ti ti-refresh"></i> ${_rel.checking ? 'Checking…' : 'Check now'}</button>
     </div></div>`;
-  h += `<div class="rel-status">${!hasSp ? 'Spotify isn\'t set up — add your Client ID in Settings to check releases.'
-    : _rel.error ? `<span class="pm-bad">Last check failed: ${esc(_rel.error)}</span>`
-    : `Last Spotify check ${_rel.lastCheck ? ago(_rel.lastCheck) + ' (' + hhmm(_rel.lastCheck) + ')' : 'not run yet'}${_rel.banner ? ` · <b>${esc(_rel.banner)}</b>` : ''}`}</div>`;
+  h += `<div class="rel-status">${_rel.error ? `<span class="pm-bad">Last check failed: ${esc(_rel.error)}</span>`
+    : `Last ${catName()} check ${_rel.lastCheck ? ago(_rel.lastCheck) + ' (' + hhmm(_rel.lastCheck) + ')' : 'not run yet'}${_rel.banner ? ` · <b>${esc(_rel.banner)}</b>` : ''}`}</div>`;
   h += renderQuickAdd();
 
   if (ready.length || suggest.length || spotted.length) {
@@ -86,9 +84,9 @@ function renderReleasesView() {
     if (spotted.length) h += `<div class="rel-sub">Spotted from artists you watch</div>` + spotted.map(relSpottedRow).join('');
     h += `</div>`;
   }
-  h += `<div class="rel-sec"><div class="section-label">02 / Out now, not on Spotify yet · ${waiting.length}</div>`;
+  h += `<div class="rel-sec"><div class="section-label">02 / Out now, not on ${catName()} yet · ${waiting.length}</div>`;
   h += waiting.length ? waiting.sort((a, b) => RC.sortKey(b).localeCompare(RC.sortKey(a))).map(r => relRow(r, today, 'out')).join('')
-    : `<div class="rel-empty">Nothing waiting. Releases move here when their date passes and Spotify doesn't have them yet.</div>`;
+    : `<div class="rel-empty">Nothing waiting. Releases move here when their date passes and ${catName()} doesn't have them yet.</div>`;
   h += `</div>`;
   h += `<div class="rel-sec"><div class="section-label">03 / Upcoming · ${nUp}</div>`;
   if (!nUp) h += `<div class="rel-empty">No upcoming releases. Add one above when a comeback is announced.</div>`;
@@ -128,7 +126,7 @@ function relRow(r, today, kind) {
     <div class="lineup-main">
       <div class="lineup-name">${esc(r.title)} <span class="rel-type">${esc(relTypeLabel(r.type))}</span></div>
       <div class="lineup-meta">${lib ? `<span class="rel-artist-link" onclick="goArtist('${lib.id}')">${esc(r.artistName)}</span>` : esc(r.artistName)}${r.rolloutOf ? roReadyNote(r) : ''}${r.status === 'youtube' ? ' · YouTube only' : ''}${r.notes ? ' · ' + esc(r.notes) : ''}${kind === 'out' ? ` · checked ${r.lastCheckedAt ? ago(r.lastCheckedAt) : 'not yet'}` : ''}</div>
-      ${needsLink ? `<div class="rel-warn">Couldn't find ${esc(r.artistName)} on Spotify for sure. <a href="#" onclick="openRelLinkArtist('${r.id}');return false;">Link the artist</a></div>` : ''}
+      ${needsLink ? `<div class="rel-warn">Couldn't find ${esc(r.artistName)} on ${catName()} for sure. <a href="#" onclick="openRelLinkArtist('${r.id}');return false;">Link the artist</a></div>` : ''}
     </div>
     <div class="lineup-actions rel-actions">
       ${relLinkBtn(r)}
@@ -140,13 +138,13 @@ function relReadyRow(r) {
   return `<div class="rel-row rel-ready">
     ${relCover(r.cover)}
     <div class="lineup-main">
-      <div class="lineup-name">${esc(r.spotifyTitle || r.title)} <span class="rel-type">${esc(relTypeLabel(r.spotifyType || r.type))}</span> <span class="rel-new">On Spotify</span></div>
+      <div class="lineup-name">${esc(r.spotifyTitle || r.title)} <span class="rel-type">${esc(relTypeLabel(r.spotifyType || r.type))}</span> <span class="rel-new">On ${catName()}</span></div>
       <div class="lineup-meta">${esc(r.artistName)} · ${esc(RC.dateLabel(r.spotifyDate || r.date))}${r.totalTracks ? ` · ${r.totalTracks} track${r.totalTracks !== 1 ? 's' : ''}` : ''}${roReadyNote(r)}</div>
     </div>
     <div class="rel-actions">
       ${roSkipBtn(r)}
       <button class="btn btn-sm btn-ghost" onclick="relNotThis('${r.id}')">Not this one</button>
-      <button class="icon-btn" title="Open in Spotify" onclick="window.api.openExternal('spotify:album:${esc(r.spotifyAlbumId)}')"><i class="ti ti-brand-spotify"></i></button>
+      ${srcOpenBtn('album', r.spotifyAlbumId)}
       <button class="btn btn-sm" onclick="reactToRelease('${r.spotifyAlbumId}')" title="Add its tracks to your listening session"><i class="ti ti-broadcast"></i> React</button>
       <button class="btn btn-sm btn-accent" onclick="addReleaseToLibrary('${r.id}')"><i class="ti ti-plus"></i> Add to library</button>
     </div></div>${roBlock(r, relToday())}`;
@@ -171,7 +169,7 @@ function relSpottedRow(s) {
     </div>
     <div class="rel-actions">
       <button class="btn btn-sm btn-ghost" onclick="spottedDismiss('${s.id}')">Dismiss</button>
-      <button class="icon-btn" title="Open in Spotify" onclick="window.api.openExternal('spotify:album:${esc(s.spotifyAlbumId)}')"><i class="ti ti-brand-spotify"></i></button>
+      ${srcOpenBtn('album', s.spotifyAlbumId)}
       <button class="btn btn-sm" onclick="reactToRelease('${s.spotifyAlbumId}')" title="Add its tracks to your listening session"><i class="ti ti-broadcast"></i> React</button>
       <button class="btn btn-sm btn-accent" onclick="addSpottedToLibrary('${s.id}')"><i class="ti ti-plus"></i> Add to library</button>
     </div></div>`;
@@ -189,15 +187,15 @@ function renderQuickAdd() {
   const libOpts = [...db.artists].sort((a, b) => a.name.localeCompare(b.name)).map(a => `<option value="${esc(a.name)}"></option>`).join('');
   return `<div class="rel-qa">
     <div class="rel-qa-row">
-      <div class="rel-qa-artist"><input type="text" id="qa-artist" list="qa-artists" placeholder="Artist — or paste a Spotify link" autocomplete="off" oninput="qaArtistInput()" onpaste="qaPasteLink(event)"><datalist id="qa-artists">${libOpts}</datalist>
-        <button class="icon-btn" title="Find on Spotify" onclick="qaFindSpotify()"><i class="ti ti-brand-spotify"></i></button></div>
+      <div class="rel-qa-artist"><input type="text" id="qa-artist" list="qa-artists" placeholder="Artist — or paste a Spotify or Deezer link" autocomplete="off" oninput="qaArtistInput()" onpaste="qaPasteLink(event)"><datalist id="qa-artists">${libOpts}</datalist>
+        <button class="icon-btn" title="Find on ${catName()}" onclick="qaFindSpotify()"><i class="ti ${catIcon()}"></i></button></div>
       <input type="text" id="qa-title" placeholder="Title" autocomplete="off">
       <select id="qa-type">${RC.TYPES.map(t => `<option value="${t}">${RC.TYPE_LABEL[t]}</option>`).join('')}</select>
       <input type="text" id="qa-date" placeholder="Date or TBA" autocomplete="off" oninput="qaDateHint()">
       <button class="btn btn-accent" onclick="quickAddRelease()"><i class="ti ti-plus"></i> Track</button>
     </div>
     <div class="rel-qa-row rel-qa-row2">
-      <input type="text" id="qa-link" placeholder="Source link, or a Spotify album/track link to fill everything in" autocomplete="off" oninput="qaLinkInput()" onpaste="setTimeout(qaLinkInput,0)">
+      <input type="text" id="qa-link" placeholder="Source link, or a Spotify / Deezer album or track link to fill everything in" autocomplete="off" oninput="qaLinkInput()" onpaste="setTimeout(qaLinkInput,0)">
       <select id="qa-partof" style="display:none" title="Part of a tracked project"></select>
       <input type="text" id="qa-notes" placeholder="Notes (optional)" autocomplete="off" onkeydown="if(event.key==='Enter')quickAddRelease()">
       <span class="rel-qa-hint" id="qa-hint"></span>
@@ -217,7 +215,7 @@ function qaDateHint() {
   const raw = document.getElementById('qa-date').value, d = RC.parseDate(raw, relToday());
   const sp = _rel.qa?.spotify;
   const lib = db.artists.find(a => RC.normName(a.name) === RC.normName(document.getElementById('qa-artist').value));
-  const who = sp ? `Spotify: ${esc(sp.name)}` : lib ? `In your library${lib.spotifyId ? '' : ' (not linked to Spotify)'}` : document.getElementById('qa-artist').value.trim() ? 'New artist — tap the Spotify icon to link it' : '';
+  const who = sp ? `${catName()}: ${esc(sp.name)}` : lib ? `In your library${lib.spotifyId ? '' : ' (not linked to '+catName()+')'}` : document.getElementById('qa-artist').value.trim() ? 'New artist — tap the '+catName()+' icon to link it' : '';
   el.innerHTML = [who, raw.trim() ? (d === null ? `<span class="pm-bad">Date not understood</span>` : `→ ${esc(RC.dateLabel(d))}`) : ''].filter(Boolean).join(' · ');
 }
 function qaArtistInput(keep) {
@@ -227,13 +225,13 @@ function qaArtistInput(keep) {
 }
 async function qaFindSpotify() {
   const q = document.getElementById('qa-artist').value.trim(); if (!q) return toast('Type an artist name first');
-  const el = document.getElementById('qa-sp'); el.innerHTML = `<div class="search-loading">Searching Spotify…</div>`;
+  const el = document.getElementById('qa-sp'); el.innerHTML = `<div class="search-loading">Searching ${catName()}…</div>`;
   const r = await window.api.spotifySearchArtist(q);
   if (!r.ok) { el.innerHTML = `<div class="search-loading">${esc(r.error || 'Search failed')}</div>`; return; }
   _rel.spResults = r.data;
   el.innerHTML = `<div class="spotify-results">${r.data.map((x, i) => `<div class="spotify-result" onclick="qaPickSpotify(${i})">
     <div class="sr-thumb round">${x.imageMd ? `<img src="${esc(x.imageMd)}" alt="">` : '<i class="ti ti-user"></i>'}</div>
-    <div class="sr-info"><div class="sr-title">${esc(x.name)}</div><div class="sr-meta">${(x.genres || []).slice(0, 2).map(esc).join(', ') || 'Spotify artist'}</div></div></div>`).join('') || '<div class="search-loading">No results.</div>'}</div>`;
+    <div class="sr-info"><div class="sr-title">${esc(x.name)}</div><div class="sr-meta">${(x.genres || []).slice(0, 2).map(esc).join(', ') || catName()+' artist'}</div></div></div>`).join('') || '<div class="search-loading">No results.</div>'}</div>`;
 }
 function qaPickSpotify(i) {
   const x = _rel.spResults[i]; if (!x) return;
@@ -243,7 +241,7 @@ function qaPickSpotify(i) {
   qaDateHint(); document.getElementById('qa-title').focus();
 }
 // ─── Spotify link → fill the form ────────────────────────────────────────────
-const SP_LINK = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(album|track)[/:]([A-Za-z0-9]{22})/;
+const SP_LINK = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(album|track)[/:]([A-Za-z0-9]{22})|deezer\.com\/(?:[a-z]{2}\/)?(album|track)\/\d+/;
 function qaPasteLink(ev) {
   const txt = (ev.clipboardData || window.clipboardData)?.getData('text') || '';
   if (!SP_LINK.test(txt)) return; // ordinary artist name
@@ -257,7 +255,7 @@ async function qaLinkInput() {
   if (!SP_LINK.test(url)) { if (_rel.qa) _rel.qa.spotifyAlbum = null; return; }
   if (_rel.qa?.spotifyAlbum?.url === url) return;
   const seq = ++_qaLinkSeq;
-  const hint = document.getElementById('qa-hint'); if (hint) hint.textContent = 'Reading Spotify link…';
+  const hint = document.getElementById('qa-hint'); if (hint) hint.textContent = 'Reading the link…';
   const r = await window.api.spotifyResolveLink(url);
   if (seq !== _qaLinkSeq) return;
   if (!r.ok) { if (hint) hint.innerHTML = `<span class="pm-bad">${esc(r.error || 'Could not read that link')}</span>`; return; }
@@ -272,7 +270,7 @@ async function qaLinkInput() {
   _rel.qa.spotify = lib?.spotifyId ? { id: lib.spotifyId, name: lib.name, image: lib.image || '' } : { id: a0.id, name: a0.name, image: '' };
   _rel.qa.spotifyAlbum = { url, ...d };
   qaDateHint();
-  if (hint) hint.innerHTML = `Filled from Spotify${d.trackTitle ? ` (track “${esc(d.trackTitle)}” is on this release)` : ''} · ${hint.innerHTML}`;
+  if (hint) hint.innerHTML = `Filled from ${srcName(d.albumId)}${d.trackTitle ? ` (track “${esc(d.trackTitle)}” is on this release)` : ''} · ${hint.innerHTML}`;
   document.getElementById('qa-title')?.focus();
 }
 function newTracked(fields) {
@@ -324,7 +322,7 @@ function openRelEdit(id) {
       <div class="form-row"><label class="form-label">Source link</label><input type="text" id="re-link" value="${esc(r.sourceUrl || '')}"></div>
       <div class="form-row"><label class="form-label">Notes</label><input type="text" id="re-notes" value="${esc(r.notes || '')}"></div>
       ${roEditFields(r)}
-      <div class="form-hint">Spotify artist: ${r.spotifyArtistId || relArtist(r)?.spotifyId ? 'linked' : 'not linked'} · <a href="#" onclick="openRelLinkArtist('${r.id}');return false;">${r.spotifyArtistId ? 'change' : 'link'}</a></div>
+      <div class="form-hint">${catName()} artist: ${r.spotifyArtistId || relArtist(r)?.spotifyId ? 'linked' : 'not linked'} · <a href="#" onclick="openRelLinkArtist('${r.id}');return false;">${r.spotifyArtistId ? 'change' : 'link'}</a></div>
       <div class="form-actions" style="justify-content:space-between;">
         <button class="btn btn-sm btn-danger" onclick="relDelete('${r.id}')"><i class="ti ti-trash"></i> Delete</button>
         <div style="display:flex;gap:8px;"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" onclick="saveRelEdit('${r.id}')">Save</button></div>
@@ -371,7 +369,7 @@ function openRelLinkArtist(id) {
   const r = getRel(id); if (!r) return;
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal">
-      <div class="modal-title">Link ${esc(r.artistName)} to Spotify</div>
+      <div class="modal-title">Link ${esc(r.artistName)} to ${catName()}</div>
       <div class="lineup-add"><input type="search" id="rl-q" value="${esc(r.artistName)}" onkeydown="if(event.key==='Enter')relLinkSearch('${id}')"><button class="btn btn-accent" onclick="relLinkSearch('${id}')">Search</button></div>
       <div id="rl-res"></div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button></div>
@@ -386,7 +384,7 @@ async function relLinkSearch(id) {
   _rel.spResults = res.data;
   el.innerHTML = `<div class="spotify-results">${res.data.map((x, i) => `<div class="spotify-result" onclick="relLinkPick('${id}',${i})">
     <div class="sr-thumb round">${x.imageMd ? `<img src="${esc(x.imageMd)}" alt="">` : '<i class="ti ti-user"></i>'}</div>
-    <div class="sr-info"><div class="sr-title">${esc(x.name)}</div><div class="sr-meta">${(x.genres || []).slice(0, 2).map(esc).join(', ') || 'Spotify artist'}</div></div></div>`).join('') || '<div class="search-loading">No results.</div>'}</div>`;
+    <div class="sr-info"><div class="sr-title">${esc(x.name)}</div><div class="sr-meta">${(x.genres || []).slice(0, 2).map(esc).join(', ') || catName()+' artist'}</div></div></div>`).join('') || '<div class="search-loading">No results.</div>'}</div>`;
 }
 async function relLinkPick(id, i) {
   const r = getRel(id), x = _rel.spResults[i]; if (!r || !x) return;
@@ -437,12 +435,12 @@ async function relPasteImport() {
 // ─── Spotify check ───────────────────────────────────────────────────────────
 async function resolveSpotifyArtist(name) {
   const r = await window.api.spotifySearchArtist(name);
-  if (!r.ok) throw new Error(r.error || 'Spotify search failed');
+  if (!r.ok) throw new Error(r.error || catName()+' search failed');
   const exact = r.data.filter(x => RC.normName(x.name) === RC.normName(name));
   return exact.length === 1 ? exact[0] : null;
 }
 async function checkReleases(manual) {
-  if (_rel.checking || !settings.spotifyClientId) return;
+  if (_rel.checking) return;
   _rel.checking = true; _rel.error = null; if (state.tab === 'releases') rerenderReleases();
   const today = relToday(), now = new Date().toISOString();
   let newlyReady = 0, newlySpotted = 0;
@@ -456,7 +454,8 @@ async function checkReleases(manual) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(r);
     }
-    const latestCache = new Map();
+    const latestCache = new Map(), locked = new Set();   // locked: linked to Spotify, but there's no key now
+    const canRead = (id, name) => { const ok = isDz(id) || hasSpotifyKey(); if (!ok) locked.add(name); return ok; };
     const latest = async id => { if (!latestCache.has(id)) { const res = await window.api.spotifyArtistLatest(id); if (!res.ok) throw new Error(res.error); latestCache.set(id, res.data); } return latestCache.get(id); };
     for (const [key, rels] of groups) {
       let spId = key.startsWith('name:') ? null : key;
@@ -466,6 +465,7 @@ async function checkReleases(manual) {
         if (!hit) { rels.forEach(r => { r.needsLink = true; r.lastCheckedAt = now; }); continue; }
         spId = hit.spotifyId; rels.forEach(r => { r.spotifyArtistId = spId; r.artistImage = r.artistImage || hit.imageMd || ''; r.needsLink = false; });
       }
+      if (!canRead(spId, rels[0].artistName)) continue;
       const cands = await latest(spId);
       // pre-releases first, so their Spotify releases are claimed before the project looks
       rels.sort((a, b) => (b.rolloutOf ? 1 : 0) - (a.rolloutOf ? 1 : 0));
@@ -486,6 +486,7 @@ async function checkReleases(manual) {
     // watched artists: at most every 6 hours unless you press Check now
     for (const w of db.watchedArtists || []) {
       if (!manual && w.lastCheckedAt && Date.now() - Date.parse(w.lastCheckedAt) < WATCH_INTERVAL_MS) continue;
+      if (!canRead(w.spotifyArtistId, w.name)) continue;
       const cands = await latest(w.spotifyArtistId);
       const known = new Set([...(w.seenAlbumIds || []), ...trackedList().map(r => r.spotifyAlbumId).filter(Boolean), ...db.albums.map(a => a.spotifyId).filter(Boolean), ...(db.spottedReleases || []).map(s => s.spotifyAlbumId)]);
       for (const c of RC.spotted(cands, known, RC.addDays((w.addedAt || now).slice(0, 10), -14))) {
@@ -497,8 +498,9 @@ async function checkReleases(manual) {
     }
     _rel.lastCheck = now;
     const bits = [];
-    if (newlyReady) bits.push(`${newlyReady} release${newlyReady !== 1 ? 's are' : ' is'} now on Spotify`);
+    if (newlyReady) bits.push(`${newlyReady} release${newlyReady !== 1 ? 's are' : ' is'} now on ${catName()}`);
     if (newlySpotted) bits.push(`${newlySpotted} new from artists you watch`);
+    if (locked.size) bits.push(`${locked.size} artist${locked.size !== 1 ? 's' : ''} skipped — linked to Spotify, which needs your key`);
     _rel.banner = bits.join(' · ') || (manual ? 'Nothing new' : null);
     await saveDb();
   } catch (e) {
@@ -515,7 +517,7 @@ async function libraryAddSpotifyAlbum({ spotifyAlbumId, spotifyArtistId, artistN
   const existing = libAlbumBySpotify(spotifyAlbumId);
   if (existing) return { album: existing, created: false };
   const res = await window.api.spotifyGetAlbum(spotifyAlbumId);
-  if (!res.ok) throw new Error(res.error || 'Could not load the release from Spotify');
+  if (!res.ok) throw new Error(res.error || 'Could not load the release from '+catName());
   const sa = res.data;
   let artist = (artistId && getArtist(artistId))
     || (spotifyArtistId && db.artists.find(a => a.spotifyId === spotifyArtistId))
@@ -528,7 +530,7 @@ async function libraryAddSpotifyAlbum({ spotifyAlbumId, spotifyArtistId, artistN
   const album = {
     id: uid(), artistId: artist.id, title: sa.title, year: parseInt(sa.year) || new Date().getFullYear(),
     type: typeHint === 'repackage' ? 'repackage' : sa.type, score: null, note: '', cover: sa.cover || '',
-    listened: false, standoutMembers: [], spotifyUri: sa.spotifyUri, spotifyUrl: sa.spotifyUrl, spotifyId: sa.spotifyId
+    listened: false, standoutMembers: [], spotifyUri: sa.spotifyUri, spotifyUrl: sa.spotifyUrl, spotifyId: sa.spotifyId, releaseDate: sa.releaseDate || null
   };
   db.albums.push(album);
   for (const t of sa.tracks) db.tracks.push({ id: uid(), albumId: album.id, title: t.title, num: t.num, score: null, standout: false, standoutMembers: [], spotifyUri: t.spotifyUri, spotifyUrl: t.spotifyUrl, spotifyId: t.spotifyId, durationMs: t.durationMs });
@@ -582,7 +584,7 @@ function linkWatchesToLibrary() {
 }
 async function toggleWatchArtist(artistId) {
   const a = getArtist(artistId); if (!a) return;
-  if (!a.spotifyId) { toast(`Link ${a.name} to Spotify first — watching checks Spotify`); openModal('linkArtist', a.id); return; }
+  if (!a.spotifyId) { toast(`Link ${a.name} to ${catName()} first — watching checks ${catName()}`); openModal('linkArtist', a.id); return; }
   const w = watchFor(a.spotifyId);
   if (w) return unwatch(w.id);
   await startWatching({ name: a.name, spotifyArtistId: a.spotifyId, artistId: a.id });
@@ -599,7 +601,7 @@ async function startWatching({ name, spotifyArtistId, artistId }) {
   const { w, baseline } = await newWatch({ name, spotifyArtistId, artistId });
   if (watchFor(spotifyArtistId)) return; // double click while the baseline loaded
   db.watchedArtists.push(w);
-  await saveDb(); toast(baseline ? `Watching ${name}` : `Watching ${name} — couldn't reach Spotify, the baseline is set on the next check`);
+  await saveDb(); toast(baseline ? `Watching ${name}` : `Watching ${name} — couldn't reach ${catName()}, the baseline is set on the next check`);
   watchRerender();
 }
 // Several library artists at once (Artists page multi-select)
@@ -620,7 +622,7 @@ async function watchMany(artistIds) {
   if (todo.length) await saveDb();
   const bits = [todo.length ? `Watching ${todo.length === 1 ? todo[0].name : todo.length + ' artists'}` : 'Nothing new to watch'];
   if (already.length) bits.push(`${already.length} already watched`);
-  if (unlinked.length) bits.push(`${unlinked.length} skipped — not linked to Spotify`);
+  if (unlinked.length) bits.push(`${unlinked.length} skipped — not linked to ${catName()}`);
   if (noBase) bits.push(`${noBase} baseline${noBase !== 1 ? 's' : ''} set on next check`);
   toast(bits.join(' · '), unlinked.length || noBase ? 5000 : 3000);
   watchRerender();
@@ -635,8 +637,8 @@ async function unwatch(id) {
 function renderWatched() {
   const ws = [...(db.watchedArtists || [])].sort((a, b) => a.name.localeCompare(b.name));
   return `<div class="rel-sec"><div class="section-label">05 / Watching · ${ws.length}</div>
-    <div class="rel-empty" style="margin-bottom:8px;">Watched artists' new Spotify releases show up under Ready to add, even ones you didn't type in. Checked at most every 6 hours, or with Check now. You can also watch from the Artists page.</div>
-    <div class="rel-watch-add"><input type="text" id="rw-q" placeholder="Watch an artist…" autocomplete="off" oninput="watchLibSuggest()" onkeydown="if(event.key==='Enter')watchEnter()"><button class="btn btn-sm" onclick="watchSearch()" title="Search Spotify"><i class="ti ti-brand-spotify"></i> Find</button></div>
+    <div class="rel-empty" style="margin-bottom:8px;">Watched artists' new ${catName()} releases show up under Ready to add, even ones you didn't type in. Checked at most every 6 hours, or with Check now. You can also watch from the Artists page.</div>
+    <div class="rel-watch-add"><input type="text" id="rw-q" placeholder="Watch an artist…" autocomplete="off" oninput="watchLibSuggest()" onkeydown="if(event.key==='Enter')watchEnter()"><button class="btn btn-sm" onclick="watchSearch()" title="Search ${catName()}"><i class="ti ti-brand-spotify"></i> Find</button></div>
     <div id="rw-res"></div>
     <div class="rel-watch">${ws.map(w => { const a = w.artistId ? getArtist(w.artistId) : null; return `<span class="rel-watch-chip" title="${esc(w.name)}">${a ? `<span class="rel-watch-name rel-artist-link" onclick="goArtist('${a.id}')">${esc(w.name)}</span>` : `<span class="rel-watch-name">${esc(w.name)}</span>`}<button class="icon-btn" title="Stop watching" onclick="unwatch('${w.id}')"><i class="ti ti-x"></i></button></span>`; }).join('')}</div></div>`;
 }
@@ -649,11 +651,11 @@ function watchLibMatches(q) {
 function watchLibSuggest() {
   const q = document.getElementById('rw-q')?.value.trim() || '', el = document.getElementById('rw-res'); if (!el) return;
   const hits = watchLibMatches(q);
-  if (!hits.length) { el.innerHTML = q ? `<div class="rel-empty" style="margin-top:6px;">Not in your library — press Find to search Spotify.</div>` : ''; return; }
+  if (!hits.length) { el.innerHTML = q ? `<div class="rel-empty" style="margin-top:6px;">Not in your library — press Find to search ${catName()}.</div>` : ''; return; }
   el.innerHTML = `<div class="spotify-results">${hits.map(a => { const w = artistWatch(a);
     return `<div class="spotify-result ${w ? 'is-dup' : ''}" onclick="${w ? '' : `watchLibPick('${a.id}')`}">
     <div class="sr-thumb round">${a.image ? `<img src="${esc(a.image)}" alt="">` : '<i class="ti ti-user"></i>'}</div>
-    <div class="sr-info"><div class="sr-title">${esc(a.name)}</div><div class="sr-meta">${w ? 'already watching' : a.spotifyId ? 'In your library' : 'In your library · not linked to Spotify — click to link'}</div></div></div>`; }).join('')}</div>`;
+    <div class="sr-info"><div class="sr-title">${esc(a.name)}</div><div class="sr-meta">${w ? 'already watching' : a.spotifyId ? 'In your library' : 'In your library · not linked to '+catName()+' — click to link'}</div></div></div>`; }).join('')}</div>`;
 }
 async function watchLibPick(artistId) {
   const a = getArtist(artistId); if (!a) return;
@@ -670,7 +672,7 @@ function watchEnter() {
 }
 async function watchSearch() {
   const q = document.getElementById('rw-q').value.trim(); if (!q) return;
-  const el = document.getElementById('rw-res'); el.innerHTML = `<div class="search-loading">Searching Spotify…</div>`;
+  const el = document.getElementById('rw-res'); el.innerHTML = `<div class="search-loading">Searching ${catName()}…</div>`;
   const r = await window.api.spotifySearchArtist(q);
   if (!r.ok) { el.innerHTML = `<div class="search-loading">${esc(r.error)}</div>`; return; }
   _rel.spResults = r.data;
@@ -694,10 +696,10 @@ function renderArtistReleaseStrip(a) {
   const w = artistWatch(a);
   return `<div class="rel-strip">
     <span class="rel-strip-label">Upcoming</span>
-    ${list.map(r => { const b = RC.bucket(r, today); return `<span class="rel-strip-chip ${b === 'ready' ? 'is-ready' : ''}" onclick="switchTab('releases')">${esc(RC.dateLabel(r.date))} · ${esc(r.title)} <span class="rel-type">${esc(relTypeLabel(r.type))}</span>${b === 'ready' ? ' <span class="rel-new">On Spotify</span>' : b === 'out' ? ' <span class="rel-type">out</span>' : ''}</span>`; }).join('') || '<span class="rel-strip-none">Nothing tracked</span>'}
+    ${list.map(r => { const b = RC.bucket(r, today); return `<span class="rel-strip-chip ${b === 'ready' ? 'is-ready' : ''}" onclick="switchTab('releases')">${esc(RC.dateLabel(r.date))} · ${esc(r.title)} <span class="rel-type">${esc(relTypeLabel(r.type))}</span>${b === 'ready' ? ' <span class="rel-new">On '+catName()+'</span>' : b === 'out' ? ' <span class="rel-type">out</span>' : ''}</span>`; }).join('') || '<span class="rel-strip-none">Nothing tracked</span>'}
     <span class="rel-strip-actions">
       <button class="btn btn-sm btn-ghost" onclick="trackForArtist('${a.id}')"><i class="ti ti-plus"></i> Track a release</button>
-      <button class="btn btn-sm ${w ? 'is-on' : 'btn-ghost'}" onclick="toggleWatchArtist('${a.id}')" title="${w ? 'Stop watching for new releases' : a.spotifyId ? 'Watch for new releases on Spotify' : 'Link to Spotify to watch for new releases'}"><i class="ti ti-eye"></i> ${w ? 'Watching' : 'Watch releases'}</button>
+      <button class="btn btn-sm ${w ? 'is-on' : 'btn-ghost'}" onclick="toggleWatchArtist('${a.id}')" title="${w ? 'Stop watching for new releases' : a.spotifyId ? 'Watch for new releases on '+catName()+'' : 'Link to '+catName()+' to watch for new releases'}"><i class="ti ti-eye"></i> ${w ? 'Watching' : 'Watch releases'}</button>
     </span></div>`;
 }
 function trackForArtist(artistId) {

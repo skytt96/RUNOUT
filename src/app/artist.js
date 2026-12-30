@@ -24,8 +24,8 @@ function renderArtistViewInner(){
       </div>
       <div class="page-actions">
         ${a.spotifyId
-          ? `<button class="btn btn-sm btn-spotify" onclick="openSyncModal('${a.id}')"><i class="ti ti-refresh"></i> Sync discography</button>${albumsMissingTracks(a.id).length?`<button class="btn btn-sm" onclick="pullTracksForArtist('${a.id}')" title="Releases linked to Spotify but without tracks"><i class="ti ti-download"></i> Pull tracks (${albumsMissingTracks(a.id).length})</button>`:''}`
-          : `<button class="btn btn-sm btn-ghost" onclick="openModal('linkArtist','${a.id}')"><i class="ti ti-brand-spotify"></i> Link Spotify</button>`}
+          ? `<button class="btn btn-sm ${isDz(a.spotifyId)?'':'btn-spotify'}" onclick="openSyncModal('${a.id}')"><i class="ti ti-refresh"></i> Sync discography</button>${albumsMissingTracks(a.id).length?`<button class="btn btn-sm" onclick="pullTracksForArtist('${a.id}')" title="Linked releases without tracks"><i class="ti ti-download"></i> Pull tracks (${albumsMissingTracks(a.id).length})</button>`:''}`
+          : `<button class="btn btn-sm btn-ghost" onclick="openModal('linkArtist','${a.id}')"><i class="ti ${catIcon()}"></i> Link ${catName()}</button>`}
         <button class="btn btn-sm btn-ghost" onclick="openModal('artistNote','${a.id}')"><i class="ti ti-notes"></i> Notes</button>
         <button class="btn btn-sm btn-ghost" onclick="openModal('artist','${a.id}')"><i class="ti ti-edit"></i> Edit</button>
         <button class="btn btn-accent btn-sm" onclick="openModal('album','','${a.id}')"><i class="ti ti-plus"></i> Release</button>

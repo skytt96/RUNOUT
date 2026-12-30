@@ -46,7 +46,7 @@ async function lfRate(artist, title, raw, el) {
   try {
     const r = await window.api.sessionSearchTracks(`${title} ${artist}`);
     const hit = r.ok ? r.data.find(x => NpCore.sameSong(x.title, title) && (x.artists || []).some(a => NpCore.normName(a.name) === NpCore.normName(artist))) : null;
-    if (!hit) { toast(`Couldn't find “${title}” by ${artist} on Spotify`, 5000); if (el) { el.disabled = false; el.value = ''; } return; }
+    if (!hit) { toast(`Couldn't find “${title}” by ${artist} on ${catName()}`, 5000); if (el) { el.disabled = false; el.value = ''; } return; }
     t = await rateSpotifyTrack(hit, v);
     if (!t) { toast("Couldn't find this track on its release", 5000); if (el) el.disabled = false; return; }
     toast(`Added ${hit.album?.name || 'the release'} and rated ${title}`);
@@ -58,7 +58,7 @@ function lfAfterRate() {
   else if (state.tab === 'stats' && statsFilter.tab === 'todo') renderStatsResults();
 }
 function lfScoreCell(artist, title, t) {
-  return `<input type="number" class="ss-input lf-input" min="1" max="10" step="0.01" value="${t?.score != null ? t.score : ''}" placeholder="—" title="${t ? 'Score' : 'Score — finds it on Spotify and adds the release to your library'}" onclick="event.stopPropagation()" onchange="lfRate(${esc(JSON.stringify(artist))},${esc(JSON.stringify(title))},this.value,this)" onkeydown="if(event.key==='Enter')this.blur()">`;
+  return `<input type="number" class="ss-input lf-input" min="1" max="10" step="0.01" value="${t?.score != null ? t.score : ''}" placeholder="—" title="${t ? 'Score' : 'Score — finds it on '+catName()+' and adds the release to your library'}" onclick="event.stopPropagation()" onchange="lfRate(${esc(JSON.stringify(artist))},${esc(JSON.stringify(title))},this.value,this)" onkeydown="if(event.key==='Enter')this.blur()">`;
 }
 function lfOpenTrack(trackId) { const t = db.tracks.find(x => x.id === trackId); const al = t && db.albums.find(a => a.id === t.albumId); if (al) { goArtist(al.artistId); goAlbum(al.id); } }
 

@@ -1,6 +1,6 @@
 /* RUNOUT — K-pop members (main process): Wikidata lookups cached for 7 days per
    group, and the member photos you pick yourself. Members without a Wikidata
-   photo get their own Spotify artist photo when Wikidata knows their Spotify ID. */
+   photo get their own artist photo from Spotify or Deezer when Wikidata knows their ID there. */
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL, fileURLToPath } = require('url');
@@ -8,19 +8,21 @@ const { dataFile } = require('./store.js');
 const { jsonCache } = require('./util.js');
 const Wikidata = require('./wikidata.js');
 const Spotify = require('./spotify.js');
+const Catalog = require('./catalog.js');
 
 const cache = jsonCache(dataFile('wikidata-cache.json'));
 const MEMBER_IMG_DIR = dataFile('member-images');
 async function membersLookup({ spotifyId, name, fresh }) {
+  const deezerId = /^dz:(\d+)$/.exec(spotifyId || '')?.[1] || null;
   const key = spotifyId ? `sp:${spotifyId}` : `name:${String(name || '').toLowerCase()}`;
   const c = cache.get(), hit = c[key];
   if (!fresh && hit && Date.now() - hit.at < 7 * 864e5) return { ...hit.data, cached: true };
-  const data = await Wikidata.lookupMembers({ spotifyId, name });
-  if (Spotify.hasKey()) {
-    for (const m of data.members) {
-      if (m.image || !m.spotifyId) continue;
-      try { const a = await Spotify.getArtist(m.spotifyId); if (a.imageMd || a.image) { m.image = a.imageMd || a.image; m.imageFrom = 'spotify'; } } catch {}
-    }
+  const data = await Wikidata.lookupMembers({ spotifyId: deezerId ? null : spotifyId, deezerId, name });
+  const viaSpotify = Spotify.hasKey();
+  for (const m of data.members) {
+    const id = viaSpotify ? m.spotifyId : m.deezerId && `dz:${m.deezerId}`;
+    if (m.image || !id) continue;
+    try { const a = await Catalog.getArtist(id); if (a.imageMd || a.image) { m.image = a.imageMd || a.image; m.imageFrom = viaSpotify ? 'spotify' : 'deezer'; } } catch {}
   }
   c[key] = { at: Date.now(), data };
   cache.save();

@@ -5,6 +5,7 @@ const fs = require('fs');
 const https = require('https');
 const Store = require('./store.js');
 const Spotify = require('./spotify.js');
+const Catalog = require('./catalog.js');
 const Lastfm = require('./lastfm.js');
 const Lyrics = require('./lyrics.js');
 const Members = require('./members.js');
@@ -88,24 +89,26 @@ function register({ restartApp, onSettingsChanged }) {
     return { ok: true };
   });
 
-  // ─── Spotify ──────────────────────────────────────────────────────────────
-  ipcMain.handle('spotify:health', async () => { try { await Spotify.health(); return { ok: true }; } catch (err) { return fail(err); } });
-  lookup('spotify:searchAlbum', Spotify.searchAlbum);
-  lookup('spotify:getAlbum', Spotify.getAlbum);
-  lookup('spotify:searchArtist', Spotify.searchArtist);
-  lookup('spotify:getArtist', Spotify.getArtist);
-  lookup('spotify:resolveLink', Spotify.resolveLink);
-  lookup('spotify:artistAlbums', Spotify.artistAlbums);
-  lookup('spotify:artistLatest', Spotify.artistLatest);
-  lookup('spotify:newestTracks', ({ artistId, n }) => Spotify.newestTracks(artistId, n || 5));
-  lookupWithProgress('spotify:artistTracks', 'pool:progress', Spotify.artistTracks);
+  // ─── Music catalogue: Spotify with a key, Deezer without (see catalog.js) ──
+  lookup('spotify:health', Catalog.health);
+  lookup('spotify:searchAlbum', Catalog.searchAlbum);
+  lookup('spotify:getAlbum', Catalog.getAlbum);
+  lookup('spotify:searchArtist', Catalog.searchArtist);
+  lookup('spotify:getArtist', Catalog.getArtist);
+  lookup('spotify:resolveLink', Catalog.resolveLink);
+  lookup('spotify:artistAlbums', Catalog.artistAlbums);
+  lookup('spotify:artistLatest', Catalog.artistLatest);
+  lookup('spotify:newestTracks', ({ artistId, n }) => Catalog.newestTracks(artistId, n || 5));
+  lookupWithProgress('spotify:artistTracks', 'pool:progress', Catalog.artistTracks);
+
+  // ─── Spotify account ──────────────────────────────────────────────────────
   lookup('spotify:syncPlaylist', Spotify.syncPlaylist);
   lookup('spotify:nowPlaying', Spotify.nowPlaying, Spotify.npError);
   lookup('spotify:recentlyPlayed', Spotify.recentlyPlayed, Spotify.npError);
   ipcMain.handle('spotify:login', () => Spotify.login());
   ipcMain.handle('spotify:logout', () => { Spotify.logout(); return { ok: true }; });
-  lookup('session:searchTracks', Spotify.searchTracks);
-  lookup('session:resolve', Spotify.sessionResolve, err => ({ ok: false, error: err.code === 'NO_LOGIN' ? 'Log in to Spotify (Settings) to add playlists.' : err.message }));
+  lookup('session:searchTracks', Catalog.searchTracks);
+  lookup('session:resolve', Catalog.sessionResolve, err => ({ ok: false, error: err.code === 'NO_LOGIN' ? 'Log in to Spotify (Settings) to add playlists.' : err.message }));
 
   // ─── Last.fm, lyrics, members, YouTube ────────────────────────────────────
   lookup('lastfm:test', Lastfm.info);

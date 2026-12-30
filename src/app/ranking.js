@@ -50,8 +50,8 @@ function renderRanking(a){
   const pool=getPool(a.id);
   if(!pool){
     if(!a.spotifyId){
-      return `<div class="empty-state"><i class="ti ti-swords"></i><p>Link ${esc(a.name)} to Spotify to build a duel pool from their discography.</p>
-        <button class="btn btn-sm" style="margin-top:12px;" onclick="openModal('linkArtist','${a.id}')"><i class="ti ti-brand-spotify"></i> Link Spotify</button></div>`;
+      return `<div class="empty-state"><i class="ti ti-swords"></i><p>Link ${esc(a.name)} to ${catName()} to build a duel pool from their discography.</p>
+        <button class="btn btn-sm" style="margin-top:12px;" onclick="openModal('linkArtist','${a.id}')"><i class="ti ${catIcon()}"></i> Link ${catName()}</button></div>`;
     }
     return `<div class="empty-state"><i class="ti ti-swords"></i><p>Rank every ${esc(a.name)} song against each other, two at a time.<br>
       <span style="font-size:12px;">Pulls the full discography, filters remixes and alternate versions, then you review before locking.</span></p>
@@ -126,7 +126,7 @@ async function openPoolBuilder(artistId){
   const mr=document.getElementById('modal-root');
   mr.innerHTML=`<div class="modal-backdrop"><div class="modal" style="max-width:680px;">
     <div class="modal-title">${pool?'Edit':'Build'} duel pool — ${esc(a.name)}</div>
-    <div class="search-loading" id="pb-status">Fetching discography from Spotify…</div>
+    <div class="search-loading" id="pb-status">Fetching discography from ${catName()}…</div>
     <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button></div>
   </div></div>`;
 
@@ -158,7 +158,7 @@ async function openPoolBuilder(artistId){
       }
     }
   }
-  if(!cands.length){ status.textContent='Spotify returned no tracks for this artist.'; return; }
+  if(!cands.length){ status.textContent=catName()+' returned no tracks for this artist.'; return; }
   _pb={ artistId, cands, editing:!!pool };
   renderPoolBuilder();
 }

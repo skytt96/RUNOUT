@@ -30,7 +30,7 @@ function renderArtistsView(){
   // header actions (unlinked count can change)
   const act=document.getElementById('artists-actions');
   if(act){ const n=db.artists.filter(a=>!a.spotifyId).length;
-    act.innerHTML=`${n?`<button class="btn" onclick="openBulkLink()" title="Find these artists on Spotify and link them in one go"><i class="ti ti-link"></i> Link ${n} to Spotify</button>`:''}${db.artists.some(a=>a.spotifyId)?`<button class="btn" onclick="openTagSync()" title="Add Spotify's genres as tags to your artists"><i class="ti ti-tags"></i> Tags from Spotify</button>`:''}${db.artists.length?`<button class="btn ${aSel.on?'is-on':''}" onclick="aSelMode(!aSel.on)" title="Select several artists to watch for new releases"><i class="ti ti-checkbox"></i> ${aSel.on?'Selecting':'Select'}</button>`:''}<button class="btn btn-accent" onclick="openModal('artist')"><i class="ti ti-plus"></i> Add artist</button>`; }
+    act.innerHTML=`${n?`<button class="btn" onclick="openBulkLink()" title="Find these artists on ${catName()} and link them in one go"><i class="ti ti-link"></i> Link ${n} to ${catName()}</button>`:''}${db.artists.some(a=>a.spotifyId)?`<button class="btn" onclick="openTagSync()" title="Add ${catName()}'s genres as tags to your artists"><i class="ti ti-tags"></i> Tags from ${catName()}</button>`:''}${db.artists.length?`<button class="btn ${aSel.on?'is-on':''}" onclick="aSelMode(!aSel.on)" title="Select several artists to watch for new releases"><i class="ti ti-checkbox"></i> ${aSel.on?'Selecting':'Select'}</button>`:''}<button class="btn btn-accent" onclick="openModal('artist')"><i class="ti ti-plus"></i> Add artist</button>`; }
   // refresh tag dropdown (tags can change)
   const tagSel=document.getElementById('atag');
   if(tagSel){
@@ -67,7 +67,7 @@ function renderArtistResults(){
     const meta=[a.debut||'',a.label||''].filter(Boolean).join(' · ');
     const w=artistWatch(a), sel=aSel.on&&aSel.ids.has(a.id);
     return `<div class="artist-card ${sel?'is-sel':''}" onclick="${aSel.on?`aSelToggle('${a.id}')`:`goArtist('${a.id}')`}">
-      <button class="artist-watch ${w?'on':''} ${a.spotifyId?'':'unlinked'}" onclick="event.stopPropagation();toggleWatchArtist('${a.id}')" title="${w?'Watching for new releases — click to stop':a.spotifyId?'Watch for new releases':'Link to Spotify to watch'}"><i class="ti ti-eye"></i></button>
+      <button class="artist-watch ${w?'on':''} ${a.spotifyId?'':'unlinked'}" onclick="event.stopPropagation();toggleWatchArtist('${a.id}')" title="${w?'Watching for new releases — click to stop':a.spotifyId?'Watch for new releases':'Link to '+catName()+' to watch'}"><i class="ti ti-eye"></i></button>
       <span class="artist-check">${sel?'<i class="ti ti-check"></i>':''}</span>
       <div class="artist-card-actions">
         <button class="icon-btn" onclick="event.stopPropagation();openModal('artist','${a.id}')" title="Edit"><i class="ti ti-edit"></i></button>

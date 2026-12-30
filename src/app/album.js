@@ -7,9 +7,9 @@ function renderAlbumViewInner(){
   const a=getArtist(al.artistId);
   const tracks=db.tracks.filter(t=>t.albumId===al.id).sort((x,y)=>x.num-y.num);
   const cover=al.cover?`<img src="${esc(al.cover)}" alt="${esc(al.title)}" loading="lazy" onerror="this.style.display='none'">`:`<i class="ti ti-vinyl" style="font-size:30px;"></i>`;
-  const spBtn=al.spotifyUri
-    ? `<a href="${esc(al.spotifyUri)}" class="btn btn-sm btn-spotify"><i class="ti ti-brand-spotify"></i> Open in Spotify</a><button class="btn btn-sm" onclick="reactToRelease('${esc(al.spotifyId)}')" title="Add its tracks to your listening session"><i class="ti ti-broadcast"></i> React</button>`
-    : `<button class="btn btn-sm btn-ghost" onclick="openModal('linkSpotify','${al.id}')"><i class="ti ti-brand-spotify"></i> Link Spotify</button>`;
+  const spBtn=al.spotifyUri||al.spotifyId
+    ? `<a href="${esc(al.spotifyUri||srcUrl('album',al.spotifyId))}" class="btn btn-sm ${isDz(al.spotifyId)?'':'btn-spotify'}"><i class="ti ${srcIcon(al.spotifyId)}"></i> Open in ${srcName(al.spotifyId)}</a>${al.spotifyId?`<button class="btn btn-sm" onclick="reactToRelease('${esc(al.spotifyId)}')" title="Add its tracks to your listening session"><i class="ti ti-broadcast"></i> React</button>`:''}`
+    : `<button class="btn btn-sm btn-ghost" onclick="openModal('linkSpotify','${al.id}')"><i class="ti ${catIcon()}"></i> Link ${catName()}</button>`;
 
   const ranked=db.albums.filter(x=>x.artistId===al.artistId&&x.score!=null).sort((x,y)=>parseFloat(y.score)-parseFloat(x.score));
   const rank=ranked.findIndex(x=>x.id===al.id);
@@ -65,7 +65,7 @@ function renderAlbumViewInner(){
 
   if(!tracks.length){
     h+=`<div class="empty-state"><i class="ti ti-music"></i><p>No tracks yet.</p>
-      ${al.spotifyId?`<button class="btn btn-sm btn-spotify" style="margin-top:12px;" onclick="pullTracks('${al.id}')"><i class="ti ti-download"></i> Pull tracks from Spotify</button>`:''}
+      ${al.spotifyId?`<button class="btn btn-sm ${isDz(al.spotifyId)?'':'btn-spotify'}" style="margin-top:12px;" onclick="pullTracks('${al.id}')"><i class="ti ti-download"></i> Pull tracks from ${srcName(al.spotifyId)}</button>`:''}
     </div>`;
   } else {
     h+=`<div class="track-list">`+tracks.map(t=>{

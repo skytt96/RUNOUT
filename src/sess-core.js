@@ -6,7 +6,8 @@
 })(typeof self !== 'undefined' ? self : this, function (NP) {
   'use strict';
   const LINK = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?|spotify:)(track|album|playlist)[/:]([A-Za-z0-9]{22})/;
-  function linkKind(s) { const m = String(s || '').match(LINK); return m ? m[1] : null; }
+  const DZ_LINK = /deezer\.com\/(?:[a-z]{2}\/)?(track|album)\/\d+/;
+  function linkKind(s) { const m = String(s || '').match(LINK) || String(s || '').match(DZ_LINK); return m ? m[1] : null; }
 
   // Add tracks, skipping ones already in the lineup (same Spotify id), keeping order.
   function addTracks(items, tracks, mkKey) {

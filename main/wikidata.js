@@ -1,5 +1,5 @@
 /* RUNOUT — K-pop member lookup on Wikidata (main process).
-   Finds the group by its Spotify artist ID (Wikidata property P1902), or by
+   Finds the group by its Spotify (P1902) or Deezer (P2722) artist ID, or by
    exact name among South Korean groups, then reads its members. Uses the
    public Wikidata API: no key, at most one request per second. */
 'use strict';
@@ -57,9 +57,10 @@ function namesOf(e) {
   return n;
 }
 
-async function findGroup({ spotifyId, name }) {
-  if (spotifyId) {
-    const hits = await search(`haswbstatement:P1902=${spotifyId}`, 3);
+async function findGroup({ spotifyId, deezerId, name }) {
+  const claim = spotifyId ? `P1902=${spotifyId}` : deezerId ? `P2722=${deezerId}` : null;
+  if (claim) {
+    const hits = await search(`haswbstatement:${claim}`, 3);
     if (hits.length) return hits[0];
   }
   if (name) {
@@ -79,8 +80,8 @@ async function findGroup({ spotifyId, name }) {
 }
 
 // → { groupId, groupLabel, members: [...] } or { groupId: null }
-async function lookupMembers({ spotifyId, name }) {
-  const groupId = await findGroup({ spotifyId, name });
+async function lookupMembers({ spotifyId, deezerId, name }) {
+  const groupId = await findGroup({ spotifyId, deezerId, name });
   if (!groupId) return { groupId: null, members: [] };
   const g = (await entities([groupId]))[groupId];
   const ids = new Set();

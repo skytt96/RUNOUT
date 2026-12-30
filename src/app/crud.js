@@ -108,7 +108,8 @@ async function saveAlbum(id,artistId){
     listened:document.getElementById('f-listened').checked,
     spotifyUri:_selectedSpotifyAlbum?.spotifyUri||ex?.spotifyUri||null,
     spotifyUrl:_selectedSpotifyAlbum?.spotifyUrl||ex?.spotifyUrl||null,
-    spotifyId:_selectedSpotifyAlbum?.spotifyId||ex?.spotifyId||null
+    spotifyId:_selectedSpotifyAlbum?.spotifyId||ex?.spotifyId||null,
+    releaseDate:_selectedSpotifyAlbum?.releaseDate||ex?.releaseDate||null
   };
   let albumId=id;
   if(id){ Object.assign(ex,data); }

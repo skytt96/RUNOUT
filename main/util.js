@@ -2,10 +2,9 @@
    debounced JSON cache files. */
 const https = require('https');
 const fs = require('fs');
-const { app } = require('electron');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const userAgent = () => `RUNOUT/${app.getVersion()} (personal music app; https://github.com/skytt96/RUNOUT)`;
+const userAgent = () => `RUNOUT/${require('../package.json').version} (personal music app; https://github.com/skytt96/RUNOUT)`;
 
 // → { status, ok, body (parsed JSON or null), raw, headers }. options.timeout is in ms.
 function httpsJson(urlStr, options = {}, body) {

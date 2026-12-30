@@ -69,7 +69,7 @@
         nameNative: monolingual(e, 'P1559', 'ko') || '',
         birthDate: date((claims(e, 'P569')[0] && val(claims(e, 'P569')[0]).time) || ''),
         image: filePathUrl(firstString(e, 'P18')),
-        spotifyId: firstString(e, 'P1902'),
+        spotifyId: firstString(e, 'P1902'), deezerId: firstString(e, 'P2722'),
         current: endTimes.length === 0,
         leftYear: endTimes.length ? Math.max(...endTimes.map(year).filter(Boolean)) || null : null
       });

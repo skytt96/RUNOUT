@@ -32,8 +32,10 @@ async function fetchNewToken() {
   return spotifyToken;
 }
 
+// Client ID + secret, or just a Client ID with an account logged in.
 async function getSpotifyToken() {
   const s = readSettings();   // a changed key needs a new token
+  if (s.spotifyClientId && !s.spotifyClientSecret && s.spotifyUserRefresh) return getUserToken();
   const same = tokenFor === Buffer.from(`${s.spotifyClientId}:${s.spotifyClientSecret}`).toString('base64');
   if (spotifyToken && same && Date.now() < tokenExpiry) return spotifyToken;
   return fetchNewToken();
@@ -47,7 +49,7 @@ async function spotifyGet(endpoint) {
   for (let attempt = 0; attempt < 6; attempt++) {
     const res = await httpsJson(`https://api.spotify.com/v1${endpoint}`, { headers: { Authorization: `Bearer ${token}` } });
     if (res.status === 401 && !refreshed) {
-      spotifyToken = null; token = await fetchNewToken(); refreshed = true; continue;
+      spotifyToken = null; userToken = null; token = await getSpotifyToken(); refreshed = true; continue;
     }
     if (res.status === 429 && attempt < 5) {
       await sleep(retryAfter(res)); continue;
@@ -91,9 +93,11 @@ async function spotifySearchAlbum(q) {
 async function spotifyGetAlbum(id) {
   const s = readSettings();
   const album = await spotifyGet(`/albums/${id}?market=${s.spotifyMarket}`);
+  let next = nextPage(album.tracks);   // the album itself carries the first 50 tracks
+  for (let i = 0; next && i < 10; i++) { const pg = await spotifyGet(next); album.tracks.items.push(...(pg.items || [])); next = nextPage(pg); }
   return {
     spotifyId: album.id, title: album.name, artist: album.artists.map(x => x.name).join(', '),
-    year: album.release_date ? album.release_date.slice(0, 4) : null,
+    year: album.release_date ? album.release_date.slice(0, 4) : null, releaseDate: album.release_date || null,
     type: mapAlbumType(album.album_type, album.total_tracks), label: album.label || '',
     cover: album.images[0]?.url || null, coverMd: album.images[1]?.url || null,
     spotifyUri: album.uri, spotifyUrl: album.external_urls.spotify,
@@ -501,7 +505,7 @@ function logout() {
   userToken = null; userTokenExpiry = 0;
   writeSettings({ ...readSettings(), spotifyUserRefresh: '', spotifyUserName: '', spotifyUserId: '', spotifyUserScope: '' });
 }
-const hasKey = () => { const s = readSettings(); return !!(s.spotifyClientId && s.spotifyClientSecret); };
+const hasKey = () => { const s = readSettings(); return !!(s.spotifyClientId && (s.spotifyClientSecret || s.spotifyUserRefresh)); };
 
 module.exports = {
   hasKey, health: getSpotifyToken,

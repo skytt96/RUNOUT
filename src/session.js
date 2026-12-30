@@ -18,7 +18,7 @@ function sessOnPage() { return state.tab === 'nowplaying' && state.npTab === 'se
 async function sessAddFromInput() {
   const el = document.getElementById('ss-q'); const q = el?.value.trim(); if (!q) return;
   if (SC.linkKind(q)) {
-    _ss.busy = true; _ss.msg = 'Reading Spotify link…'; sessRerender();
+    _ss.busy = true; _ss.msg = 'Reading the link…'; sessRerender();
     const r = await window.api.sessionResolve(q);
     _ss.busy = false;
     if (!r.ok) { _ss.msg = r.error; sessRerender(); return; }
@@ -29,7 +29,7 @@ async function sessAddFromInput() {
     el.value = ''; _ss.results = null; sessSave(); sessRerender();
     return;
   }
-  _ss.busy = true; _ss.msg = 'Searching Spotify…'; sessRerender();
+  _ss.busy = true; _ss.msg = 'Searching '+catName()+'…'; sessRerender();
   const r = await window.api.sessionSearchTracks(q);
   _ss.busy = false; _ss.msg = r.ok ? '' : r.error; _ss.results = r.ok ? r.data : null; sessRerender();
 }
@@ -42,7 +42,7 @@ function sessAddResult(i) {
 async function reactToRelease(spotifyAlbumId) {
   if (!spotifyAlbumId) return;
   toast('Adding to your listening session…');
-  const r = await window.api.sessionResolve('spotify:album:' + spotifyAlbumId);
+  const r = await window.api.sessionResolve(isDz(spotifyAlbumId) ? 'deezer:album:' + spotifyAlbumId.slice(3) : 'spotify:album:' + spotifyAlbumId);
   if (!r.ok) { toast(r.error, 5000); return; }
   const s = sessEnsure(); if (!s.title && r.data.title) s.title = r.data.title;
   const res = SC.addTracks(s.items, r.data.tracks, sessKey); s.items = res.items; sessSave();

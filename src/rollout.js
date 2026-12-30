@@ -80,7 +80,7 @@ function roChildState(c, today) {
   const lib = c.albumId ? db.albums.find(a => a.id === c.albumId) : null;
   const p = roParent(c);
   switch (c.status) {
-    case 'on-spotify': return { dot: 'ready', text: 'On Spotify · in Ready to add', when };
+    case 'on-spotify': return { dot: 'ready', text: 'On '+catName()+' · in Ready to add', when };
     case 'added': return { dot: 'done', text: lib ? `In your library` : 'Added', when, link: lib ? `goArtist('${lib.artistId}');goAlbum('${lib.id}')` : '' };
     case 'on-project': {
       const al = p && (p.albumId ? db.albums.find(a => a.id === p.albumId) : libAlbumBySpotify(p.spotifyAlbumId));
@@ -89,7 +89,7 @@ function roChildState(c, today) {
     case 'youtube': return { dot: 'yt', text: 'Out · YouTube only', when };
   }
   if ((c.suggest || []).length) return { dot: 'ready', text: 'Possible match in Ready to add', when };
-  if (out) return { dot: 'out', text: c.where === 'spotify' ? 'Out · not on Spotify yet' : 'Out · not on Spotify — YouTube only?', when, askYt: c.where !== 'spotify' };
+  if (out) return { dot: 'out', text: c.where === 'spotify' ? 'Out · not on '+catName()+' yet' : 'Out · not on '+catName()+' — YouTube only?', when, askYt: c.where !== 'spotify' };
   return { dot: 'up', text: `Where: ${RO_WHERE[c.where || 'tba']}`, when };
 }
 function roChildRow(c, today) {
@@ -174,7 +174,7 @@ function roChooser(id) {
     <div class="modal" style="max-width:420px;">
       <div class="modal-title">Rollout for ${esc(r.title)}</div>
       <div class="ro-choose">
-        <button class="ro-choice" onclick="roOpenPre('${id}')"><i class="ti ti-music"></i><div><b>Pre-release</b><span>A lead single or pre-release track ahead of the ${esc(relTypeLabel(r.type))} — on Spotify, YouTube only, or not announced yet.</span></div></button>
+        <button class="ro-choice" onclick="roOpenPre('${id}')"><i class="ti ti-music"></i><div><b>Pre-release</b><span>A lead single or pre-release track ahead of the ${esc(relTypeLabel(r.type))} — on ${catName()}, YouTube only, or not announced yet.</span></div></button>
         <button class="ro-choice" onclick="roOpenPromo('${id}')"><i class="ti ti-calendar-plus"></i><div><b>Promo schedule</b><span>Concept photos, teasers, highlight medley… Paste the scheduler line by line.</span></div></button>
       </div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button></div>
@@ -234,7 +234,7 @@ function roMarkYouTube(id) {
   document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal" style="max-width:460px;">
       <div class="modal-title">${esc(c.title)} — YouTube only</div>
-      <div class="form-hint" style="margin-bottom:12px;">It stays on your radar: RUNOUT still looks for it on Spotify for two months, and when the ${esc(relTypeLabel(roParent(c)?.type || 'ep'))} lands with this track on it, it's marked as on the ${esc(relTypeLabel(roParent(c)?.type || 'ep'))}.</div>
+      <div class="form-hint" style="margin-bottom:12px;">It stays on your radar: RUNOUT still looks for it on ${catName()} for two months, and when the ${esc(relTypeLabel(roParent(c)?.type || 'ep'))} lands with this track on it, it's marked as on the ${esc(relTypeLabel(roParent(c)?.type || 'ep'))}.</div>
       <div class="form-row"><label class="form-label">YouTube link <span style="color:var(--text3)">(optional)</span></label><input type="text" id="ro-yt" value="${esc(c.ytUrl || '')}" placeholder="https://www.youtube.com/watch?v=…" onkeydown="if(event.key==='Enter')roSaveYouTube('${id}')"></div>
       <div class="form-actions"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-accent" onclick="roSaveYouTube('${id}')">Mark YouTube only</button></div>
     </div></div>`;

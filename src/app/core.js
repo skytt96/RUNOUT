@@ -77,6 +77,18 @@ document.addEventListener('click', e=>{
 const debouncedArtistResults = debounce(()=>renderArtistResults(),150);
 const debouncedDiscResults = debounce(id=>renderDiscResults(id),150);
 
+// ─── Catalogue ────────────────────────────────────────────────────────────────
+// Lookups use Spotify when a key is set, otherwise Deezer (main/catalog.js).
+// Links made on Deezer have ids starting with "dz:" and stay on Deezer.
+const hasSpotifyKey=()=>!!(settings.spotifyClientId&&(settings.spotifyClientSecret||settings.spotifyLoggedIn));
+const catName=()=>hasSpotifyKey()?'Spotify':'Deezer';
+const catIcon=()=>hasSpotifyKey()?'ti-brand-spotify':'ti-brand-deezer';
+const isDz=id=>/^dz:/.test(id||'');
+const srcName=id=>isDz(id)?'Deezer':'Spotify';
+const srcIcon=id=>isDz(id)?'ti-brand-deezer':'ti-brand-spotify';
+const srcUrl=(kind,id)=>isDz(id)?`https://www.deezer.com/${kind}/${id.slice(3)}`:`spotify:${kind}:${id}`;
+const srcOpenBtn=(kind,id)=>`<button class="icon-btn" title="Open in ${srcName(id)}" onclick="window.api.openExternal('${esc(srcUrl(kind,id))}')"><i class="ti ${srcIcon(id)}"></i></button>`;
+
 // ─── Theme ────────────────────────────────────────────────────────────────────
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme', t==='light'?'light':'dark');
@@ -113,13 +125,7 @@ async function loadSettings(){
 }
 async function checkSpotify(){
   const dot=document.getElementById('spotify-dot'), lbl=document.getElementById('spotify-label');
-  if(!settings.spotifyClientId || !settings.spotifyClientSecret){
-    dot.className='spotify-dot err'; lbl.textContent='not set up';
-    return;
-  }
-  try{
-    const r=await window.api.spotifyHealth();
-    if(r.ok){ dot.className='spotify-dot ok'; lbl.textContent='spotify on'; }
-    else { dot.className='spotify-dot err'; lbl.textContent='spotify err'; }
-  }catch{ dot.className='spotify-dot err'; lbl.textContent='spotify err'; }
+  const src=catName().toLowerCase(); let ok=false;
+  try{ ok=(await window.api.spotifyHealth()).ok; }catch{}
+  dot.className='spotify-dot '+(ok?'ok':'err'); lbl.textContent=src+(ok?' on':' err');
 }

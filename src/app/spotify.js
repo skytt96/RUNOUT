@@ -14,7 +14,7 @@ async function searchSpotify(){
     <div class="spotify-result" onclick="selectSpotifyAlbum('${x.spotifyId}',this)">
       <div class="sr-thumb">${x.coverMd?`<img src="${esc(x.coverMd)}" alt="">`:'<i class="ti ti-vinyl"></i>'}</div>
       <div class="sr-info"><div class="sr-title">${esc(x.title)}</div>
-      <div class="sr-meta">${esc(x.artist)} · ${esc(x.year)} · <span class="type-pill tp-${esc(x.type)}">${esc(x.type)}</span> · ${x.totalTracks} tracks</div></div>
+      <div class="sr-meta">${esc(x.artist)} · ${esc(x.year)} · <span class="type-pill tp-${esc(x.type)}">${esc(x.type)}</span>${x.totalTracks?` · ${x.totalTracks} tracks`:''}</div></div>
     </div>`).join('')+`</div>`;
 }
 
@@ -33,12 +33,13 @@ async function selectSpotifyAlbum(sid,el){
 }
 
 async function applySpotifyLink(albumId){
-  if(!_selectedSpotifyAlbum){ toast('Pick a Spotify result first'); return; }
+  if(!_selectedSpotifyAlbum){ toast('Pick a result first'); return; }
   const al=db.albums.find(x=>x.id===albumId); if(!al) return;
   al.spotifyUri=_selectedSpotifyAlbum.spotifyUri;
   al.spotifyUrl=_selectedSpotifyAlbum.spotifyUrl;
   al.spotifyId=_selectedSpotifyAlbum.spotifyId;
   if(!al.cover) al.cover=_selectedSpotifyAlbum.cover||'';
+  if(!al.releaseDate) al.releaseDate=_selectedSpotifyAlbum.releaseDate||null;
   let linked=0;
   _selectedSpotifyAlbum.tracks.forEach(st=>{
     const ex=db.tracks.find(t=>t.albumId===albumId&&t.num===st.num);
@@ -46,7 +47,7 @@ async function applySpotifyLink(albumId){
   });
   _selectedSpotifyAlbum=null;
   await saveDb(); closeModal(); render();
-  toast(`Spotify linked${linked?` · ${linked} track${linked!==1?'s':''} updated`:''}`);
+  toast(`Linked${linked?` · ${linked} track${linked!==1?'s':''} updated`:''}`);
 }
 
 let _artistSearchSeq=0;
@@ -89,7 +90,7 @@ function selectArtistImage(url,genresStr,spotifyId,spotifyUri,el){
   if(debutEl&&!debutEl.value){
     window.api.spotifyArtistAlbums(spotifyId).then(r=>{
       const ys=r?.ok?(r.data.main||[]).map(a=>parseInt(a.year)).filter(Boolean):[];
-      if(ys.length&&!debutEl.value&&_selectedArtistSpotify?.spotifyId===spotifyId){ debutEl.value=Math.min(...ys); debutEl.title='Year of their earliest release on Spotify'; }
+      if(ys.length&&!debutEl.value&&_selectedArtistSpotify?.spotifyId===spotifyId){ debutEl.value=Math.min(...ys); debutEl.title='Year of their earliest release'; }
     }).catch(()=>{});
   }
   toast(`Linked${added?` · ${added} genre tag${added!==1?'s':''} added`:''}`);
@@ -110,7 +111,7 @@ function artistSearchAsYouType(fromName){
 
 // ─── Artist linking + discography sync ────────────────────────────────────────
 async function applyArtistLink(artistId){
-  if(!_selectedArtistSpotify){ toast('Pick a Spotify result first'); return; }
+  if(!_selectedArtistSpotify){ toast('Pick a result first'); return; }
   const a=getArtist(artistId); if(!a) return;
   a.spotifyId=_selectedArtistSpotify.spotifyId;
   a.spotifyUri=_selectedArtistSpotify.spotifyUri;
@@ -144,7 +145,7 @@ async function openSyncModal(artistId){
   mr.innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal" style="max-width:640px;">
       <div class="modal-title">Sync discography — ${esc(a.name)}</div>
-      <div class="search-loading" id="sync-status">Fetching releases from Spotify...</div>
+      <div class="search-loading" id="sync-status">Fetching releases from ${srcName(a.spotifyId)}...</div>
     </div></div>`;
 
   try{
@@ -158,7 +159,7 @@ async function openSyncModal(artistId){
 
     if(!_syncData.main.length&&!_syncData.appearsOn.length){
       const s=document.getElementById('sync-status');
-      if(s) s.innerHTML=`Spotify returned no releases for this artist.<br><br>
+      if(s) s.innerHTML=`${srcName(a.spotifyId)} returned no releases for this artist.<br><br>
         <span style="color:var(--text3);">Stored artist ID: <code>${esc(a.spotifyId)}</code></span><br>
         <button class="btn btn-sm" style="margin-top:12px;" onclick="openModal('linkArtist','${artistId}')">Re-link artist</button>`;
       return;
@@ -195,7 +196,7 @@ function renderSyncModal(){
           <div class="sr-thumb">${r.coverMd?`<img src="${esc(r.coverMd)}" alt="" loading="lazy">`:'<i class="ti ti-vinyl"></i>'}</div>
           <div class="sr-info">
             <div class="sr-title">${esc(r.title)}</div>
-            <div class="sr-meta"><span class="type-pill tp-${esc(r.type)}">${esc(r.type)}</span> ${esc(r.year)} · ${r.totalTracks} track${r.totalTracks!==1?'s':''}${r.albumGroup==='appears_on'?' · '+esc(r.artist):''}</div>
+            <div class="sr-meta"><span class="type-pill tp-${esc(r.type)}">${esc(r.type)}</span> ${esc(r.year)}${r.totalTracks?` · ${r.totalTracks} track${r.totalTracks!==1?'s':''}`:''}${r.albumGroup==='appears_on'?' · '+esc(r.artist):''}</div>
           </div>
           ${ex?'<span class="sync-badge">in library</span>':''}
         </label>`;
@@ -278,14 +279,14 @@ async function runSync(){
       title:rel.title, year:parseInt(rel.year)||new Date().getFullYear(),
       type:rel.type, score:null, note:'', cover:rel.cover||'',
       listened:false, standoutMembers:[],
-      spotifyUri:rel.spotifyUri, spotifyUrl:rel.spotifyUrl, spotifyId:rel.spotifyId
+      spotifyUri:rel.spotifyUri, spotifyUrl:rel.spotifyUrl, spotifyId:rel.spotifyId, releaseDate:rel.releaseDate||null
     });
   }
   // Albums and their tracks: one Spotify request per release
   let tracks=0, failed=0;
   for(const al of newAlbums){
     db.albums.push(al); added++;
-    try{ tracks+=await fillAlbumTracks(al); }catch{ failed++; }
+    try{ tracks+=await fillAlbumTracks(al,true); }catch{ failed++; }
     const p=document.getElementById('sync-prog');
     if(p) p.textContent=`${added} / ${chosen.length} releases · ${tracks} tracks`;
   }
@@ -293,15 +294,17 @@ async function runSync(){
   await saveDb(); closeModal();
   document.getElementById('artist-tab-content')?.remove();
   render(); npRefreshUI();
-  toast(`Imported ${added} release${added!==1?'s':''} with ${tracks} track${tracks!==1?'s':''}${failed?` · ${failed} without tracks (Spotify didn't answer) — use Pull tracks on the artist page`:''}`,6000);
+  toast(`Imported ${added} release${added!==1?'s':''} with ${tracks} track${tracks!==1?'s':''}${failed?` · ${failed} without tracks (${catName()} didn't answer) — use Pull tracks on the artist page`:''}`,6000);
 }
 
-// Fill an album's track list from Spotify. Existing tracks keep their scores;
+// Fill an album's track list from where it's linked. Existing tracks keep their scores;
 // they only get missing Spotify links/durations. Returns the number added.
-async function fillAlbumTracks(al){
-  if(!al?.spotifyId) throw new Error('No Spotify link on this release');
+async function fillAlbumTracks(al,isNew){
+  if(!al?.spotifyId) throw new Error('No '+catName()+' link on this release');
   const r=await window.api.spotifyGetAlbum(al.spotifyId);
   if(!r.ok) throw new Error(r.error||'Could not fetch tracks');
+  if(!al.releaseDate&&r.data.releaseDate) al.releaseDate=r.data.releaseDate;
+  if(isNew&&isDz(al.spotifyId)) al.type=r.data.type;   // Deezer's lists don't say how many tracks there are
   const existing=db.tracks.filter(t=>t.albumId===al.id);
   let added=0;
   r.data.tracks.forEach(st=>{
