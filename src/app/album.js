@@ -75,12 +75,11 @@ function renderAlbumViewInner(){
         <div class="track-num">${t.num}</div>
         <div class="track-name ${t.standout?'standout':''}">
           <span>${esc(t.title)}</span>
-          ${t.standout?'<i class="ti ti-star" style="font-size:12px;color:var(--accent);"></i>':''}
           ${memberChips(al.artistId,t.standoutMembers)}
         </div>
         ${lfReady()?`<span class="lf-tcount" data-lf-track="${lfKey(getArtist(al.artistId)?.name||'',t.title)}"></span>`:''}
         <div class="track-dur">${t.durationMs?fmtDur(t.durationMs):''}</div>
-        <div class="track-actions">${sp}
+        <div class="track-actions">${starBtn(t)}${sp}
           <button class="icon-btn np-heard ${(t.heard||t.score!=null)?'on':''}" style="font-size:15px;" onclick="toggleTrackHeard('${t.id}')" title="${t.score!=null?'Rated tracks count as heard':(t.heard?'Heard — click to undo':'Mark as heard')}"><i class="ti ti-ear"></i></button>
           <button class="icon-btn" style="font-size:15px;" onclick="openModal('track','${t.id}','${al.id}')" title="Edit"><i class="ti ti-edit"></i></button>
           <button class="icon-btn" style="font-size:15px;" onclick="deleteTrack('${t.id}')" title="Delete"><i class="ti ti-trash"></i></button>
@@ -100,6 +99,26 @@ function renderAlbumViewInner(){
     }).join('')+`</div>`;
   }
   root.innerHTML=h;
+}
+
+// ─── Standout star ───────────────────────────────────────────────────────────
+// The same button on the release page, Now Playing and the bar. It changes in place,
+// so a score you're typing somewhere else on the page is left alone.
+const starTitle=on=>on?'Standout track. Click to undo':'Make this a standout track';
+function starBtn(t){
+  const on=!!t.standout;
+  return `<button class="icon-btn star-btn ${on?'on':''}" data-star="${t.id}" aria-pressed="${on}" title="${starTitle(on)}" onclick="toggleStandout('${t.id}')"><i class="ti ti-star${on?'-filled':''}"></i></button>`;
+}
+async function toggleStandout(trackId){
+  const t=db.tracks.find(x=>x.id===trackId); if(!t) return;
+  const on=t.standout=!t.standout;
+  document.querySelectorAll(`[data-star="${trackId}"]`).forEach(b=>{
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.title=starTitle(on);
+    b.firstElementChild.className='ti ti-star'+(on?'-filled':'');
+  });
+  document.querySelector(`.track-row[data-track-id="${trackId}"] .track-name`)?.classList.toggle('standout',on);
+  await saveDb();
+  if(document.getElementById('standout-results')&&trackAlbum(t)?.artistId===state.artistId) renderStandoutResults(state.artistId);
 }
 
 function trackRowFocus(inputEl,on){

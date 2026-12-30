@@ -60,7 +60,7 @@ function npControls(m, ctx) {
     return `<button class="btn btn-sm" ${_np.adding ? 'disabled' : ''} onclick="npAddAlbum('${ctx}')" title="Adds the whole album to your library (unlistened, unscored), then you can rate this track"><i class="ti ti-plus"></i> Add album to rate</button>`;
   }
   const t = m.track, heard = NP.isHeard(t);
-  return `<button class="icon-btn np-heard ${heard ? 'on' : ''}" onclick="npToggleHeard('${t.id}')" title="${t.score != null ? 'Rated tracks count as heard' : heard ? 'Heard — click to undo' : 'Mark as heard without rating'}"><i class="ti ti-ear"></i></button>
+  return `${starBtn(t)}<button class="icon-btn np-heard ${heard ? 'on' : ''}" onclick="npToggleHeard('${t.id}')" title="${t.score != null ? 'Rated tracks count as heard' : heard ? 'Heard — click to undo' : 'Mark as heard without rating'}"><i class="ti ti-ear"></i></button>
     <div class="score-stepper" data-np-track="${t.id}">
       <input type="number" class="track-score-input" min="1" max="10" step="0.01" value="${t.score != null ? t.score : ''}" placeholder="—" title="Score 1–10"
         onfocus="npLock('${t.id}')" onblur="npUnlock()" onchange="npRate('${t.id}',this.value)">
@@ -121,7 +121,7 @@ function npRenderBar() {
   const m = npMatch(sp);
   if (m.state === 'album-incomplete') setTimeout(() => npAutoPull(m.album), 0);
   const t = m.track;
-  const sig = JSON.stringify([lyrOpen(), sp.spotifyId, sp.title, _np.now.playing, m.state, t?.id, t?.score, t?.heard, _np.adding, state.tab === 'nowplaying']);
+  const sig = JSON.stringify([lyrOpen(), sp.spotifyId, sp.title, _np.now.playing, m.state, t?.id, t?.score, t?.heard, t?.standout, _np.adding, state.tab === 'nowplaying']);
   if (sig === _np.barSig) return;
   _np.barSig = sig;
   const art = sp.album?.image ? `<img class="np-art" src="${npEsc(sp.album.image)}" alt="">` : `<div class="np-art np-art-empty"><i class="ti ti-music"></i></div>`;

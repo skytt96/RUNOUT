@@ -202,3 +202,4 @@ input.stats-score-input:focus { border-color:var(--accent); outline:none; }
 .award-empty { font-size:13px; color:var(--text3); font-style:italic; }
 /* A year that shows the full release date on hover */
 .has-date { text-decoration:underline dotted; text-decoration-color:var(--border2); text-underline-offset:3px; cursor:help; }
+.star-btn { font-size:15px; } .star-btn.on { color:var(--accent); }
