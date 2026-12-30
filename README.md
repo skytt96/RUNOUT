@@ -124,8 +124,8 @@ npm test
 npm run dist     # build dist\RUNOUT-Setup-<version>.exe
 ```
 
-To release: raise `version` in `package.json`, commit, and push a matching tag (`v1.2.0`).
-GitHub builds the installer into a draft release.
+To release: raise `version` in `package.json`, push, and publish a release on GitHub with a
+matching tag (`v1.2.0`). GitHub builds the installer and adds it a few minutes later.
 
 ```
 main.js          Window, tray, start-up and shutdown
