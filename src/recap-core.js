@@ -2,9 +2,9 @@
    year, suggestions, the year's rating summary and the awards migration.
    window.RecapCore in the renderer, require() in main.js and Node tests. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comeback-core.js'), require('./members-core.js'));
-  else root.RecapCore = factory(root.ComebackCore, root.MembersCore);
-})(typeof self !== 'undefined' ? self : this, function (CB, MC) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./comeback-core.js'), require('./members-core.js'), require('./version-core.js'));
+  else root.RecapCore = factory(root.ComebackCore, root.MembersCore, root.VersionCore);
+})(typeof self !== 'undefined' ? self : this, function (CB, MC, VC) {
   'use strict';
 
   // kind: what a pick's id points at. anyYear: no release-year rule.
@@ -75,8 +75,9 @@
     for (const t of lib.tracks || []) { if (!tracksByAlbum.has(t.albumId)) tracksByAlbum.set(t.albumId, []); tracksByAlbum.get(t.albumId).push(t); }
     const comebacksById = new Map((lib.comebacks || []).map(c => [c.id, c]));
     const kpop = new Set((lib.artists || []).filter(MC.isKpop).map(a => a.id));
-    let cb = null;   // comeback scores need their own index: only built when asked for
-    return { lib, artistsById, albumsById, tracksById, firstYear, byYear, tracksByAlbum, comebacksById, kpop, get cb() { return cb || (cb = CB.index(lib)); } };
+    let cb = null, v = null;   // comeback scores and versions need their own index: only built when asked for
+    return { lib, artistsById, albumsById, tracksById, firstYear, byYear, tracksByAlbum, comebacksById, kpop, get cb() { return cb || (cb = CB.index(lib)); },
+      get v() { return v || (v = { ...VC.versions(lib), songs: VC.sameSongs(lib) }); } };
   }
   const I = x => (x && x.albumsById ? x : index(x));
 
@@ -138,6 +139,9 @@
   // ── Candidates per category and year ───────────────────────────────────────
   const byScore = (a, b) => (b.score ?? -1) - (a.score ?? -1) || String(a.title).localeCompare(String(b.title));
   function yearReleases(X, y) { return X.byYear.get(y) || []; }
+  // Another version of a release is only listed when you scored it
+  const listed = (X, als) => als.filter(al => !X.v.isAlt(al.id) || num(al.score) != null);
+  const songsOf = (X, als) => VC.unique(als.flatMap(al => X.tracksByAlbum.get(al.id) || []), X.v.songs, X.albumsById, X.v.isAlt);
   function artistYearScore(X, artistId, y, how) {
     const s = yearReleases(X, y).filter(a => a.artistId === artistId).map(a => num(a.score)).filter(v => v != null);
     if (!s.length) return null;
@@ -151,17 +155,20 @@
 
   function candidates(key, y, libOrIdx, opts) {
     const X = I(libOrIdx), L = X.lib, o = opts || {};
+    // o.all: everything that is allowed, for checking a pick; otherwise each song and release once
+    const rels = () => o.all ? yearReleases(X, y) : listed(X, yearReleases(X, y));
+    const tracksOf = als => o.all ? als.flatMap(al => X.tracksByAlbum.get(al.id) || []) : songsOf(X, als);
     let out = [];
-    if (key === 'release' || key === 'letdown') out = yearReleases(X, y).map(al => describe('album', al.id, X));
-    else if (key === 'album') out = yearReleases(X, y).filter(al => (al.type || 'album') === 'album').map(al => describe('album', al.id, X));
-    else if (key === 'song') out = yearReleases(X, y).flatMap(al => (X.tracksByAlbum.get(al.id) || []).map(t => describe('track', t.id, X)));
+    if (key === 'release' || key === 'letdown') out = rels().map(al => describe('album', al.id, X));
+    else if (key === 'album') out = rels().filter(al => (al.type || 'album') === 'album').map(al => describe('album', al.id, X));
+    else if (key === 'song') out = tracksOf(yearReleases(X, y)).map(t => describe('track', t.id, X));
     else if (key === 'artist' || key === 'rookie') {
       const ids = [...new Set(yearReleases(X, y).map(a => a.artistId))].filter(id => X.artistsById.has(id));
       out = ids.filter(id => key === 'artist' || X.firstYear.get(id) === y)
         .map(id => ({ ...describe('artist', id, X), score: artistYearScore(X, id, y, key === 'rookie' ? 'max' : 'avg') }));
     } else if (key === 'liveSet') {
       out = (L.setReviews || []).map(r => describe('setReview', r.id, X)).filter(d => d && d.year === y);
-    } else if (key === 'soundtrack') out = (L.tracks || []).map(t => describe('track', t.id, X));
+    } else if (key === 'soundtrack') out = tracksOf(L.albums || []).map(t => describe('track', t.id, X));
     else if (key === 'anticipated') {
       const today = o.today || new Date().toISOString().slice(0, 10);
       out = (L.trackedReleases || []).filter(r => upcoming(r, today)).map(r => describe('tracked', r.id, X))
@@ -176,8 +183,8 @@
       else if (key === 'kTitle') out = [...titles].map(id => describe('track', id, X));
       else if (key === 'kBside') {
         const pre = new Set(cbs.flatMap(c => c.preTrackIds || []));
-        out = mine.filter(al => al.type !== 'single').flatMap(al => (X.tracksByAlbum.get(al.id) || [])
-          .filter(t => !titles.has(t.id) && !pre.has(t.id) && CB.norm(t.title) !== CB.norm(al.title)).map(t => describe('track', t.id, X)));
+        out = tracksOf(mine.filter(al => al.type !== 'single'))
+          .filter(t => !titles.has(t.id) && !pre.has(t.id) && CB.norm(t.title) !== CB.norm(X.albumsById.get(t.albumId).title)).map(t => describe('track', t.id, X));
       } else if (key === 'kMv') out = cbs.flatMap(c => (c.mvs || []).map(m => describe('mv', m.id, X)));
       else if (key === 'kPerf') out = cbs.filter(c => !c.noPerf && num(c.perf?.score) != null).map(c => describe('perf', c.id, X));
       else if (key === 'kRookie') {
@@ -198,7 +205,7 @@
     const X = I(libOrIdx), c = CAT[key]; if (!c) return false;
     if (!describe(c.kind, id, X)) return false;
     if (c.anyYear) return true;
-    return candidates(key, y, X, opts).some(d => d.id === id);
+    return candidates(key, y, X, { ...opts, all: true }).some(d => d.id === id);
   }
   // Why an existing pick no longer fits, in words (null = fine)
   function whyIneligible(key, id, y, libOrIdx) {
@@ -229,12 +236,12 @@
   const band = f => f >= 8 ? 'g' : f > 5.5 ? 'y' : f > 2 ? 'o' : 'r';
   function ratings(y, libOrIdx) {
     const X = I(libOrIdx);
-    const rel = yearReleases(X, y);
+    const rel = listed(X, yearReleases(X, y));
     const rated = rel.filter(a => num(a.score) != null);
     const bands = { r: 0, o: 0, y: 0, g: 0 };
     rated.forEach(a => { bands[band(num(a.score))]++; });
     const avg = rated.length ? rated.reduce((s, a) => s + num(a.score), 0) / rated.length : null;
-    const tracks = rel.flatMap(al => X.tracksByAlbum.get(al.id) || []);
+    const tracks = songsOf(X, rel);
     const ratedTracks = tracks.filter(t => num(t.score) != null);
     const topReleases = rated.map(a => describe('album', a.id, X)).sort(byScore).slice(0, 10);
     const topTracks = ratedTracks.map(t => describe('track', t.id, X)).sort(byScore).slice(0, 10);

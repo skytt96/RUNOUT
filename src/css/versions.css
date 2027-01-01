@@ -1,0 +1,13 @@
+/* RUNOUT — other versions of a release */
+.ver-btn { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--border2); background:none; color:var(--text2); border-radius:var(--r); padding:1px 6px; font-family:var(--mono); font-size:11px; line-height:1.6; cursor:pointer; white-space:nowrap; }
+.ver-btn:hover, .ver-btn.on { color:var(--text); background:var(--bg3); } .ver-btn i { font-size:12px; transition:transform .15s; } .ver-btn.on i { transform:rotate(180deg); }
+.album-list:has(> .ver-panel) { grid-auto-flow:row dense; }
+.ver-panel { grid-column:1/-1; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rl); padding:6px 14px; }
+.ver-row { display:flex; align-items:center; gap:12px; padding:7px 0; cursor:pointer; border-bottom:1px solid var(--border); } .ver-row:last-child { border-bottom:none; }
+.ver-row:hover .ver-title { color:var(--accent-hover); }
+.ver-thumb { width:32px; height:32px; flex-shrink:0; border-radius:var(--r); overflow:hidden; background:var(--well); display:flex; align-items:center; justify-content:center; color:var(--text3); } .ver-thumb img { width:100%; height:100%; object-fit:cover; }
+.ver-title { flex:1; min-width:0; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ver-sub { font-family:var(--mono); font-size:11px; color:var(--text3); white-space:nowrap; } .ver-score { width:44px; text-align:right; font-size:14px; }
+.ver-row .icon-btn { font-size:15px; }
+.ver-rest { margin-top:16px; } .ver-rest .ver-panel { margin-top:8px; }
+.ver-note { display:flex; align-items:center; gap:4px 12px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:var(--text2); } .ver-note a { color:var(--text); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }

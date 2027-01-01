@@ -92,5 +92,5 @@
   // Poll cadence (ms): 5 s while playing, 15 s while paused/stopped, none when hidden.
   function pollDelay({ visible, playing }) { return !visible ? null : playing ? 5000 : 15000; }
 
-  return { rankArtistCandidates, trackKey, sameSong, creditedArtists, isHeard, match, primaryArtist, pollDelay, normName };
+  return { rankArtistCandidates, trackKey, sameSong, creditedArtists, isHeard, match, primaryArtist, pollDelay, normName, norm };
 });

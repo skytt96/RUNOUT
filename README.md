@@ -38,6 +38,7 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 | Area | What you get |
 |---|---|
 | **Library** | Artists, releases and tracks with decimal scores (1–10), standout tracks, tags, and a history of the scores you gave before |
+| **Versions** | Remixes, language versions and special editions fold under the original, and a song keeps the same score on every release it's on |
 | **Catalogue** | Artist search, cover art and discography sync from Deezer, or from Spotify if you add a key |
 | **Now Playing** | Rate what's playing on Spotify |
 | **Year Recap** | Awards limited to the year's music, with shareable year cards |

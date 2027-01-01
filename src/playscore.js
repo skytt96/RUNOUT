@@ -13,7 +13,7 @@ function psItems(scope) {
       id: a.id, albumId: a.id, title: a.title, sub: artistName(a.artistId), score: parseFloat(a.score),
       plays: LF.albumCount(idx.albumsMap, artistName(a.artistId), a.title) || 0 }));
   }
-  return scope.tracks.filter(t => t.score != null && !isNaN(parseFloat(t.score))).map(t => {
+  return scope.songs.filter(t => t.score != null && !isNaN(parseFloat(t.score))).map(t => {
     const al = albById.get(t.albumId), ar = al ? artistName(al.artistId) : '';
     return { id: t.id, albumId: t.albumId, title: t.title, sub: [ar, al?.title].filter(Boolean).join(' · '), score: parseFloat(t.score),
       plays: LF.trackCount(idx.tracksMap, ar, t.title) || 0 };

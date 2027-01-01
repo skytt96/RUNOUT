@@ -49,7 +49,7 @@ function renderArtistResults(){
 
   if(aFilter.sortBy==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
   else if(aFilter.sortBy==='avg') list.sort((a,b)=>(artistAvg(b.id)??-1)-(artistAvg(a.id)??-1));
-  else if(aFilter.sortBy==='albums') list.sort((a,b)=>db.albums.filter(x=>x.artistId===b.id).length-db.albums.filter(x=>x.artistId===a.id).length);
+  else if(aFilter.sortBy==='albums') { const n=new Map(); mainReleases(db.albums).forEach(x=>n.set(x.artistId,(n.get(x.artistId)||0)+1)); list.sort((a,b)=>(n.get(b.id)||0)-(n.get(a.id)||0)); }
   else if(aFilter.sortBy==='debut') list.sort((a,b)=>(a.debut||9999)-(b.debut||9999));
 
   const cnt=document.getElementById('artists-count');
@@ -61,7 +61,7 @@ function renderArtistResults(){
 
   aSel.shown=list.map(a=>a.id);
   el.innerHTML=`<div class="artist-grid ${aSel.on?'is-selecting':''}">`+list.map(a=>{
-    const albums=db.albums.filter(x=>x.artistId===a.id);
+    const albums=mainReleases(db.albums.filter(x=>x.artistId===a.id));
     const avg=artistAvg(a.id);
     const img=a.image?`<img src="${esc(a.image)}" alt="${esc(a.name)}" loading="lazy" onerror="this.style.display='none'">`:`<i class="ti ti-${a.kind==='solo'?'user':'users'}"></i>`;
     const bias=kpopOn()&&(a.members||[]).find(m=>m.favorite);

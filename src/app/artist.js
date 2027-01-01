@@ -4,8 +4,11 @@ function renderArtistView(){ const r=renderArtistViewInner(); fillDates(state.ar
 // The library keeps the medium photo; Spotify and Deezer have the same one larger
 const bigPhoto=u=>String(u||'').replace('/image/ab67616100005174','/image/ab6761610000e5eb').replace(/(dzcdn\.net\/images\/artist\/[^/]*\/)\d+x\d+/,'$11000x1000');
 // The artist's photo, sharp, on a blurred band of itself; without a photo it is a plain header
+function artistStats(a){
+  const rel=mainReleases(db.albums.filter(x=>x.artistId===a.id)), avg=artistAvg(a.id), heard=rel.filter(x=>x.listened).length;
+  return rel.length?`${avg!=null?`${meterHTML(avg,'lg')}<b>${fmtScore(avg)}</b><span>average ·</span>`:''}<span>${heard} of ${rel.length} release${rel.length===1?'':'s'} heard</span>`:'';
+}
 function artistHeader(a,metaBits,tags){
-  const rel=db.albums.filter(x=>x.artistId===a.id), avg=artistAvg(a.id), heard=rel.filter(x=>x.listened).length;
   // the medium photo is enough for the blur; the sharp one falls back to it, then the header goes plain
   const back=a.image?`<div class="ah-art"><img src="${esc(a.image)}" alt="" onerror="this.closest('.ah').classList.remove('ah-photo')"></div>`:'';
   const photo=a.image?`<img class="ah-pic" src="${esc(bigPhoto(a.image))}" data-md="${esc(a.image)}" alt="" onerror="this.dataset.md&&this.src!==this.dataset.md?(this.src=this.dataset.md,this.dataset.md=''):this.remove()">`:'';
@@ -16,7 +19,7 @@ function artistHeader(a,metaBits,tags){
         <h1 class="page-title">${esc(a.name)}</h1>
         <div class="artist-meta ah-meta">${metaBits.join('<span style="color:var(--text3)">·</span>')}${lfReady()?`<span class="lf-count lf-sep" data-lf-artist="${esc(a.name)}" style="display:none"></span>`:''}</div>
         ${tags?`<div class="ah-tags">${tags}</div>`:''}
-        ${rel.length?`<div class="ah-stats">${avg!=null?`${meterHTML(avg,'lg')}<b>${fmtScore(avg)}</b><span>average ·</span>`:''}<span>${heard} of ${rel.length} release${rel.length===1?'':'s'} heard</span></div>`:''}
+        <div class="ah-stats">${artistStats(a)}</div>
       </div>
       <div class="page-actions ah-btns">
         ${a.spotifyId
@@ -59,7 +62,7 @@ function renderArtistViewInner(){
       <div class="sub-tab" id="st-live" onclick="setArtistTab('live')">Live${(n=>n?` <span style="color:var(--text3);font-size:11px;">${n}</span>`:'')(liveSetsForArtist(a.id).length+gigsUpcomingFor(a.id).length)}</div>
     </div><div id="artist-tab-content" data-artist="${a.id}"></div>`;
     root.innerHTML=h;
-  }
+  } else { const st=root.querySelector('.ah-stats'); if(st) st.innerHTML=artistStats(a); }   // the header stays, its numbers follow
 
   ['disc','standouts','ranking','members','comebacks','timeline','live'].forEach(t=>document.getElementById(`st-${t}`)?.classList.toggle('active',t===tab));
 
@@ -105,7 +108,8 @@ function renderDiscography(a){
 function renderDiscResults(artistId){
   const el=document.getElementById('disc-results'); const cnt=document.getElementById('disc-count');
   if(!el) return;
-  let list=db.albums.filter(x=>x.artistId===artistId); const total=list.length;
+  // Main releases, with other versions folded under them. Searching looks through everything.
+  const all=db.albums.filter(x=>x.artistId===artistId); let list=discFilter.q?[...all]:mainReleases(all); const total=list.length, hidden=all.length-mainReleases(all).length;
   if(discFilter.q){ const q=discFilter.q.toLowerCase(); list=list.filter(x=>x.title.toLowerCase().includes(q)); }
   if(discFilter.type!=='all') list=list.filter(x=>typeLabel(x.type)===discFilter.type);
   if(discFilter.listened==='yes') list=list.filter(x=>x.listened);
@@ -119,8 +123,9 @@ function renderDiscResults(artistId){
   else if(discFilter.sortBy==='title') list.sort((x,y)=>x.title.localeCompare(y.title));
   else if(discFilter.sortBy==='track_avg') list.sort((x,y)=>(trackAvg(y.id)||0)-(trackAvg(x.id)||0));
 
-  if(cnt) cnt.textContent=`${list.length} / ${total}`;
-  if(!list.length){ el.innerHTML=`<div class="empty-state"><i class="ti ti-vinyl"></i><p>${total?'No releases match the filter.':'No releases yet.'}</p></div>`; return; }
+  if(cnt) cnt.textContent=(list.length===total?`${total} release${total===1?'':'s'}`:`${list.length} / ${total}`)+(hidden&&!discFilter.q?` · ${verCount(hidden,'other version')}`:'');
+  const filtered=discFilter.q||discFilter.type!=='all'||discFilter.listened!=='all', rest=filtered?'':verOrphans(artistId);
+  if(!list.length){ el.innerHTML=`<div class="empty-state"><i class="ti ti-vinyl"></i><p>${total?'No releases match the filter.':rest?'No main releases yet.':'No releases yet.'}</p></div>${rest}`; return; }
 
   el.innerHTML=`<div class="album-list">`+list.map(x=>{
     const tracks=db.tracks.filter(t=>t.albumId===x.id);
@@ -133,7 +138,7 @@ function renderDiscResults(artistId){
       <div class="album-thumb">${cover}</div>
       <div class="album-info">
         <div class="album-row-title">${esc(x.title)} ${dot}</div>
-        <div class="album-row-meta"><span class="type-pill tp-${esc(typeLabel(x.type))}">${esc(typeLabel(x.type))}</span><span>${yearHtml(x)}</span><span>${tracks.length} track${tracks.length!==1?'s':''}</span>${sp}${sm}</div>
+        <div class="album-row-meta"><span class="type-pill tp-${esc(typeLabel(x.type))}">${esc(typeLabel(x.type))}</span><span>${yearHtml(x)}</span><span>${tracks.length} track${tracks.length!==1?'s':''}</span>${discFilter.q&&isAlt(x)?'<span>other version</span>':verButton(x)}${sp}${sm}</div>
         ${x.note?`<div class="album-row-note">${esc(x.note)}</div>`:''}
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -144,8 +149,8 @@ function renderDiscResults(artistId){
           ${avg!=null?`<div class="album-score-avg">avg ${fmtScore(avg)}</div>`:''}
         </div>
       </div>
-    </div>`;
-  }).join('')+`</div>`;
+    </div>${discFilter.q?'':verPanel(x)}`;
+  }).join('')+`</div>${rest}`;
 }
 
 // ─── Standouts ────────────────────────────────────────────────────────────────
@@ -273,7 +278,7 @@ function memberPanel(a,m){
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
 function renderTimeline(a){
-  const albums=db.albums.filter(x=>x.artistId===a.id).sort(byDate);
+  const albums=mainReleases(db.albums.filter(x=>x.artistId===a.id)).sort(byDate);
   const byYear={}; albums.forEach(x=>{ (byYear[x.year]=byYear[x.year]||[]).push(x); });
   if(!Object.keys(byYear).length) return `<div class="empty-state"><i class="ti ti-calendar"></i><p>No releases to display.</p></div>`;
   return `<div class="timeline-items">`+Object.keys(byYear).sort().map(yr=>`

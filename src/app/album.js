@@ -58,6 +58,7 @@ function renderAlbumViewInner(){
         ${memberChips(al.artistId,al.standoutMembers)||'<span style="font-size:12px;color:var(--text3);font-style:italic;">none</span>'}
         <button class="icon-btn" style="font-size:14px;" onclick="openModal('albumMembers','${al.id}')" title="Set standout members"><i class="ti ti-pencil"></i></button>
       </div>`:''}
+      ${verNote(al)}
       ${al.note?`<div class="album-header-note">${esc(al.note)}</div>`:''}
     </div>
   </div>
