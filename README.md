@@ -40,10 +40,7 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 | **Library** | Artists, releases and tracks with decimal scores (1–10), standout tracks, tags, and a history of the scores you gave before |
 | **Catalogue** | Artist search, cover art and discography sync from Deezer, or from Spotify if you add a key |
 | **Now Playing** | Rate what's playing on Spotify |
-| **K-pop features** | Off until you turn them on in Settings. They add members and biases, comebacks, the Bias Duel and a K-pop recap |
-| **Comebacks** | K-pop releases scored as a whole: release, MV, pre-releases and performance, with weights you set. Concepts, album versions and merch are optional extras |
-| **Year Recap** | Awards limited to the year's music, plus a K-pop tab with its own awards and a month-by-month calendar. Shareable year cards |
-| **Bias Duel** | Rank members across the K-pop groups you choose, with members filled in from Wikidata |
+| **Year Recap** | Awards limited to the year's music, with shareable year cards |
 | **Discord** | Show the song, its score or your Album Run as your status |
 | **Power Ranking** | Rank an artist's songs in head-to-head duels (Elo), with S–D tier lists |
 | **Album Run** | Guided listen-and-rate of a release, with a wrap-up at the end |
@@ -55,6 +52,17 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 | **Sharing** | Score cards (PNG) and short review drafts for X |
 | **Listening Sessions** | Plan a lineup to react to, with a clean stream view for OBS |
 | **Stats** | Top lists, score distribution, per-artist and per-year views, and a to-do list |
+
+### K-pop features
+
+Off until you turn them on in Settings, so they stay out of the way if K-pop isn't your thing.
+
+| Area | What you get |
+|---|---|
+| **Members** | The members of each group, with photos you can frame, your bias, and standout members on releases and tracks. Names and photos can be filled in from Wikidata |
+| **Comebacks** | Releases scored as a whole: release, MV, pre-releases and performance, with weights you set. Concepts, album versions and merch are optional extras |
+| **Bias Duel** | Rank members across the K-pop groups you choose |
+| **K-pop recap** | A tab in Year Recap with its own awards and a month-by-month comeback calendar |
 
 ---
 
