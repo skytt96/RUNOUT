@@ -4,6 +4,7 @@ const PresenceCore = require('../src/presence-core.js');
 const { readSettings } = require('./store.js');
 const { DiscordIPC } = require('./discord-ipc.js');
 const Spotify = require('./spotify.js');
+const Now = require('./now.js');
 
 let askWindow = async () => null;   // set by init(): (channel, payload, ms) → the window's answer
 
@@ -49,7 +50,7 @@ async function presUpdate() {
       if (_pres.np && Date.now() - _pres.npAt < 12000) np = _pres.np;  // fresh from the window's own Now Playing check
       else {
         const st = readSettings();
-        if (st.spotifyUserRefresh && Spotify.playbackScopesOk(st)) { try { np = await Spotify.nowPlaying(); _pres.np = np; _pres.npAt = Date.now(); } catch { np = null; } }
+        if (st.spotifyUserRefresh && Spotify.playbackScopesOk(st)) { try { np = await Now.get(5000); _pres.np = np; _pres.npAt = Date.now(); } catch { np = null; } }
       }
     }
     const r = await askWindow('presence:build', { np, now: Date.now() }, 5000);

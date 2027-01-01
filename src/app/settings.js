@@ -64,6 +64,8 @@ function renderSettingsView(){
 
     ${presenceSettingsHtml()}
 
+    ${overlaySettingsHtml()}
+
     <div class="settings-section">
       <div class="settings-section-title">Window</div>
       <div class="settings-row">
@@ -126,7 +128,7 @@ function renderSettingsView(){
     </div>
 
     ${aboutSettingsHtml()}`;
-  prPollStatus();
+  prPollStatus(); ovStatus();
 }
 
 async function setTheme(t){

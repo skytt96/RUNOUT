@@ -5,6 +5,7 @@ const fs = require('fs');
 const https = require('https');
 const Store = require('./store.js');
 const Spotify = require('./spotify.js');
+const Now = require('./now.js');
 const Catalog = require('./catalog.js');
 const Lastfm = require('./lastfm.js');
 const Lyrics = require('./lyrics.js');
@@ -108,7 +109,7 @@ function register({ restartApp, onSettingsChanged }) {
 
   // ─── Spotify account ──────────────────────────────────────────────────────
   lookup('spotify:syncPlaylist', Spotify.syncPlaylist);
-  lookup('spotify:nowPlaying', Spotify.nowPlaying, Spotify.npError);
+  lookup('spotify:nowPlaying', () => Now.get(1500), Spotify.npError);
   lookup('spotify:recentlyPlayed', Spotify.recentlyPlayed, Spotify.npError);
   ipcMain.handle('spotify:login', () => Spotify.login());
   ipcMain.handle('spotify:logout', () => { Spotify.logout(); return { ok: true }; });

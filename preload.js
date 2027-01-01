@@ -76,6 +76,13 @@ contextBridge.exposeInMainWorld('api', {
   presenceNp: (np) => ipcRenderer.send('presence:np', np),
   presencePoke: () => ipcRenderer.send('presence:poke'),
 
+  // Game overlay
+  overlayStatus: () => ipcRenderer.invoke('overlay:status'),
+  overlayPlace: (on) => ipcRenderer.invoke('overlay:place', on),
+  overlayPreview: (patch) => ipcRenderer.send('overlay:preview', patch),
+  onOverlayPlaced: (fn) => ipcRenderer.on('overlay:placed', (e, pos) => fn(pos)),
+  onOverlayChanged: (fn) => ipcRenderer.on('overlay:changed', () => fn()),
+
   // Backups
   backupStatus: () => ipcRenderer.invoke('backup:status'),
   backupList: () => ipcRenderer.invoke('backup:list'),
