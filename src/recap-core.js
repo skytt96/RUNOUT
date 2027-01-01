@@ -254,6 +254,12 @@
     return [...s].filter(y => y <= now + 1).sort((a, b) => b - a);
   }
 
+  // The year Recap opens on. In January that's last year, until it's finalised.
+  function startYear(list, today, awards) {
+    const now = +today.slice(0, 4), last = now - 1, done = (awards || []).some(a => +a.year === last && a.finalizedAt);
+    return today.slice(5, 7) === '01' && list.includes(last) && !done ? last : now;
+  }
+
   // ── The K-pop year: comebacks by score and by month ────────────────────────
   function kpopYear(y, libOrIdx) {
     const X = I(libOrIdx), list = candidates('kComeback', y, X), rated = list.filter(d => d.score != null);
@@ -282,5 +288,5 @@
     return { id, note: String(note || '').slice(0, 140), label: d ? { title: d.title, sub: d.sub } : null };
   }
 
-  return { CATS, CAT, catsFor, kpopYear, RULE, relYear, festYear, index, describe, candidates, eligible, whyIneligible, suggestion, ratings, years, migrateAward, migrateAwards, makePick, band };
+  return { CATS, CAT, catsFor, kpopYear, RULE, relYear, festYear, index, describe, candidates, eligible, whyIneligible, suggestion, ratings, years, migrateAward, migrateAwards, startYear, makePick, band };
 });

@@ -37,3 +37,12 @@ test('the K-pop year: months, averages and what is left to add', () => {
 test('awards from before Year Recap still convert', () => {
   assert.deepEqual(R.migrateAwards([{ year: 2024, aoty: 'a', soty: 'b' }, null]), [{ year: 2024, picks: { release: { id: 'a', note: '' }, song: { id: 'b', note: '' } }, finalizedAt: null }]);
 });
+
+test('Recap opens on last year in January, until that year is finalised', () => {
+  const RC = require('../src/recap-core.js'), ys = [2027, 2026, 2025];
+  assert.equal(RC.startYear(ys, '2027-01-01', []), 2026);
+  assert.equal(RC.startYear(ys, '2027-01-31', [{ year: 2026, finalizedAt: null }]), 2026);
+  assert.equal(RC.startYear(ys, '2027-01-05', [{ year: '2026', finalizedAt: '2027-01-04' }]), 2027);
+  assert.equal(RC.startYear(ys, '2027-02-01', []), 2027);
+  assert.equal(RC.startYear([2027], '2027-01-01', []), 2027);
+});

@@ -77,7 +77,7 @@ function renderAwardsView() {
   const now = rcNow(), X = rcIdx();
   const lfFrom = rcLfFirstYear();
   const years = RCP.years(X, now, { lastfmFrom: lfReady() ? (lfFrom || null) : null });
-  if (_rc.year == null || !years.includes(_rc.year)) _rc.year = now;
+  if (_rc.year == null || !years.includes(_rc.year)) _rc.year = RCP.startYear(years, rdToday(), db.awards);
   const y = _rc.year, aw = rcAward(y), fin = !!aw?.finalizedAt;
   const i = years.indexOf(y);
   const dayOf = Math.floor((Date.now() - new Date(y, 0, 1)) / 864e5) + 1, daysIn = (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365;
