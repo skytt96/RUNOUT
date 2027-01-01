@@ -141,6 +141,9 @@ function openModal(type,id='',parentId=''){
         <button class="btn btn-accent" onclick="saveTrack('${id}','${albumId}')">Save</button>
       </div>`;
 
+  } else if(type==='scoreLog'){
+    inner=histModal(id);
+
   } else if(type==='linkSpotify'){
     const al=db.albums.find(x=>x.id===id);
     inner=`<div class="modal-title">Link to ${catName()}</div>

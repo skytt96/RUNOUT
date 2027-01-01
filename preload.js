@@ -79,6 +79,7 @@ contextBridge.exposeInMainWorld('api', {
   // Backups
   backupStatus: () => ipcRenderer.invoke('backup:status'),
   backupList: () => ipcRenderer.invoke('backup:list'),
+  backupScores: () => ipcRenderer.invoke('backup:scores'),
   backupNow: () => ipcRenderer.invoke('backup:now'),
   backupRestore: (file) => ipcRenderer.invoke('backup:restore', file),
   backupOpenFolder: () => ipcRenderer.invoke('backup:openFolder'),

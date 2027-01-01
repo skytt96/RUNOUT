@@ -110,11 +110,23 @@ function makeBackups(dataDir) {
     for (const { f, t } of c) if (readValid(f)) return { file: f, mtime: t };
     return null;
   }
+  // Every score in the daily copies (and in extra files, dated by when they were made),
+  // for recovering score history. → [{ date, scores: { 'a<id>' | 't<id>': [score, ratedAt] } }]
+  function scores(extra = []) {
+    const src = files().map(f => [path.join(dir, f), (f.match(DAILY_RE) || [])[1]]).filter(x => x[1]);
+    for (const f of extra) if (fs.existsSync(f)) src.push([f, today(fs.statSync(f).mtime)]);
+    return src.map(([f, date]) => {
+      const j = readValid(f); if (!j) return null;
+      const out = {};
+      for (const [list, k] of [[j.albums, 'a'], [j.tracks, 't']]) for (const x of list || []) if (x.score != null && x.score !== '') out[k + x.id] = [x.score, x.ratedAt || null];
+      return { date, scores: out };
+    }).filter(Boolean);
+  }
   function pathOf(file) {
     if (!(DAILY_RE.test(file) || PRE_RE.test(file))) throw new Error('Not a backup file');
     return path.join(dir, file);
   }
-  return { dir, daily, preRestore, list, newestValid, pathOf, prune };
+  return { dir, daily, preRestore, list, newestValid, scores, pathOf, prune };
 }
 
 module.exports = { makeBackups, keepDates, isoWeek, readValid, counts, today, stamp };

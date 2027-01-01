@@ -51,6 +51,7 @@ function renderAlbumViewInner(){
           <span style="font-size:13px;color:var(--text3);font-family:var(--mono);">/10</span>
         </div>
         <div class="album-avg-wrap">${albumAvgHtml(al)}</div>
+        ${histSlot('a'+al.id)}
       </div>
       ${hasMembers?`<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-size:11px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.05em;">Standout</span>
@@ -76,6 +77,7 @@ function renderAlbumViewInner(){
         <div class="track-name ${t.standout?'standout':''}">
           <span>${esc(t.title)}</span>
           ${memberChips(al.artistId,t.standoutMembers)}
+          ${histSlot('t'+t.id)}
         </div>
         ${lfReady()?`<span class="lf-tcount" data-lf-track="${lfKey(getArtist(al.artistId)?.name||'',t.title)}"></span>`:''}
         <div class="track-dur">${t.durationMs?fmtDur(t.durationMs):''}</div>

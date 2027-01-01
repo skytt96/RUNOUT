@@ -37,7 +37,7 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 
 | Area | What you get |
 |---|---|
-| **Library** | Artists, releases and tracks with decimal scores (1–10), standout tracks and tags |
+| **Library** | Artists, releases and tracks with decimal scores (1–10), standout tracks, tags, and a history of the scores you gave before |
 | **Catalogue** | Artist search, cover art and discography sync from Deezer, or from Spotify if you add a key |
 | **Now Playing** | Rate what's playing on Spotify |
 | **K-pop features** | Off until you turn them on in Settings. They add members and biases, comebacks, the Bias Duel and a K-pop recap |

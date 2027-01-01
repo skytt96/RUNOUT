@@ -63,6 +63,10 @@ function register({ restartApp, onSettingsChanged }) {
   ipcMain.handle('db:flush', () => { Store.flushWrite(); return { ok: true }; });
   ipcMain.handle('backup:status', () => ({ ...Store.libState, dir: Store.BK.dir }));
   ipcMain.handle('backup:list', () => { try { return Store.BK.list(); } catch { return []; } });
+  ipcMain.handle('backup:scores', () => {
+    const old = fs.readdirSync(Store.DATA_DIR).filter(f => /^runout\.pre-v\d+\.json$/.test(f)).map(f => Store.dataFile(f));
+    return Store.BK.scores(old);
+  });
   ipcMain.handle('backup:now', () => Store.backupNow());
   ipcMain.handle('backup:openFolder', () => { fs.mkdirSync(Store.BK.dir, { recursive: true }); return shell.openPath(Store.BK.dir); });
   ipcMain.handle('backup:restore', (e, file) => {

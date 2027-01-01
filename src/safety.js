@@ -1,29 +1,26 @@
 /* RUNOUT — library safety (renderer): rating dates, recovery banner, Settings → Backups.
    Loaded before the inline script: no page globals at load time. */
 
-// ─── Rating dates ────────────────────────────────────────────────────────────
-// Every score change stamps ratedAt (YYYY-MM-DD); removing a score clears it.
+// ─── Rating dates and score history ─────────────────────────────────────────
+// Every score change stamps ratedAt (YYYY-MM-DD) and keeps the old score (score-core.js).
+// Saving compares with the last save, so it works wherever in RUNOUT you rate.
 let _rdSnap = null;
 function rdKeyMap(d) {
   const m = new Map();
-  for (const x of d.albums || []) m.set('a' + x.id, x.score == null || x.score === '' ? null : String(x.score));
-  for (const x of d.tracks || []) m.set('t' + x.id, x.score == null || x.score === '' ? null : String(x.score));
+  for (const x of d.albums || []) m.set('a' + x.id, ScoreCore.num(x.score));
+  for (const x of d.tracks || []) m.set('t' + x.id, ScoreCore.num(x.score));
   return m;
 }
 function rdSnapshot() { _rdSnap = rdKeyMap(db); }
 function rdToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function rdStamp() {
   if (!_rdSnap) { rdSnapshot(); return; }
-  const today = rdToday();
-  const one = (x, key) => {
-    const now = x.score == null || x.score === '' ? null : String(x.score);
-    const was = _rdSnap.has(key) ? _rdSnap.get(key) : null;
-    if (now === was) return;
-    if (now == null) delete x.ratedAt; else x.ratedAt = today;
-  };
+  const today = rdToday(); let changed = false;
+  const one = (x, key) => { if (ScoreCore.change(x, _rdSnap.get(key) ?? null, today)) changed = true; };
   for (const x of db.albums || []) one(x, 'a' + x.id);
   for (const x of db.tracks || []) one(x, 't' + x.id);
   rdSnapshot();
+  if (changed) histRefresh();
 }
 
 // ─── Recovery banner ─────────────────────────────────────────────────────────
