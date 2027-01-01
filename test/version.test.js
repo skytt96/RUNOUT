@@ -62,3 +62,16 @@ test('recap lists a song once, but keeps a pick made on another release', () => 
   assert.deepEqual(R.candidates('song', 2026, L).map(d => d.id), ['r1t0']); assert.ok(R.eligible('song', 'r0t0', 2026, L));
   assert.deepEqual(R.candidates('release', 2026, L).map(d => d.title).sort(), ['Asleep', 'Blind']); assert.ok(R.eligible('release', 'r2', 2026, L));
 });
+test('a later single of a song that was already out goes under the release that had it first', () => {
+  const pure = ['Pureflow', 'BOOMPALA', 'CELEBRATION'];
+  assert.deepEqual(of(lib([
+    ['CELEBRATION', 'single', '2026-04-24', ['CELEBRATION']], ['CELEBRATION (Remixes)', 'single', '2026-04-25', ['CELEBRATION - X Remix']], ['PUREFLOW', 'full', '2026-05-22', pure],
+    ['BOOMPALA (Remixes)', 'single', '2026-05-23'], ['BOOMPALA (feat. SANTOS BRAVOS)', 'single', '2026-06-05', ['BOOMPALA (feat. SANTOS BRAVOS)', 'BOOMPALA']],
+    ['CELEBRATION (feat. Someone)', 'single', '2026-07-01', ['CELEBRATION (feat. Someone)']],
+    ['Perfect Night', 'single', '2023-10-27', ['Perfect Night']], ['Perfect Night (for FEARNOT)', 'single', '2024-08-09', ['Perfect Night (for FEARNOT)', 'Perfect Night']],
+    ['New song', 'single', '2026-08-01', ['New song', 'BOOMPALA']]])), {
+    'CELEBRATION (Remixes)': 'CELEBRATION', 'BOOMPALA (Remixes)': 'PUREFLOW', 'BOOMPALA (feat. SANTOS BRAVOS)': 'PUREFLOW', 'CELEBRATION (feat. Someone)': 'CELEBRATION', 'Perfect Night (for FEARNOT)': 'Perfect Night' });
+  // an EP that gathers earlier singles, a later album, and an unknown order all stay
+  assert.deepEqual(of(lib([['A', 'single', '2025-01-01', ['A']], ['B', 'single', '2025-02-01', ['B']], ['Both', 'ep', '2025-03-01', ['A', 'B']], ['All', 'album', '2025-04-01', ['A', 'B']]])), {});
+  const y = lib([['Long', 'album', '2025-03-01', ['S', 'T']], ['S', 'single', '2025-02-01', ['S']]]); y.albums.forEach(a => delete a.releaseDate); assert.deepEqual(of(y), {});
+});

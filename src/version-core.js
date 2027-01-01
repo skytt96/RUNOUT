@@ -43,8 +43,15 @@
 
   const num = v => SC.num(v);
   const dateOf = al => String(al.releaseDate || al.year || '');
-  const SIZE = { album: 0, repackage: 0, mini: 1, ep: 1, compilation: 3, single: 2 };
+  const SIZE = { album: 0, full: 0, repackage: 0, mini: 1, ep: 1, compilation: 3, single: 2 };
   const size = al => SIZE[al.type] ?? 1;
+  const BIG = new Set(['album', 'full', 'repackage', 'compilation', 'live', 'mixtape', 'soundtrack']);   // never folded for its songs alone
+  // Was a out before b? true, false, or null when only the year is known
+  function outBefore(a, b) {
+    const x = dateOf(a), y = dateOf(b), n = Math.min(x.length, y.length);
+    if (x.slice(0, n) !== y.slice(0, n)) return x < y;
+    return n < 10 ? null : size(a) < size(b);                       // same day: the bigger one comes first
+  }
   const songKey = t => norm(t.title);
   const DUR = 3000;
 
@@ -95,9 +102,21 @@
       // Nothing in the title, but every song is a version or copy of one that was already out.
       // Albums are left alone: a live album is a release of its own
       for (const r of R) {
-        if (r.alt || mine(r) || r.al.type === 'album' || !r.ts.some(k => k.kind)) continue;
+        if (r.alt || mine(r) || BIG.has(r.al.type) || !r.ts.some(k => k.kind)) continue;
         const from = r.ts.map(k => nearest(R.filter(o => o !== r && !o.alt && dateOf(o.al) < dateOf(r.al) && o.plain(k.base)), r));
         if (from.every(Boolean)) { r.alt = 'mix'; r.of = from[0]; }
+      }
+      // A later single of a song that was already out, like one with a new guest: 'again'.
+      // Every song on it has to be on that one earlier release. A pre-release came first, so it stays
+      for (const r of R.slice().sort((a, b) => dateOf(a.al).localeCompare(dateOf(b.al)))) {
+        if (r.alt || mine(r) || BIG.has(r.al.type) || !r.ts.length) continue;
+        const own = new Set(r.ts.filter(k => !k.kind).map(k => k.base));
+        const songs = r.ts.map(k => k.loose !== k.base && own.has(k.loose) ? k.loose : k.base), twice = new Set(songs).size < songs.length;
+        const from = R.filter(o => {
+          if (o === r || o.alt || size(o.al) > size(r.al) || !songs.every(b => b && o.plain(b))) return false;
+          const first = outBefore(o.al, r.al); return first ?? (twice && !o.ts.some((k, i) => o.ts.findIndex(x => x.base === k.base) !== i));
+        });
+        if (from.length) { r.alt = 'again'; r.of = from.find(o => o.base === songs[0]) || nearest(from, r); }
       }
       const main = R.filter(r => !r.alt), orphans = new Map();
       for (const r of R) {

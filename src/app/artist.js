@@ -4,8 +4,11 @@ function renderArtistView(){ const r=renderArtistViewInner(); fillDates(state.ar
 // The library keeps the medium photo; Spotify and Deezer have the same one larger
 const bigPhoto=u=>String(u||'').replace('/image/ab67616100005174','/image/ab6761610000e5eb').replace(/(dzcdn\.net\/images\/artist\/[^/]*\/)\d+x\d+/,'$11000x1000');
 // The artist's photo, sharp, on a blurred band of itself; without a photo it is a plain header
-function artistHeader(a,metaBits,tags){
+function artistStats(a){
   const rel=mainReleases(db.albums.filter(x=>x.artistId===a.id)), avg=artistAvg(a.id), heard=rel.filter(x=>x.listened).length;
+  return rel.length?`${avg!=null?`${meterHTML(avg,'lg')}<b>${fmtScore(avg)}</b><span>average ·</span>`:''}<span>${heard} of ${rel.length} release${rel.length===1?'':'s'} heard</span>`:'';
+}
+function artistHeader(a,metaBits,tags){
   // the medium photo is enough for the blur; the sharp one falls back to it, then the header goes plain
   const back=a.image?`<div class="ah-art"><img src="${esc(a.image)}" alt="" onerror="this.closest('.ah').classList.remove('ah-photo')"></div>`:'';
   const photo=a.image?`<img class="ah-pic" src="${esc(bigPhoto(a.image))}" data-md="${esc(a.image)}" alt="" onerror="this.dataset.md&&this.src!==this.dataset.md?(this.src=this.dataset.md,this.dataset.md=''):this.remove()">`:'';
@@ -16,7 +19,7 @@ function artistHeader(a,metaBits,tags){
         <h1 class="page-title">${esc(a.name)}</h1>
         <div class="artist-meta ah-meta">${metaBits.join('<span style="color:var(--text3)">·</span>')}${lfReady()?`<span class="lf-count lf-sep" data-lf-artist="${esc(a.name)}" style="display:none"></span>`:''}</div>
         ${tags?`<div class="ah-tags">${tags}</div>`:''}
-        ${rel.length?`<div class="ah-stats">${avg!=null?`${meterHTML(avg,'lg')}<b>${fmtScore(avg)}</b><span>average ·</span>`:''}<span>${heard} of ${rel.length} release${rel.length===1?'':'s'} heard</span></div>`:''}
+        <div class="ah-stats">${artistStats(a)}</div>
       </div>
       <div class="page-actions ah-btns">
         ${a.spotifyId
@@ -59,7 +62,7 @@ function renderArtistViewInner(){
       <div class="sub-tab" id="st-live" onclick="setArtistTab('live')">Live${(n=>n?` <span style="color:var(--text3);font-size:11px;">${n}</span>`:'')(liveSetsForArtist(a.id).length+gigsUpcomingFor(a.id).length)}</div>
     </div><div id="artist-tab-content" data-artist="${a.id}"></div>`;
     root.innerHTML=h;
-  }
+  } else { const st=root.querySelector('.ah-stats'); if(st) st.innerHTML=artistStats(a); }   // the header stays, its numbers follow
 
   ['disc','standouts','ranking','members','comebacks','timeline','live'].forEach(t=>document.getElementById(`st-${t}`)?.classList.toggle('active',t===tab));
 

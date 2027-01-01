@@ -13,6 +13,7 @@
 .ah-meta { margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--text2); }
 .ah-tags { margin-top:10px; }
 .ah-stats { display:flex; align-items:center; gap:4px 10px; flex-wrap:wrap; margin-top:16px; font-family:var(--mono); font-size:12px; color:var(--text2); }
+.ah-stats:empty { display:none; }
 .ah-stats b { font-size:20px; font-weight:500; color:var(--text); }
 .ah-stats span { white-space:nowrap; }
 
