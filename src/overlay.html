@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'">
+<title>RUNOUT overlay</title>
+<style>
+@font-face { font-family:'Space Grotesk'; font-weight:500; src:url('fonts/space-grotesk-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family:'Space Grotesk'; font-weight:400; src:url('fonts/space-grotesk-latin-400-normal.woff2') format('woff2'); }
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body { height:100%; background:transparent; overflow:hidden; user-select:none; }
+body { --k:1; display:flex; padding:calc(10px*var(--k)); color:#fff; font-family:'Space Grotesk','Segoe UI','Malgun Gothic','Yu Gothic UI',sans-serif; opacity:0; transition:opacity .25s; }
+body[data-size="s"] { --k:.85; } body[data-size="l"] { --k:1.35; }
+body[data-h="center"] { justify-content:center; text-align:center; } body[data-h="end"] { justify-content:flex-end; text-align:right; }
+body[data-v="center"] { align-items:center; } body[data-v="end"] { align-items:flex-end; } body[data-v="start"] { align-items:flex-start; }
+#box { display:flex; align-items:center; gap:calc(10px*var(--k)); max-width:100%; min-width:0; padding:calc(3px*var(--k)) calc(6px*var(--k)); }
+body[data-h="end"][data-layout="cover"] #box { flex-direction:row-reverse; }
+#txt { min-width:0; }
+.t { font-size:calc(16px*var(--k)); font-weight:500; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.a { font-size:calc(13px*var(--k)); line-height:1.35; color:#e4e6e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.t .a { margin-left:.6em; }
+/* without a background the text needs its own edge to be readable on a bright scene */
+#txt { text-shadow:1px 0 1px #000000e6, -1px 0 1px #000000e6, 0 1px 1px #000000e6, 0 -1px 1px #000000e6, 0 0 4px #000000cc, 0 1px 7px #00000099; }
+body.back #box { background:#111315d9; border-radius:calc(5px*var(--k)); padding:calc(6px*var(--k)) calc(12px*var(--k)); }
+body.back #txt { text-shadow:none; }
+body.back[data-layout="cover"] #box { padding-left:calc(6px*var(--k)); }
+body.back[data-h="end"][data-layout="cover"] #box { padding:calc(6px*var(--k)) calc(6px*var(--k)) calc(6px*var(--k)) calc(12px*var(--k)); }
+#art { width:calc(46px*var(--k)); height:calc(46px*var(--k)); border-radius:3px; object-fit:cover; flex-shrink:0; background:#232629; }
+body:not([data-layout="cover"]) #art { display:none; }
+#done { display:none; }
+body.placing { cursor:move; outline:1px dashed #FFB020; outline-offset:-1px; background:#11131599; }
+body.placing #done { display:block; position:fixed; right:6px; top:6px; height:24px; padding:0 10px; border:0; border-radius:4px; background:#FFB020; color:#1A1204; font:500 12px 'Space Grotesk','Segoe UI',sans-serif; cursor:pointer; }
+body.placing[data-h="end"] #done { right:auto; left:6px; }
+@media (prefers-reduced-motion: reduce) { body { transition:none; } }
+</style>
+</head>
+<body>
+<div id="box"><img id="art" alt=""><div id="txt"></div></div>
+<button id="done" type="button">Done</button>
+<script>
+const $ = id => document.getElementById(id), B = document.body;
+const line = (cls, text, tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+window.overlay.onState(d => {
+  if (!d.show) { B.style.opacity = 0; return; }
+  Object.assign(B.dataset, { size: d.size, layout: d.layout, h: d.align.h, v: d.align.v });
+  B.classList.toggle('back', d.back); B.classList.toggle('placing', d.placing);
+  const t = line('t', d.title), a = line('a', d.artist, d.layout === 'one' ? 'span' : 'div');
+  if (d.layout === 'one') t.append(a);
+  $('txt').replaceChildren(...(d.layout === 'one' ? [t] : [t, a]));
+  const src = d.layout === 'cover' ? d.image : '';
+  if (src !== ($('art').getAttribute('src') || '')) { if (src) $('art').src = src; else $('art').removeAttribute('src'); }
+  $('box').style.opacity = d.opacity / 100;   // the drag frame and its button stay visible
+  B.style.opacity = 1;
+});
+B.addEventListener('pointerdown', e => { if (!B.classList.contains('placing') || e.target.id === 'done') return; B.setPointerCapture(e.pointerId); window.overlay.drag('start'); });
+B.addEventListener('pointermove', e => { if (e.buttons & 1) window.overlay.drag('move'); });
+for (const ev of ['pointerup', 'pointercancel']) B.addEventListener(ev, e => { if (e.target.id !== 'done') window.overlay.drag('end'); });
+$('done').onclick = () => window.overlay.done();
+</script>
+</body>
+</html>

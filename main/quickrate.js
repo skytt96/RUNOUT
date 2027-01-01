@@ -5,6 +5,7 @@ const { BrowserWindow, ipcMain, globalShortcut, screen } = require('electron');
 const path = require('path');
 const { readSettings } = require('./store.js');
 const Spotify = require('./spotify.js');
+const Now = require('./now.js');
 
 let getMainWindow = () => null, showWindow = () => {};
 const QR_ACCEL = 'CommandOrControl+Alt+R';
@@ -45,7 +46,7 @@ async function openQuickRate() {
   await qrSend({ state: 'loading' });
   w.show(); w.focus();
   let np;
-  try { np = await Spotify.nowPlaying(); }
+  try { np = await Now.get(); }
   catch (err) {
     const e = Spotify.npError(err);
     return qrSend({ state: 'info', message: e.needsLogin || e.needsScope ? 'Log in to Spotify in RUNOUT → Settings to rate what you play.' : 'Couldn\'t reach Spotify. Try again in a moment.' });

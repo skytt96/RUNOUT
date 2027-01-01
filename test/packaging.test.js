@@ -10,7 +10,7 @@ const covered = f => patterns.some(p => p.endsWith('/**/*') ? f.startsWith(p.sli
 const rel = f => path.relative(ROOT, f).split(path.sep).join('/');
 
 test('every required file exists and ships', () => {
-  const seen = new Set(), todo = ['main.js', 'preload.js', 'quickrate-preload.js'].map(f => path.join(ROOT, f));
+  const seen = new Set(), todo = ['main.js', 'preload.js', 'quickrate-preload.js', 'overlay-preload.js'].map(f => path.join(ROOT, f));
   while (todo.length) {
     const f = todo.pop(); if (seen.has(f)) continue; seen.add(f);
     assert.ok(fs.existsSync(f), `${rel(f)} is missing`);
@@ -22,7 +22,7 @@ test('every required file exists and ships', () => {
 });
 
 test('every script, stylesheet and font the pages use exists', () => {
-  for (const page of ['index.html', 'quickrate.html']) {
+  for (const page of ['index.html', 'quickrate.html', 'overlay.html']) {
     const html = fs.readFileSync(path.join(ROOT, 'src', page), 'utf8');
     assert.ok(!/(src|href)="https?:/.test(html), `${page} loads something from the internet`);
     for (const [, f] of html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)) {

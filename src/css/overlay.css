@@ -1,0 +1,12 @@
+/* Game overlay, in Settings (the overlay itself is styled in overlay.html) */
+#ov-settings .theme-switch-btn { white-space:nowrap; }
+.ov-slide { display:flex; align-items:center; gap:10px; }
+.ov-slide input { width:170px; accent-color:var(--accent); }
+.ov-slide b { font-family:var(--mono); font-size:12px; font-weight:500; width:38px; text-align:right; }
+.ov-pos { display:flex; align-items:center; gap:12px; }
+.ov-grid { display:grid; grid-template-columns:repeat(3,26px); grid-auto-rows:17px; gap:3px; padding:4px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r); }
+.ov-grid button { border:0; border-radius:2px; background:var(--bg4); cursor:pointer; }
+.ov-grid button:hover { background:var(--border2); }
+.ov-grid button.on { background:var(--accent); }
+.ov-grid button:focus-visible { box-shadow:var(--focus-ring); outline:none; }
+.ov-warn { padding:8px 0; color:var(--accent); }

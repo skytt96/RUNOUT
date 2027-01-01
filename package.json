@@ -1,6 +1,6 @@
 {
   "name": "runout",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "A private music library for Windows: track, score and rank music on your own terms",
   "license": "GPL-3.0-only",
@@ -31,6 +31,7 @@
       "main.js",
       "preload.js",
       "quickrate-preload.js",
+      "overlay-preload.js",
       "main/**/*",
       "src/**/*",
       "build/icon.ico",

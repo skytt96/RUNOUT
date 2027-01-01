@@ -1,12 +1,14 @@
 /* RUNOUT — Electron main process: window, tray, start-up and shutdown.
    The rest lives in main/: store (library + settings), ipc (what the window can
-   ask for), spotify, lastfm, lyrics, members, presence (Discord), quickrate. */
+   ask for), spotify, lastfm, lyrics, members, presence (Discord), quickrate,
+   overlay (games), now (what Spotify plays, shared by those four). */
 const { app, BrowserWindow, ipcMain, clipboard, nativeImage, Tray, Menu, globalShortcut } = require('electron');
 const path = require('path');
 const Store = require('./main/store.js');
 const Ipc = require('./main/ipc.js');
 const Presence = require('./main/presence.js');
 const QuickRate = require('./main/quickrate.js');
+const Overlay = require('./main/overlay.js');
 const { readSettings, flushWrite, finalBackup } = Store;
 
 // ─── Tray ───────────────────────────────────────────────────────────────────
@@ -133,7 +135,7 @@ function createWindow() {
     flushWrite();   // nothing is lost while it sits in the tray
     win.hide();
   });
-  win.on('closed', () => { if (mainWin === win) mainWin = null; QuickRate.destroy(); });
+  win.on('closed', () => { if (mainWin === win) mainWin = null; QuickRate.destroy(); Overlay.destroy(); });
   win.on('app-command', (e, cmd) => {
     if (cmd === 'browser-backward' || cmd === 'browser-forward') { e.preventDefault(); try { win.webContents.send('app:nav', cmd === 'browser-backward' ? -1 : 1); } catch {} }
   });
@@ -152,10 +154,12 @@ app.whenReady().then(() => {
     onSettingsChanged(cur, next) {
       if ((cur.quickRate !== false) !== (next.quickRate !== false)) setTimeout(QuickRate.applyHotkey, 0);
       if (JSON.stringify(cur.discord || null) !== JSON.stringify(next.discord || null)) setTimeout(Presence.refresh, 0);
+      if (JSON.stringify(cur.overlay || null) !== JSON.stringify(next.overlay || null)) setTimeout(() => Overlay.refresh({ preview: true }), 0);
     }
   });
   QuickRate.init({ getMainWindow: () => mainWin, showWindow });
   Presence.init({ askRenderer: QuickRate.askRenderer });
+  Overlay.init({ getMainWindow: () => mainWin });
   ipcMain.handle('app:quit', () => { quitApp(); return { ok: true }; });
   ipcMain.handle('app:restart', () => { restartApp(); return { ok: true }; });
   ipcMain.handle('app:getStartup', () => getStartup());
@@ -169,6 +173,7 @@ app.whenReady().then(() => {
   createWindow();
   QuickRate.applyHotkey();
   setTimeout(Presence.refresh, 4000);
+  setTimeout(Overlay.refresh, 2500);
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
