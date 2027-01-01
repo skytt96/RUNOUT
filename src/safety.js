@@ -15,7 +15,7 @@ function rdSnapshot() { _rdSnap = rdKeyMap(db); }
 function rdToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function rdStamp() {
   if (!_rdSnap) { rdSnapshot(); return; }
-  const today = rdToday(); let changed = false;
+  const today = rdToday(); let changed = shareScores(_rdSnap) > 0;
   const one = (x, key) => { if (ScoreCore.change(x, _rdSnap.get(key) ?? null, today)) changed = true; };
   for (const x of db.albums || []) one(x, 'a' + x.id);
   for (const x of db.tracks || []) one(x, 't' + x.id);

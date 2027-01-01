@@ -175,7 +175,7 @@ async function cbEnsureDates(albums, onArtist, listOnly) {
 
 // ─── Add many ────────────────────────────────────────────────────────────────
 // filter: { artistId }, { year } or {} for every K-pop artist and year
-const cbCandidates = f => CB.candidates(db, al => MC.isKpop(getArtist(al.artistId)) && (!f.artistId || al.artistId === f.artistId) && (!f.year || RCP.relYear(al) === f.year));
+const cbCandidates = f => CB.candidates(db, al => !isAlt(al) && MC.isKpop(getArtist(al.artistId)) && (!f.artistId || al.artistId === f.artistId) && (!f.year || RCP.relYear(al) === f.year));
 async function cbAddMany(filter) {
   const mr = document.getElementById('modal-root'), tok = _cb.add = { filter, off: new Set() };
   mr.innerHTML = `<div class="modal-backdrop"><div class="modal"><div class="modal-title">Add comebacks</div><div class="search-loading" id="cb-add-prog">Checking release dates…</div>

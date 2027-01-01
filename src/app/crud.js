@@ -114,7 +114,7 @@ async function saveAlbum(id,artistId){
     releaseDate:_selectedSpotifyAlbum?.releaseDate||ex?.releaseDate||null
   };
   let albumId=id;
-  if(id){ Object.assign(ex,data); }
+  if(id){ Object.assign(ex,data); const v=document.getElementById('f-version')?.value; if(v) ex.versionOf=v; else delete ex.versionOf; }
   else { albumId=uid(); db.albums.push({ id:albumId, artistId, standoutMembers:[], ...data }); }
   if(_selectedSpotifyAlbum?.tracks?.length){
     if(!db.tracks.some(t=>t.albumId===albumId)){

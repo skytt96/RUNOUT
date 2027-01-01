@@ -30,13 +30,13 @@ function statsScope(){
   if(statsFilter.artistId!=='all') artists=artists.filter(a=>a.id===statsFilter.artistId);
   const artIds=new Set(artists.map(a=>a.id));
 
-  let albums=db.albums.filter(a=>artIds.has(a.artistId));
+  let albums=countedReleases(db.albums.filter(a=>artIds.has(a.artistId)));
   if(statsFilter.year!=='all') albums=albums.filter(a=>String(a.year)===statsFilter.year);
   const albIds=new Set(albums.map(a=>a.id));
-  const tracks=db.tracks.filter(t=>albIds.has(t.albumId));
+  const tracks=db.tracks.filter(t=>albIds.has(t.albumId)), songs=uniqueSongs(tracks);   // songs: each one once
   const backlog=albums.filter(a=>!a.listened);
 
-  return {artists,albums,tracks,backlog};
+  return {artists,albums,tracks,songs,backlog};
 }
 const STATS_TABS=[['top','Top'],['releases','All releases'],['todo','To do'],['plays','Plays vs score'],['artists','Artists'],['years','Years'],['dist','Distribution']];
 function statsOpenAlbum(id){ const al=db.albums.find(a=>a.id===id); if(!al) return; goArtist(al.artistId); goAlbum(al.id); }
@@ -98,10 +98,10 @@ function renderStatsReleases(el){
 const avgOf=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
 function scoreBar(v){ return v==null?'<div class="sbar"></div>':`<div class="sbar"><div class="sbar-fill" style="width:${Math.max(0,Math.min(100,v*10))}%"></div></div>`; }
 function renderStatsArtists(el){
-  const {artists,albums,tracks}=statsScope();
+  const {artists,albums,songs}=statsScope();
   const rows=artists.map(a=>{
     const als=albums.filter(x=>x.artistId===a.id), rated=als.filter(x=>x.score!=null);
-    const ts=tracks.filter(t=>als.some(x=>x.id===t.albumId)&&t.score!=null);
+    const ts=songs.filter(t=>als.some(x=>x.id===t.albumId)&&t.score!=null);
     const best=[...rated].sort((x,y)=>y.score-x.score)[0];
     return {a,n:als.length,nr:rated.length,avg:avgOf(rated.map(x=>parseFloat(x.score))),tavg:avgOf(ts.map(t=>parseFloat(t.score))),best};
   }).filter(r=>r.n);
@@ -138,9 +138,9 @@ function renderStatsYears(el){
     </div>`).join('')+`</div>`;
 }
 function renderStatsDist(el){
-  const {albums,tracks}=statsScope();
+  const {albums,songs}=statsScope();
   const what=statsFilter.distOf||'releases';
-  const vals=(what==='tracks'?tracks:albums).filter(x=>x.score!=null).map(x=>parseFloat(x.score)).sort((a,b)=>a-b);
+  const vals=(what==='tracks'?songs:albums).filter(x=>x.score!=null).map(x=>parseFloat(x.score)).sort((a,b)=>a-b);
   const seg=`<div class="stats-sec-hd"><div class="seg">${[['releases','Release scores'],['tracks','Track scores']].map(([k,l])=>`<button class="seg-btn ${what===k?'on':''}" onclick="statsFilter.distOf='${k}';renderStatsResults()">${l}</button>`).join('')}</div></div>`;
   if(!vals.length){ el.innerHTML=seg+'<div class="empty-state"><p>Nothing rated yet.</p></div>'; return; }
   const buckets=Array.from({length:10},(_,i)=>({lo:i+1,n:0}));
@@ -173,15 +173,15 @@ function renderStatsTodo(el){
   el.innerHTML=h;
 }
 function renderStatsTop(el){
-  const {artists,albums,tracks,backlog}=statsScope();
+  const {artists,albums,songs,backlog}=statsScope();
   const topA=[...albums.filter(a=>a.score!=null)].sort((a,b)=>parseFloat(b.score)-parseFloat(a.score)).slice(0,statsFilter.showAllTop?Infinity:10);
-  const topT=[...tracks.filter(t=>t.score!=null)].sort((a,b)=>parseFloat(b.score)-parseFloat(a.score)).slice(0,statsFilter.showAllTop?Infinity:10);
-  const nA=albums.filter(a=>a.score!=null).length, nT=tracks.filter(t=>t.score!=null).length;
+  const topT=[...songs.filter(t=>t.score!=null)].sort((a,b)=>parseFloat(b.score)-parseFloat(a.score)).slice(0,statsFilter.showAllTop?Infinity:10);
+  const nA=albums.filter(a=>a.score!=null).length, nT=songs.filter(t=>t.score!=null).length;
 
   let h=`<div class="stat-grid">
     <div class="stat-card"><div class="stat-label">Artists</div><div class="stat-value">${artists.length}</div></div>
     <div class="stat-card"><div class="stat-label">Releases</div><div class="stat-value">${albums.length}</div></div>
-    <div class="stat-card"><div class="stat-label">Tracks</div><div class="stat-value">${tracks.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Tracks</div><div class="stat-value">${songs.length}</div></div>
     <div class="stat-card"><div class="stat-label">Backlog</div><div class="stat-value">${backlog.length}</div></div>
   </div>`;
 

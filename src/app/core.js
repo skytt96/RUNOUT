@@ -151,10 +151,11 @@ async function loadDb(){
     db.artists=db.artists||[]; db.albums=db.albums||[]; db.tracks=db.tracks||[]; db.awards=RecapCore.migrateAwards(db.awards||[]); db.artistNotes=db.artistNotes||{}; db.duelPools=db.duelPools||[];
     ['festivals','festivalActs','festivalSlots','festivalBlocks','setReviews','trackedReleases','watchedArtists','spottedReleases','comebacks','gigs'].forEach(k=>{ db[k]=db[k]||[]; });
   }catch{ toast('Could not read your library file.'); }
-  try{ rdSnapshot(); }catch{}
+  vxClear(); try{ rdSnapshot(); }catch{}
 }
 async function saveDb(){
-  try{ rdStamp(); }catch{}
+  vxClear();
+  try{ rdStamp(); }catch(e){ console.error('Score history',e); }
   try{ const r=await window.api.dbWrite(db); if(r&&r.ok===false) toast(r.error||'Save failed.', 6000); }
   catch{ toast('Save failed.'); }
 }

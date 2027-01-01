@@ -103,6 +103,7 @@ function openModal(type,id='',parentId=''){
       <div class="form-row"><label class="form-label">Note</label><textarea id="f-note">${esc(al?.note||'')}</textarea></div>
       <div class="form-row"><label class="form-label">Cover URL</label><input type="url" id="f-cover" value="${esc(al?.cover||'')}"></div>
       <div class="form-row"><label class="check-row"><input type="checkbox" id="f-listened" ${al?.listened?'checked':''}> Listened</label></div>
+      ${verField(al)}
       <div class="form-actions">
         <button class="btn" onclick="closeModal()">Cancel</button>
         ${al?`<button class="btn" onclick="deleteAlbum('${id}')">Delete</button>`:''}

@@ -114,7 +114,7 @@ function gigPrep(a) {
   if (!art) return `<div class="lv-prep">${head}<button class="btn btn-sm" onclick="gigAddArtist('${a.id}')"><i class="ti ti-plus"></i> Add to library</button></div></div>`;
   const albums = db.albums.filter(x => x.artistId === art.id), ids = new Set(albums.map(x => x.id)), seen = new Set();
   const top = db.tracks.filter(t => ids.has(t.albumId) && t.score != null).sort((x, y) => parseFloat(y.score) - parseFloat(x.score)).filter(t => { const k = FC.normName(t.title); return !seen.has(k) && seen.add(k); }).slice(0, 6);
-  const todo = albums.filter(x => x.score == null && trackAvg(x.id) == null).sort((x, y) => String(y.releaseDate || y.year).localeCompare(String(x.releaseDate || x.year)));
+  const todo = mainReleases(albums).filter(x => x.score == null && trackAvg(x.id) == null).sort((x, y) => String(y.releaseDate || y.year).localeCompare(String(x.releaseDate || x.year)));
   const by = new Map(albums.map(x => [x.id, x]));
   return `<div class="lv-prep">${head}</div><div class="rc-cols">
       <div><div class="rc-sub">Songs to look forward to</div>${top.length ? `<div class="top-list">${top.map((t, i) => `<div class="top-row"><span class="top-rank">${i + 1}</span><div class="top-info"><div class="top-title">${esc(t.title)}</div><div class="top-sub">${esc(by.get(t.albumId)?.title || '')}</div></div><span class="top-score">${fmtScore(t.score)}</span></div>`).join('')}</div>` : '<div class="rc-dim rc-empty">You haven\'t rated any of their songs yet</div>'}</div>
