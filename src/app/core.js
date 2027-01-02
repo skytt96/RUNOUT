@@ -135,7 +135,7 @@ function applyTheme(t){
   if(icon) icon.className = t==='light' ? 'ti ti-moon' : 'ti ti-sun';
   try{ window.api.setTitleBarTheme?.(t==='light'?'light':'dark'); }catch{}
 }
-const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Live',bias:'Bias Duel',awards:'Recap',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings'};
+const TB_LABELS={artists:'Artists',releases:'Releases',nowplaying:'Now Playing',festivals:'Live',bias:'Bias Duel',awards:'Recap',stats:'Stats',scrobbles:'Scrobbles',settings:'Settings', queue:'Rating queue' };
 function updateTitlebar(){ const el=document.getElementById('tb-page'); if(el) el.textContent=TB_LABELS[state.tab]||''; }
 async function toggleTheme(){
   settings.theme = settings.theme==='light' ? 'dark' : 'light';
