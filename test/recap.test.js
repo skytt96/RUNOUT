@@ -46,3 +46,12 @@ test('Recap opens on last year in January, until that year is finalised', () => 
   assert.equal(RC.startYear(ys, '2027-02-01', []), 2027);
   assert.equal(RC.startYear([2027], '2027-01-01', []), 2027);
 });
+test('a performance goes by the name of its video, and by its release without one', () => {
+  const R = require('../src/recap-core.js');
+  const lib = perf => ({ artists: [{ id: 'k', name: 'LE SSERAFIM', tags: ['k-pop'] }], tracks: [], awards: [],
+    albums: [{ id: 'al', artistId: 'k', title: 'PUREFLOW', year: 2026, type: 'mini', cover: 'cover.jpg' }],
+    comebacks: [{ id: 'c', artistId: 'k', releaseId: 'al', titleTrackIds: [], preTrackIds: [], mvs: [], extras: [], perf }] });
+  const d = perf => { const { title, sub, cover, score } = R.describe('perf', 'c', lib(perf)); return { title, sub, cover, score }; };
+  assert.deepEqual(d({ score: 10, url: 'https://youtu.be/x', title: 'BOOMPALA stage', thumb: 't.jpg' }), { title: 'BOOMPALA stage', sub: 'LE SSERAFIM · PUREFLOW', cover: 't.jpg', score: 10 });
+  assert.deepEqual(d({ score: 9, url: '' }), { title: 'PUREFLOW', sub: 'LE SSERAFIM', cover: 'cover.jpg', score: 9 });
+});
