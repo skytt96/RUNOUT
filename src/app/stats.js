@@ -8,7 +8,7 @@ function renderStatsView(){
     <div class="seg stats-tabs" id="stats-tabs"></div>
     <div class="filter-bar" style="margin-bottom:1.5rem;">
       <select id="sf-artist" onchange="statsFilter.artistId=this.value;renderStatsResults()">
-        <option value="all">All artists</option>${db.artists.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}
+        <option value="all">All artists</option>${artistOptions()}
       </select>
       <select id="sf-tag" onchange="statsFilter.tag=this.value;renderStatsResults()">
         <option value="all">All tags</option>${allTags().map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')}

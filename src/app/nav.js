@@ -64,7 +64,7 @@ function render(){
   updateTitlebar();
   renderBreadcrumbs();
   document.getElementById('content')?.classList.toggle('wide', !!state.festivalId && !state.artistId && state.festTab==='planner');
-  document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards'||state.tab==='stats'||state.tab==='queue') && !state.artistId && !state.albumId && !state.festivalId && !state.gigId);
+  document.getElementById('content')?.classList.toggle('wide-md', (state.tab==='scrobbles'||state.tab==='awards'||state.tab==='stats'||state.tab==='timeline'||state.tab==='queue') && !state.artistId && !state.albumId && !state.festivalId && !state.gigId);
   document.getElementById('content')?.classList.toggle('artist', !!state.artistId && !state.albumId);
   if(state.albumId) return renderAlbumView();
   if(state.artistId) return renderArtistView();
@@ -76,6 +76,7 @@ function render(){
   if(state.tab==='artists') return renderArtistsView();
   if(state.tab==='awards') return renderAwardsView();
   if(state.tab==='bias') return renderBiasView();
+  if(state.tab==='timeline') return renderTimelineView();
   if(state.tab==='queue') return renderQueueView();
   if(state.tab==='stats') return renderStatsView();
   if(state.tab==='scrobbles') return renderScrobblesView();
