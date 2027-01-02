@@ -20,13 +20,14 @@ function duelNext(){
 }
 
 function duelCard(s,side){
-  const img=s.coverLg||s.cover;
+  const img=s.coverLg||s.cover, m=_duel.bias&&getMember(s.artistId,s.memberId);
   return `<div class="duel-card" onclick="duelPick('${side}')"${_duel.bias?` oncontextmenu="event.preventDefault();duelPhoto('${side}')"`:''}>
     <div class="duel-cover">${img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:`<i class="ti ti-${_duel&&_duel.bias?'user':'music'}"></i>`}</div>
     <div class="duel-title">${esc(s.title)}</div>
     <div class="duel-sub">${esc(s.releaseTitle||'')}${s.releaseYear?' · '+esc(s.releaseYear):''}</div>
     ${s.spotifyUri?`<button class="duel-play" title="Open in Spotify" onclick="event.stopPropagation();window.api.openExternal('${esc(s.spotifyUri)}')"><i class="ti ti-brand-spotify"></i></button>`:''}
     ${_duel.bias?`<button class="duel-play duel-photo" title="Change photo (or right-click)" aria-label="Change photo of ${esc(s.title)}" onclick="event.stopPropagation();duelPhoto('${side}')"><i class="ti ti-crop"></i></button>`:''}
+    ${m?`<button class="btn btn-sm btn-ghost duel-yt" ${fancamAttrs(s.artistId,m)}><i class="ti ti-brand-youtube"></i> Fancams</button>`:''}
     <div class="duel-key">${side==='a'?'←':'→'}</div>
   </div>`;
 }
