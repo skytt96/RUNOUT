@@ -115,9 +115,12 @@
       const r = (L.trackedReleases || []).find(x => x.id === id); if (!r) return null;
       return { id, title: r.title, sub: [r.artistName, r.date].filter(Boolean).join(' · '), score: null, cover: r.cover || r.artistImage || '', type: r.type || '' };
     }
+    // An MV or performance goes by its video's name and picture, and by its release without one
+    // (YouTube's hqdefault picture has black bars, mqdefault doesn't)
+    const video = (d, v, id) => ({ ...d, id, title: v?.title || d.title, sub: [d.sub, v?.title && !v.title.toLowerCase().includes(d.title.toLowerCase()) ? d.title : ''].filter(Boolean).join(' · '), score: num(v?.score), cover: v?.thumb ? v.thumb.replace(/\/hqdefault\.jpg/, '/mqdefault.jpg') : d.cover, wide: !!v?.thumb, type: '', url: v?.url || '' });
     if (kind === 'comeback' || kind === 'perf') {
       const c = X.comebacksById.get(id), d = c && describe('album', c.releaseId, X); if (!d) return null;
-      if (kind === 'perf') return { ...d, id, score: num(c.perf?.score), url: c.perf?.url || '' };
+      if (kind === 'perf') return video(d, c.perf, id);
       const s = CB.score(c, X.cb);
       return { ...d, id, score: s.score, done: s.done, total: s.total, partial: !s.complete, parts: s.parts, date: X.albumsById.get(c.releaseId).releaseDate || '' };
     }
@@ -125,7 +128,7 @@
       for (const c of L.comebacks || []) {
         const m = (c.mvs || []).find(x => x.id === id); if (!m) continue;
         const d = describe('album', c.releaseId, X); if (!d) return null;
-        return { ...d, id, title: m.title || d.title, sub: [d.sub, m.title && !m.title.toLowerCase().includes(d.title.toLowerCase()) ? d.title : ''].filter(Boolean).join(' · '), score: num(m.score), cover: m.thumb || d.cover, wide: !!m.thumb, type: '', url: m.url || '' };
+        return video(d, m, id);
       }
       return null;
     }

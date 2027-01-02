@@ -30,7 +30,7 @@ function cbCardHtml(al) {
   const X = CB.index(db), pres = c.preTrackIds.map(id => X.tracks.get(id)).filter(Boolean), titles = c.titleTrackIds.map(id => X.tracks.get(id)?.title).filter(Boolean);
   const pre = `<div class="cb-part${pres.length ? '' : ' none'}">${head('pre')}${pres.map(t => `<div class="cb-line">${input('pre-' + t.id, CB.trackScore(t, X), `cbRatePre('${t.id}',this)`, 'Track score 1–10')}<span class="cb-sub" title="${esc(t.title)}">${esc(t.title)}</span></div>`).join('') || `<div class="cb-line"><span class="rc-dim">None</span><button class="btn btn-sm btn-ghost" onclick="cbEdit('${c.id}')">Add</button></div>`}</div>`;
   const perf = c.noPerf ? none('perf', 'None') : `<div class="cb-part">${head('perf')}<div class="cb-line">${input('perf', c.perf?.score, `cbRatePerf('${c.id}',this.value)`, 'Performance score 1–10')}
-      ${c.perf?.url ? `<a class="cb-link" href="${esc(c.perf.url)}">${esc(c.perf.title || 'Watch')}</a>` : `<button class="btn btn-sm btn-ghost" onclick="cbYouTube('${c.id}','performance')" title="Search YouTube in your browser"><i class="ti ti-brand-youtube"></i> Find</button><button class="btn btn-sm btn-ghost" onclick="cbToggleNone('${c.id}','perf',true)">None</button>`}</div></div>`;
+      ${c.perf?.url ? `<a class="cb-link" href="${esc(c.perf.url)}" title="${esc(c.perf.title || c.perf.url)}">${esc(c.perf.title || 'Watch')}</a>` : `${c.perf?.title ? `<span class="cb-sub" title="${esc(c.perf.title)}">${esc(c.perf.title)}</span>` : ''}<button class="btn btn-sm btn-ghost" onclick="cbYouTube('${c.id}','performance')" title="Search YouTube in your browser"><i class="ti ti-brand-youtube"></i> Find</button><button class="btn btn-sm btn-ghost" onclick="cbToggleNone('${c.id}','perf',true)">None</button>`}</div></div>`;
 
   return `<div class="cb-card" id="cb-card" data-id="${c.id}">
     <div class="cb-hd"><div><div class="rc-eyebrow">Comeback</div><div class="cb-total"><span class="cb-num big">${fmtScore(s.score)}</span>${meterHTML(s.score, 'lg')}<span class="cb-sub">${cbPartsLabel(s)}</span></div></div>
@@ -79,7 +79,9 @@ function cbEdit(id) {
   const c = cbGet(id); if (!c) return;
   _cb.edit = JSON.parse(JSON.stringify(c));
   _cb.edit.date = cbAlbum(c)?.releaseDate || '';
+  _cb.perf = { url: (c.perf?.url || '').trim(), req: null, t: null };
   cbRenderEdit();
+  if (_cb.perf.url && !c.perf.thumb) cbPerfFill(c);   // linked before RUNOUT kept the name and picture
 }
 function cbRenderEdit() {
   const E = _cb.edit, al = E && cbAlbum(E); if (!al) return;
@@ -98,11 +100,12 @@ function cbRenderEdit() {
     <div class="form-row"><label class="form-label">Released before it</label><div class="pick-grid">${chips([...tracks, ...other], 'preTrackIds')}</div><div class="form-hint">Leave empty if there was no pre-release: the score then ignores that part.</div></div>
     <hr class="form-divider">
     <div class="form-row"><label class="form-label">Music videos</label>
-      ${E.noMv ? '' : E.mvs.map((m, i) => `<div class="cb-row">${m.thumb ? `<img class="cb-thumb" src="${esc(m.thumb)}" alt="" onerror="this.remove()">` : ''}<input type="text" value="${esc(m.title || '')}" placeholder="Title (optional)" ${set(`mvs.${i}.title`)}><input type="number" class="cb-in" min="1" max="10" step="0.01" value="${m.score ?? ''}" placeholder="—" title="Score 1–10" ${set(`mvs.${i}.score`)}><button class="icon-btn" title="Remove" onclick="cbDrop('mvs',${i})"><i class="ti ti-x"></i></button></div>`).join('')
+      ${E.noMv ? '' : E.mvs.map((m, i) => `<div class="cb-row">${cbThumb(m.thumb)}<input type="text" value="${esc(m.title || '')}" placeholder="Title (optional)" ${set(`mvs.${i}.title`)}><input type="number" class="cb-in" min="1" max="10" step="0.01" value="${m.score ?? ''}" placeholder="—" title="Score 1–10" ${set(`mvs.${i}.score`)}><button class="icon-btn" title="Remove" onclick="cbDrop('mvs',${i})"><i class="ti ti-x"></i></button></div>`).join('')
         + `<div class="cb-row"><input type="text" id="cb-mv-url" placeholder="Paste a YouTube link" onkeydown="if(event.key==='Enter'){event.preventDefault();cbAddMv()}"><button class="btn btn-sm" onclick="cbAddMv()"><i class="ti ti-plus"></i> Add</button><button class="btn btn-sm btn-ghost" onclick="cbYouTube('${E.id}','MV')"><i class="ti ti-brand-youtube"></i> Search</button></div>`}
       <label class="check-row"><input type="checkbox" ${E.noMv ? 'checked' : ''} onchange="cbSet('noMv',this.checked);cbRenderEdit()"> This comeback has no MV</label></div>
     <div class="form-row"><label class="form-label">Performance</label>
-      ${E.noPerf ? '' : `<div class="cb-row"><input type="text" value="${esc(E.perf.url || '')}" placeholder="YouTube link to the stage or dance practice (optional)" ${set('perf.url')}><input type="number" class="cb-in" min="1" max="10" step="0.01" value="${E.perf.score ?? ''}" placeholder="—" title="Score 1–10" ${set('perf.score')}><button class="btn btn-sm btn-ghost" onclick="cbYouTube('${E.id}','performance')"><i class="ti ti-brand-youtube"></i> Search</button></div>`}
+      ${E.noPerf ? '' : `<div class="cb-row"><input type="text" value="${esc(E.perf.url || '')}" placeholder="Paste a YouTube link to the stage or dance practice (optional)" oninput="cbSet('perf.url',this.value);cbPerfUrl()"><input type="number" class="cb-in" min="1" max="10" step="0.01" value="${E.perf.score ?? ''}" placeholder="—" title="Score 1–10" ${set('perf.score')}><button class="btn btn-sm btn-ghost" onclick="cbYouTube('${E.id}','performance')"><i class="ti ti-brand-youtube"></i> Search</button></div>
+        <div class="cb-row"><span id="cb-perf-thumb">${cbThumb(E.perf.thumb)}</span><input type="text" id="cb-perf-title" value="${esc(E.perf.title || '')}" placeholder="Name (fills in from the link)" aria-label="Name of the performance" ${set('perf.title')}></div>`}
       <label class="check-row"><input type="checkbox" ${E.noPerf ? 'checked' : ''} onchange="cbSet('noPerf',this.checked);cbRenderEdit()"> No performance</label></div>
     <hr class="form-divider">
     <div class="form-row"><label class="form-label">Extras <span class="rc-dim">· optional, never part of the score</span></label>
@@ -116,6 +119,31 @@ function cbRenderEdit() {
       <button class="btn" onclick="cbEditClose(true)">Cancel</button><button class="btn btn-accent" onclick="cbEditSave()">Save</button></div>
   </div></div>`;
   document.querySelector('.cb-edit').scrollTop = scroll;
+}
+const cbThumb = src => src ? `<img class="cb-thumb" src="${esc(src)}" alt="" onerror="this.remove()">` : '';
+// Performance: a pasted link fills in the video's name, which stays yours to shorten.
+// _cb.perf.url is the video the name belongs to; a different link replaces the name.
+function cbPerfUrl() { clearTimeout(_cb.perf.t); _cb.perf.t = setTimeout(cbPerfFill, 300); }
+function cbPerfFill(saved) {
+  const E = _cb.edit, P = _cb.perf, url = (E?.perf.url || '').trim(); clearTimeout(P?.t);
+  if (!E || !saved && url === P.url) return P?.req;
+  const other = !!P.url && url !== P.url;
+  if (other) { E.perf.thumb = ''; E.perf.title = ''; cbPerfShow(); }
+  P.url = url; P.req = null;
+  if (!roIsYouTube(url)) return null;
+  const before = E.perf.title || '';
+  return P.req = window.api.ytInfo(url).catch(() => null).then(r => {
+    if (!r?.ok || P.url !== url) return;
+    // typed a name meanwhile, or before pasting the link: keep it
+    for (const perf of [E.perf, saved?.perf].filter(Boolean)) { perf.title = !before && !perf.title ? r.data.title : perf.title || ''; perf.thumb = r.data.thumb || ''; }
+    if (saved) saveDb();
+    if (_cb.edit === E) cbPerfShow();
+  });
+}
+function cbPerfShow() {
+  const t = document.getElementById('cb-perf-title'), th = document.getElementById('cb-perf-thumb'), p = _cb.edit.perf;
+  if (t && t.value !== (p.title || '')) t.value = p.title || '';
+  if (th) th.innerHTML = cbThumb(p.thumb);
 }
 function cbSet(path, v) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], _cb.edit)[last] = v; }
 function cbPick(key, id) { const l = _cb.edit[key], i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); cbRenderEdit(); }
@@ -137,9 +165,9 @@ async function cbEditSave() {
   const rated = [...E.mvs, E.perf, ...E.extras];
   for (const o of rated) { const v = cbScoreVal(o.score); if (v === undefined) { toast('Scores go from 1 to 10'); return; } o.score = v; }
   if (E.perf.url && !/^https?:\/\//i.test(E.perf.url.trim())) { toast('The performance link should start with https://'); return; }
-  E.perf.url = (E.perf.url || '').trim();
-  if (!E.perf.url) delete E.perf.title;
-  else if (E.perf.url !== c.perf?.url) { const r = await window.api.ytInfo(E.perf.url).catch(() => null); E.perf.title = r?.ok ? r.data.title : ''; }
+  E.perf.url = (E.perf.url || '').trim(); await cbPerfFill();   // saved before the name came back
+  if (_cb.edit !== E) return;
+  E.perf.title = (E.perf.title || '').trim();
   E.extras = E.extras.filter(x => (x.label || '').trim());
   const al = cbAlbum(c);
   if (al && E.date && E.date !== al.releaseDate) { al.releaseDate = E.date; al.year = +E.date.slice(0, 4); }

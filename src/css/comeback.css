@@ -19,6 +19,7 @@ input[type=number].cb-in:not(.track-score-input):not(.album-score-input):not(.st
 .cb-extra { font-size:12px; padding:3px 8px; border:1px solid var(--border); border-radius:var(--r); color:var(--text2); } .cb-extra em { font-style:normal; font-family:var(--mono); font-size:10px; color:var(--text3); margin-right:6px; } .cb-extra a { color:inherit; } .cb-extra .cb-num { font-size:12px; } .cb-extra i { color:var(--led); }
 .cb-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; } .cb-row select { width:130px; flex:none; } .cb-row .btn, .cb-row .check-row { flex:none; }
 .cb-edit .check-row { margin-top:4px; }
+#cb-perf-thumb { display:contents; }
 .cb-thumb { width:58px; height:33px; object-fit:cover; border-radius:var(--r); flex:none; }
 .cb-date { width:170px; background:var(--well); border:1px solid var(--border2); border-radius:var(--r); color:var(--text); font-family:var(--font); font-size:13px; padding:7px 10px; outline:none; color-scheme:dark; } html[data-theme="light"] .cb-date { color-scheme:light; }
 .cb-add-note { font-size:12px; margin:-8px 0 14px; line-height:1.5; }
