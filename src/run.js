@@ -112,6 +112,7 @@ async function runSaveWrap(share) {
     al.score = parseFloat(f.toFixed(2));
   }
   if (listened) al.listened = true;
+  etchSave(al, document.getElementById('run-etch')?.value);
   await saveDb();
   const title = al.title, id = al.id, sc = al.score;
   _run.s = null; runPersist(); runRender(true);
@@ -137,6 +138,7 @@ function runCardHtml() {
       <div class="run-hint">${avg != null ? `Track average <b data-band="${scoreBand(avg)}">${avg.toFixed(2)}</b> · ${p.scored} of ${p.total} tracks scored` : 'No tracks scored — the release score is up to you.'}${al.score != null ? ` · current release score ${parseFloat(al.score).toFixed(2)}` : ''}</div>
       <div class="run-score-row"><input id="run-rel-score" class="album-score-input run-input" type="text" inputmode="decimal" placeholder="1–10" value="${pre}" oninput="paintScore(this);runLiveMeter(this)" onkeydown="if(event.key==='Enter')runSaveWrap(false)">${meterHTML(pre)}</div>
       <label class="run-check"><input type="checkbox" id="run-listened" ${al.listened ? 'checked disabled' : 'checked'}> Mark as listened</label>
+      ${etchField('run-etch')}
       <div class="run-actions"><button class="btn btn-sm btn-ghost" onclick="runBackToTracks()">Back</button><button class="btn btn-sm" onclick="runSaveWrap(true)"><i class="ti ti-share-2"></i> Save &amp; share</button><button class="btn btn-sm btn-accent" onclick="runSaveWrap(false)">Save</button></div>
     </div>`;
   }

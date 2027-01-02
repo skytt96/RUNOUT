@@ -83,6 +83,9 @@ contextBridge.exposeInMainWorld('api', {
   onOverlayPlaced: (fn) => ipcRenderer.on('overlay:placed', (e, pos) => fn(pos)),
   onOverlayChanged: (fn) => ipcRenderer.on('overlay:changed', () => fn()),
 
+  // A Windows notification that opens RUNOUT when clicked
+  notice: (n) => ipcRenderer.send('win:notice', n),
+
   // Backups
   backupStatus: () => ipcRenderer.invoke('backup:status'),
   backupList: () => ipcRenderer.invoke('backup:list'),

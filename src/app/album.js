@@ -101,7 +101,7 @@ function renderAlbumViewInner(){
       </div>`;
     }).join('')+`</div>`;
   }
-  root.innerHTML=h;
+  root.innerHTML=h+etchStrip(al);
 }
 
 // ─── Standout star ───────────────────────────────────────────────────────────

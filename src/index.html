@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="css/members.css">
 <link rel="stylesheet" href="css/versions.css">
 <link rel="stylesheet" href="css/overlay.css">
+<link rel="stylesheet" href="css/etch.css">
+<link rel="stylesheet" href="css/queue.css">
 <link rel="stylesheet" href="css/recap.css">
 <link rel="stylesheet" href="css/comeback.css">
 <link rel="stylesheet" href="css/settings.css">
@@ -44,6 +46,7 @@
     <div class="nav-item active" data-tab="artists" onclick="switchTab('artists')"><i class="ti ti-microphone-2"></i> Artists</div>
     <div class="nav-item" data-tab="releases" onclick="switchTab('releases')"><i class="ti ti-calendar-event"></i> Releases <span class="nav-badge" id="nav-rel-badge" style="display:none"></span></div>
     <div class="nav-item" data-tab="nowplaying" onclick="switchTab('nowplaying')"><i class="ti ti-headphones"></i> Now Playing</div>
+    <div class="nav-item" data-tab="queue" onclick="switchTab('queue')"><i class="ti ti-list-check"></i> Rating queue</div>
     <div class="nav-item" data-tab="festivals" onclick="switchTab('festivals')"><i class="ti ti-ticket"></i> Live</div>
     <div class="nav-item" data-tab="bias" hidden onclick="switchTab('bias')"><i class="ti ti-swords"></i> Bias Duel</div>
     <div class="nav-item" data-tab="awards" onclick="switchTab('awards')"><i class="ti ti-trophy"></i> Recap</div>
@@ -64,6 +67,7 @@
 </div>
 <div id="modal-root"></div>
 <div id="duel-root"></div>
+<div id="queue-root"></div>
 <div class="toast" id="toast"></div>
 
 <!-- Feature modules: they only touch the app's globals when called, so they load first. -->
@@ -79,6 +83,10 @@
 <script src="score-core.js"></script>
 <script src="version-core.js"></script>
 <script src="versions.js"></script>
+<script src="etch-core.js"></script>
+<script src="etch.js"></script>
+<script src="queue-core.js"></script>
+<script src="queue.js"></script>
 <script src="lf-core.js"></script>
 <script src="sess-core.js"></script>
 <script src="nowplaying.js"></script>

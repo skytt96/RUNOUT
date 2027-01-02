@@ -89,6 +89,7 @@ function renderSettingsView(){
         </div>
       </div>
       ${qrSettingsRow()}
+      ${etchSettingsRow()}
       <div class="settings-row">
         <div>
           <div class="settings-row-label">Shortcuts</div>

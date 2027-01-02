@@ -2,7 +2,7 @@
    The rest lives in main/: store (library + settings), ipc (what the window can
    ask for), spotify, lastfm, lyrics, members, presence (Discord), quickrate,
    overlay (games), now (what Spotify plays, shared by those four). */
-const { app, BrowserWindow, ipcMain, clipboard, nativeImage, Tray, Menu, globalShortcut } = require('electron');
+const { app, BrowserWindow, ipcMain, clipboard, nativeImage, Tray, Menu, globalShortcut, Notification } = require('electron');
 const path = require('path');
 const Store = require('./main/store.js');
 const Ipc = require('./main/ipc.js');
@@ -71,7 +71,16 @@ function createTray() {
     ]));
     tray.on('click', showWindow);
     tray.on('double-click', showWindow);
+    tray.on('balloon-click', showWindow);
   } catch (e) { console.error('Tray unavailable:', e.message); tray = null; }
+}
+
+// From the tray when there is one: that also works for a copy that wasn't installed
+function notice({ title, body } = {}) {
+  title = String(title || 'RUNOUT').slice(0, 60); body = String(body || '').slice(0, 200);
+  if (process.platform === 'win32' && tray) { tray.displayBalloon({ title, content: body, iconType: 'none', respectQuietTime: true }); return; }
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title, body, silent: true }); n.on('click', showWindow); n.show();
 }
 
 // Custom title bar: Windows draws min/max/close, tinted to the Studio theme.
@@ -164,6 +173,7 @@ app.whenReady().then(() => {
   ipcMain.handle('app:restart', () => { restartApp(); return { ok: true }; });
   ipcMain.handle('app:getStartup', () => getStartup());
   ipcMain.handle('app:setStartup', (_e, on) => setStartup(on));
+  ipcMain.on('win:notice', (_e, n) => notice(n));
   ipcMain.handle('win:setOverlay', (e, theme) => {
     const w = BrowserWindow.fromWebContents(e.sender);
     try { if (w) w.setTitleBarOverlay(overlayFor(theme)); } catch {}

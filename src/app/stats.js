@@ -163,7 +163,7 @@ function renderStatsTodo(el){
   const unrated=albums.filter(a=>a.listened&&a.score==null);
   const partly=albums.map(a=>{ const ts=tracks.filter(t=>t.albumId===a.id); return {a, n:ts.length, open:ts.filter(t=>t.score==null).length}; }).filter(x=>x.n&&x.open&&x.open<x.n).sort((x,y)=>x.open-y.open);
   const row=(a,right)=>{ const ar=getArtist(a.artistId); return `<div class="backlog-row clickable" onclick="statsOpenAlbum('${a.id}')"><div class="rel-cover sm">${a.cover?`<img src="${esc(a.cover)}" loading="lazy" alt="">`:''}</div><div class="backlog-info"><div class="backlog-title">${esc(a.title)}</div><div class="backlog-sub">${esc(ar?.name)} · ${yearHtml(a)}</div></div>${right}</div>`; };
-  let h=lfTodoHtml();
+  let h=`<div class="run-suggest-row" style="margin-bottom:1.75rem;"><span class="rc-dim" style="flex:1;font-size:13px;">Rate these one at a time, by keyboard</span><button class="btn btn-sm btn-accent" onclick="switchTab('queue')"><i class="ti ti-list-check"></i> Open the rating queue</button></div>`+lfTodoHtml();
   h+=`<div class="section-label" style="margin-bottom:10px;">Listened, no release score · ${unrated.length}</div>`;
   h+=unrated.length?`<div class="backlog-list" style="margin-bottom:1.75rem;">`+unrated.map(a=>row(a,`<div class="rel-score">${useAvgBtn(a)}${relScoreInput(a)}</div>`)).join('')+`</div>`:`<p class="todo-empty">Every listened release has a score.</p>`;
   h+=`<div class="section-label" style="margin-bottom:10px;">Not listened yet · ${backlog.length}</div>`;
