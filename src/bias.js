@@ -12,6 +12,12 @@ function biasData() {
 }
 function biasPool() { const b = biasData(); return MC.syncPool(b, db.artists, DC.resetStats); }
 function kpopArtists() { return db.artists.filter(a => MC.isKpop(a)).sort((x, y) => x.name.localeCompare(y.name)); }
+// Fancams: a YouTube search in your browser, like Find on a comeback
+function memberFancams(artistId, memberId) {
+  const a = getArtist(artistId), m = getMember(artistId, memberId); if (!a || !m) return;
+  window.api.openExternal('https://www.youtube.com/results?search_query=' + encodeURIComponent(MC.fancamQuery(a.name, m.name)));
+}
+const fancamAttrs = (artistId, m) => `title="Search YouTube for ${esc(m.name)} fancams" aria-label="Search YouTube for ${esc(m.name)} fancams" onclick="event.stopPropagation();memberFancams('${artistId}','${m.id}')"`;
 const biasCurrent = a => (a.members || []).filter(m => m.active !== false);
 
 // Local member photos live in the data folder; keep their URLs right if the
@@ -160,6 +166,7 @@ function renderBiasView() {
         <div class="bias-info"><div class="bias-name">${m?.favorite ? '<span class="bias-star">★</span> ' : ''}${esc(s.title)}</div><div class="bias-group">${esc(s.releaseTitle)}</div></div>
         <span class="bias-wl" title="Wins · draws · losses">${s.wins}–${s.draws}–${s.losses}</span>
         ${tier && showTiers ? tierBadge(tier, tiers.state === 'provisional') : ''}
+        ${m ? `<button class="icon-btn bias-yt" ${fancamAttrs(s.artistId, m)}><i class="ti ti-brand-youtube"></i></button>` : ''}
       </div>`; }).join('')}</div>`;
     const top = DC.ranked(pool)[0];
     if (top) { const tm = getMember(top.artistId, top.memberId);

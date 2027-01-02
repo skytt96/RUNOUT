@@ -158,5 +158,8 @@
     return pool;
   }
 
-  return { isKpop, stageName, filePathUrl, fromWikidata, matchExisting, reviewRows, apply, contenderId, syncPool, norm, MAX_ZOOM, cropBox, cropAt, defaultCrop };
+  // What to type into YouTube to find a member's fancams
+  const fancamQuery = (group, name) => [...new Set([group, name].map(x => String(x || '').trim()).filter(Boolean))].concat('fancam').join(' ');
+
+  return { fancamQuery, isKpop, stageName, filePathUrl, fromWikidata, matchExisting, reviewRows, apply, contenderId, syncPool, norm, MAX_ZOOM, cropBox, cropAt, defaultCrop };
 });

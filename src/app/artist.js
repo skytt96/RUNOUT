@@ -267,7 +267,8 @@ function memberPanel(a,m){
     <div class="mp-who">${memberPhotoHtml(a,m,'lg')}
       <div class="mp-name">${m.favorite?'<span class="bias-star">★</span> ':''}${esc(m.name)}</div>
       ${m.note?`<div class="mp-note">${esc(m.note)}</div>`:''}
-      <button class="btn btn-sm btn-ghost" onclick="openModal('member','${m.id}','${a.id}')"><i class="ti ti-edit"></i> Edit</button>
+      <div class="mp-btns">${MembersCore.isKpop(a)?`<button class="btn btn-sm" ${fancamAttrs(a.id,m)}><i class="ti ti-brand-youtube"></i> Fancams</button>`:''}
+        <button class="btn btn-sm btn-ghost" onclick="openModal('member','${m.id}','${a.id}')"><i class="ti ti-edit"></i> Edit</button></div>
     </div>
     <div class="mp-col"><div class="section-label">Standout tracks · ${tracks.length}</div>
       ${tracks.map(t=>{ const al=trackAlbum(t); return row(al,t.title,`${al.title} · ${al.year}`,t.score); }).join('')||'<div class="rc-dim mp-none">None yet. Pick standout members when you edit a track.</div>'}</div>

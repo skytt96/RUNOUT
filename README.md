@@ -63,7 +63,7 @@ Off until you turn them on in Settings, so they stay out of the way if K-pop isn
 |---|---|
 | **Members** | The members of each group, with photos you can frame, your bias, and standout members on releases and tracks. Names and photos can be filled in from Wikidata |
 | **Comebacks** | Releases scored as a whole: release, MV, pre-releases and performance, with weights you set. Concepts, album versions and merch are optional extras |
-| **Bias Duel** | Rank members across the K-pop groups you choose |
+| **Bias Duel** | Rank members across the K-pop groups you choose, with a fancam search on YouTube for each |
 | **K-pop recap** | A tab in Year Recap with its own awards and a month-by-month comeback calendar |
 
 ---

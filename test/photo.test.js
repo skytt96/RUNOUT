@@ -16,3 +16,9 @@ test('a saved crop gives the same square again', () => {
   const c = MC.cropAt(900, 1600, 210, 330, 300, 3), b = MC.cropBox(900, 1600, c);
   assert.deepEqual([b.sx, b.sy, b.s].map(Math.round), [210, 330, 300]);
 });
+test('the fancam search is group, member and "fancam"', () => {
+  const { fancamQuery } = require('../src/members-core.js');
+  assert.equal(fancamQuery('LE SSERAFIM', ' Kim Chaewon '), 'LE SSERAFIM Kim Chaewon fancam');
+  assert.equal(fancamQuery('YENA', 'YENA'), 'YENA fancam');
+  assert.equal(fancamQuery('', 'Yves'), 'Yves fancam');
+});
