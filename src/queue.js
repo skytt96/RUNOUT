@@ -32,7 +32,7 @@ function renderQueueView() {
     almost: n => `on ${plural(new Set(P.almost.map(x => x.albumId)).size, 'release')}`, heard: n => `on ${plural(new Set(P.heard.map(x => x.albumId)).size, 'release')}` };
   const first = Q_PILES.find(([k]) => P[k].length)?.[0];
   root.innerHTML = `<div class="page-header"><div><div class="page-title">Rating queue</div><div class="rc-dim" style="font-size:12px;margin-top:2px;">One song at a time. Type a score, press Enter, next.</div></div>
-      <div class="page-actions"><select class="bias-filter" aria-label="Artist" onchange="_q.artist=this.value;renderQueueView()"><option value="all">All artists</option>${[...db.artists].sort((a, b) => a.name.localeCompare(b.name)).map(a => `<option value="${a.id}" ${_q.artist === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div></div>
+      <div class="page-actions"><select class="bias-filter" aria-label="Artist" onchange="_q.artist=this.value;renderQueueView()"><option value="all">All artists</option>${artistOptions(_q.artist)}</select></div></div>
     <div class="q-piles">${Q_PILES.map(([k, label, hint, icon]) => { const n = P[k].length, extra = sub[k]?.(n); return `<button class="q-pile ${k === first ? 'first' : ''}" ${n ? '' : 'disabled'} onclick="qStart('${k}')">
       <span class="q-pile-hd"><i class="ti ${icon}"></i> ${label}</span><span class="q-n">${n}</span><span class="q-unit">${k === 'releases' ? (n === 1 ? 'release' : 'releases') : n === 1 ? 'song' : 'songs'}${extra && n ? ' ' + extra : ''}</span>
       <span class="q-hint">${!n && extra && k === 'played' ? extra : hint}</span></button>`; }).join('')}</div>

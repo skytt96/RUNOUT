@@ -16,7 +16,7 @@ function artistHeader(a,metaBits,tags){
     <div class="ah-in">
       ${photo}
       <div class="ah-main">
-        <h1 class="page-title">${esc(a.name)}</h1>
+        <div class="ah-name"><h1 class="page-title">${esc(a.name)}</h1>${favHeart(a,'ah-fav')}</div>
         <div class="artist-meta ah-meta">${metaBits.join('<span style="color:var(--text3)">·</span>')}${lfReady()?`<span class="lf-count lf-sep" data-lf-artist="${esc(a.name)}" style="display:none"></span>`:''}</div>
         ${tags?`<div class="ah-tags">${tags}</div>`:''}
         <div class="ah-stats">${artistStats(a)}</div>
@@ -58,7 +58,7 @@ function renderArtistViewInner(){
       <div class="sub-tab" id="st-ranking" onclick="setArtistTab('ranking')">Power Ranking</div>
       ${kpopOn()?`<div class="sub-tab" id="st-members" onclick="setArtistTab('members')">Members${hasMembers?` <span style="color:var(--text3);font-size:11px;">${a.members.length}</span>`:''}</div>`:''}
       ${showCb?`<div class="sub-tab" id="st-comebacks" onclick="setArtistTab('comebacks')">Comebacks</div>`:''}
-      <div class="sub-tab" id="st-timeline" onclick="setArtistTab('timeline')">Timeline</div>
+      <div class="sub-tab" id="st-timeline" onclick="setArtistTab('timeline')">By year</div>
       <div class="sub-tab" id="st-live" onclick="setArtistTab('live')">Live${(n=>n?` <span style="color:var(--text3);font-size:11px;">${n}</span>`:'')(liveSetsForArtist(a.id).length+gigsUpcomingFor(a.id).length)}</div>
     </div><div id="artist-tab-content" data-artist="${a.id}"></div>`;
     root.innerHTML=h;

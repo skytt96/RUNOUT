@@ -46,6 +46,7 @@ RUNOUT tells you when there's a new version. Install it over the old one; your l
 | **Power Ranking** | Rank an artist's songs in head-to-head duels (Elo), with S–D tier lists |
 | **Album Run** | Guided listen-and-rate of a release, with a wrap-up at the end |
 | **Quick rate** | `Ctrl+Alt+R` rates the current Spotify track from anywhere in Windows |
+| **Timeline** | Scores, gigs, duels, etchings and your favourite artists' releases in one stream, day by day |
 | **Rating queue** | Everything unrated, one song at a time by keyboard: the songs you play most, releases you're almost done with, and releases that only miss their own score |
 | **Etchings** | Leave a private line in the runout of a record. It stays hidden and comes back when you finish the record again |
 | **Game overlay** | The playing song as a line of text on top of your game, with the opacity, size and position you choose. `Ctrl+Alt+O` hides it |
